@@ -14,7 +14,113 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          icon: string | null
+          id: string
+          is_adult: boolean
+          name: string
+          slug: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_adult?: boolean
+          name: string
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_adult?: boolean
+          name?: string
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      channels: {
+        Row: {
+          category_id: string
+          clicks: number
+          created_at: string
+          description: string
+          id: string
+          image_url: string | null
+          is_adult: boolean
+          is_featured: boolean
+          language: string | null
+          slug: string
+          status: string
+          submitter_email: string | null
+          telegram_url: string
+          title: string
+          type: string
+          updated_at: string
+          views: number
+          votes_down: number
+          votes_up: number
+        }
+        Insert: {
+          category_id: string
+          clicks?: number
+          created_at?: string
+          description: string
+          id?: string
+          image_url?: string | null
+          is_adult?: boolean
+          is_featured?: boolean
+          language?: string | null
+          slug: string
+          status?: string
+          submitter_email?: string | null
+          telegram_url: string
+          title: string
+          type?: string
+          updated_at?: string
+          views?: number
+          votes_down?: number
+          votes_up?: number
+        }
+        Update: {
+          category_id?: string
+          clicks?: number
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          is_adult?: boolean
+          is_featured?: boolean
+          language?: string | null
+          slug?: string
+          status?: string
+          submitter_email?: string | null
+          telegram_url?: string
+          title?: string
+          type?: string
+          updated_at?: string
+          views?: number
+          votes_down?: number
+          votes_up?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "channels_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
