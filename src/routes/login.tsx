@@ -26,7 +26,7 @@ function LoginPage() {
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/admin`,
+            emailRedirectTo: `${window.location.origin}/perfil`,
             data: { display_name: name || email.split("@")[0] },
           },
         });
@@ -37,7 +37,7 @@ function LoginPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         toast.success("Bem-vindo!");
-        navigate({ to: "/admin" });
+        navigate({ to: "/perfil" });
       }
     } catch (err: any) {
       toast.error(err.message || "Erro ao autenticar");
