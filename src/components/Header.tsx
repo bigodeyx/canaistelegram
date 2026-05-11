@@ -1,9 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { Send, Plus, Search, ShieldCheck } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
+import { Send, Plus, Search } from "lucide-react";
 
 export function Header() {
-  const { isAdmin } = useAuth();
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
@@ -20,11 +18,6 @@ export function Header() {
         <nav className="hidden items-center gap-1 md:flex">
           <Link to="/categorias" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground" activeProps={{ className: "text-foreground bg-secondary" }}>Categorias</Link>
           <Link to="/sobre" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground" activeProps={{ className: "text-foreground bg-secondary" }}>Sobre</Link>
-          {isAdmin && (
-            <Link to="/admin" className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-primary transition hover:bg-secondary">
-              <ShieldCheck className="h-4 w-4" /> Admin
-            </Link>
-          )}
         </nav>
 
         <div className="flex items-center gap-2">

@@ -10,24 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SobreRouteImport } from './routes/sobre'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as EnviarRouteImport } from './routes/enviar'
 import { Route as CategoriasRouteImport } from './routes/categorias'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
 import { Route as CanalSlugRouteImport } from './routes/canal.$slug'
-import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
 
 const SobreRoute = SobreRouteImport.update({
   id: '/sobre',
   path: '/sobre',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnviarRoute = EnviarRouteImport.update({
@@ -40,20 +31,10 @@ const CategoriasRoute = CategoriasRouteImport.update({
   path: '/categorias',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AdminIndexRoute = AdminIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminRoute,
 } as any)
 const CategoriaSlugRoute = CategoriaSlugRouteImport.update({
   id: '/categoria/$slug',
@@ -65,92 +46,63 @@ const CanalSlugRoute = CanalSlugRouteImport.update({
   path: '/canal/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminHistoricoRoute = AdminHistoricoRouteImport.update({
-  id: '/historico',
-  path: '/historico',
-  getParentRoute: () => AdminRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
-  '/login': typeof LoginRoute
   '/sobre': typeof SobreRoute
-  '/admin/historico': typeof AdminHistoricoRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
-  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
-  '/login': typeof LoginRoute
   '/sobre': typeof SobreRoute
-  '/admin/historico': typeof AdminHistoricoRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
-  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
-  '/login': typeof LoginRoute
   '/sobre': typeof SobreRoute
-  '/admin/historico': typeof AdminHistoricoRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
-  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/admin'
     | '/categorias'
     | '/enviar'
-    | '/login'
     | '/sobre'
-    | '/admin/historico'
     | '/canal/$slug'
     | '/categoria/$slug'
-    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/categorias'
     | '/enviar'
-    | '/login'
     | '/sobre'
-    | '/admin/historico'
     | '/canal/$slug'
     | '/categoria/$slug'
-    | '/admin'
   id:
     | '__root__'
     | '/'
-    | '/admin'
     | '/categorias'
     | '/enviar'
-    | '/login'
     | '/sobre'
-    | '/admin/historico'
     | '/canal/$slug'
     | '/categoria/$slug'
-    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRouteWithChildren
   CategoriasRoute: typeof CategoriasRoute
   EnviarRoute: typeof EnviarRoute
-  LoginRoute: typeof LoginRoute
   SobreRoute: typeof SobreRoute
   CanalSlugRoute: typeof CanalSlugRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
@@ -163,13 +115,6 @@ declare module '@tanstack/react-router' {
       path: '/sobre'
       fullPath: '/sobre'
       preLoaderRoute: typeof SobreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/enviar': {
@@ -186,26 +131,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategoriasRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/admin/': {
-      id: '/admin/'
-      path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
     }
     '/categoria/$slug': {
       id: '/categoria/$slug'
@@ -221,34 +152,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CanalSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/historico': {
-      id: '/admin/historico'
-      path: '/historico'
-      fullPath: '/admin/historico'
-      preLoaderRoute: typeof AdminHistoricoRouteImport
-      parentRoute: typeof AdminRoute
-    }
   }
 }
 
-interface AdminRouteChildren {
-  AdminHistoricoRoute: typeof AdminHistoricoRoute
-  AdminIndexRoute: typeof AdminIndexRoute
-}
-
-const AdminRouteChildren: AdminRouteChildren = {
-  AdminHistoricoRoute: AdminHistoricoRoute,
-  AdminIndexRoute: AdminIndexRoute,
-}
-
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRouteWithChildren,
   CategoriasRoute: CategoriasRoute,
   EnviarRoute: EnviarRoute,
-  LoginRoute: LoginRoute,
   SobreRoute: SobreRoute,
   CanalSlugRoute: CanalSlugRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
