@@ -7,6 +7,17 @@ import { Search, Sparkles, TrendingUp, Clock, ArrowRight, Plus } from "lucide-re
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "TelegruposBR — Canais e Grupos do Telegram +18 e Gerais" },
+      { name: "description", content: "Diretório com os melhores canais e grupos do Telegram do Brasil: notícias, memes, jogos, criptomoedas e categorias +18 (adulto). Cadastre o seu grátis." },
+      { name: "keywords", content: "canais telegram, grupos telegram, telegram brasil, telegram +18, grupos adultos, canais adulto, telegram amadoras, +18 brasil, diretório telegram" },
+      { property: "og:title", content: "TelegruposBR — Canais e Grupos do Telegram +18 e Gerais" },
+      { property: "og:description", content: "Descubra canais e grupos do Telegram por categoria, incluindo +18 com verificação de idade." },
+      { name: "twitter:title", content: "TelegruposBR — Canais e Grupos do Telegram +18 e Gerais" },
+      { name: "twitter:description", content: "Descubra canais e grupos do Telegram por categoria, incluindo +18 com verificação de idade." },
+    ],
+  }),
   component: HomePage,
 });
 
@@ -137,7 +148,7 @@ function HomePage() {
           </Link>
         </div>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {sfwCats.slice(0, 10).map((c) => (
+          {(cats || []).slice(0, 10).map((c) => (
             <CategoryCard key={c.id} c={c} />
           ))}
         </div>
