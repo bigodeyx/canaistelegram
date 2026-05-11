@@ -36,6 +36,7 @@ function slugify(s: string) {
 
 function EnviarPage() {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
