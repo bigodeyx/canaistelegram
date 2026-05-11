@@ -65,6 +65,7 @@ export type Database = {
           title: string
           type: string
           updated_at: string
+          user_id: string | null
           views: number
           votes_down: number
           votes_up: number
@@ -86,6 +87,7 @@ export type Database = {
           title: string
           type?: string
           updated_at?: string
+          user_id?: string | null
           views?: number
           votes_down?: number
           votes_up?: number
@@ -107,6 +109,7 @@ export type Database = {
           title?: string
           type?: string
           updated_at?: string
+          user_id?: string | null
           views?: number
           votes_down?: number
           votes_up?: number

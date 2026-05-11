@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as EnviarRouteImport } from './routes/enviar'
 import { Route as CategoriasRouteImport } from './routes/categorias'
@@ -23,6 +24,11 @@ import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
 const SobreRoute = SobreRouteImport.update({
   id: '/sobre',
   path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
   '/login': typeof LoginRoute
+  '/perfil': typeof PerfilRoute
   '/sobre': typeof SobreRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/canal/$slug': typeof CanalSlugRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
   '/login': typeof LoginRoute
+  '/perfil': typeof PerfilRoute
   '/sobre': typeof SobreRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/canal/$slug': typeof CanalSlugRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
   '/login': typeof LoginRoute
+  '/perfil': typeof PerfilRoute
   '/sobre': typeof SobreRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/canal/$slug': typeof CanalSlugRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/categorias'
     | '/enviar'
     | '/login'
+    | '/perfil'
     | '/sobre'
     | '/admin/historico'
     | '/canal/$slug'
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/categorias'
     | '/enviar'
     | '/login'
+    | '/perfil'
     | '/sobre'
     | '/admin/historico'
     | '/canal/$slug'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/categorias'
     | '/enviar'
     | '/login'
+    | '/perfil'
     | '/sobre'
     | '/admin/historico'
     | '/canal/$slug'
@@ -151,6 +163,7 @@ export interface RootRouteChildren {
   CategoriasRoute: typeof CategoriasRoute
   EnviarRoute: typeof EnviarRoute
   LoginRoute: typeof LoginRoute
+  PerfilRoute: typeof PerfilRoute
   SobreRoute: typeof SobreRoute
   CanalSlugRoute: typeof CanalSlugRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
@@ -163,6 +176,13 @@ declare module '@tanstack/react-router' {
       path: '/sobre'
       fullPath: '/sobre'
       preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -249,6 +269,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoriasRoute: CategoriasRoute,
   EnviarRoute: EnviarRoute,
   LoginRoute: LoginRoute,
+  PerfilRoute: PerfilRoute,
   SobreRoute: SobreRoute,
   CanalSlugRoute: CanalSlugRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,

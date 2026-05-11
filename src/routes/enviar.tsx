@@ -1,10 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Send, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Send, CheckCircle2, AlertTriangle, LogIn } from "lucide-react";
 
 export const Route = createFileRoute("/enviar")({
   head: () => ({
@@ -35,6 +36,7 @@ function slugify(s: string) {
 
 function EnviarPage() {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
@@ -54,6 +56,11 @@ function EnviarPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!user) {
+      toast.error("Você precisa estar logado para cadastrar");
+      navigate({ to: "/login" });
+      return;
+    }
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       toast.error(parsed.error.errors[0]?.message || "Dados inválidos");
@@ -70,7 +77,8 @@ function EnviarPage() {
       type: parsed.data.type,
       category_id: parsed.data.category_id,
       is_adult: cat?.is_adult || parsed.data.is_adult,
-      submitter_email: parsed.data.submitter_email || null,
+      submitter_email: parsed.data.submitter_email || user.email || null,
+      user_id: user.id,
       status: "pending",
     });
     setSubmitting(false);
@@ -79,6 +87,28 @@ function EnviarPage() {
       return;
     }
     setSubmitted(true);
+  }
+
+  if (!authLoading && !user) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <LogIn className="h-8 w-8" />
+        </div>
+        <h1 className="mt-6 font-display text-3xl font-bold">Entre para cadastrar</h1>
+        <p className="mt-3 text-muted-foreground">
+          Crie uma conta gratuita para cadastrar canais e grupos. Assim você pode acompanhar o status de aprovação e gerenciar suas submissões a qualquer momento no seu perfil.
+        </p>
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link to="/login" className="rounded-xl bg-gradient-hero px-6 py-3 text-sm font-semibold text-primary-foreground">
+            Entrar ou criar conta
+          </Link>
+          <Link to="/" className="rounded-xl border border-border px-6 py-3 text-sm font-semibold">
+            Voltar ao início
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   if (submitted) {
