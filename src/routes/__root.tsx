@@ -12,6 +12,7 @@ import appCss from "../styles.css?url";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Toaster } from "sonner";
+import { AuthProvider } from "@/hooks/useAuth";
 
 function NotFoundComponent() {
   return (
@@ -55,10 +56,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "TelegruposBR — Canais e Grupos do Telegram | Diretório" },
       { name: "description", content: "Descubra e cadastre os melhores canais e grupos do Telegram do Brasil. Diretório gratuito com milhares de comunidades organizadas por categoria." },
       { name: "author", content: "TelegruposBR" },
-      { property: "og:title", content: "TelegruposBR — Canais e Grupos do Telegram" },
-      { property: "og:description", content: "O maior diretório brasileiro de canais e grupos do Telegram. Gratuito e fácil de usar." },
+      { property: "og:title", content: "TelegruposBR — Canais e Grupos do Telegram | Diretório" },
+      { property: "og:description", content: "Descubra e cadastre os melhores canais e grupos do Telegram do Brasil. Diretório gratuito com milhares de comunidades organizadas por categoria." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "TelegruposBR — Canais e Grupos do Telegram | Diretório" },
+      { name: "twitter:description", content: "Descubra e cadastre os melhores canais e grupos do Telegram do Brasil. Diretório gratuito com milhares de comunidades organizadas por categoria." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/bd6f4165-d2ab-40d7-8348-891a199ca9c0/id-preview-dceb3020--f3d133b2-d810-4e1a-b9fc-05b9ab374d9f.lovable.app-1778517475065.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/bd6f4165-d2ab-40d7-8348-891a199ca9c0/id-preview-dceb3020--f3d133b2-d810-4e1a-b9fc-05b9ab374d9f.lovable.app-1778517475065.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -89,12 +94,14 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-screen flex-col">
-        <Header />
-        <main className="flex-1"><Outlet /></main>
-        <Footer />
-      </div>
-      <Toaster position="top-center" richColors />
+      <AuthProvider>
+        <div className="flex min-h-screen flex-col">
+          <Header />
+          <main className="flex-1"><Outlet /></main>
+          <Footer />
+        </div>
+        <Toaster position="top-center" richColors />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
