@@ -29,6 +29,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <SideMenu />
           <Link to="/categorias" className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition hover:text-foreground md:hidden">
             <Search className="h-4 w-4" />
           </Link>
