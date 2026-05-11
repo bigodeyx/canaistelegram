@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Send, Plus, Search, ShieldCheck, User as UserIcon, LogOut, LogIn } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { SideMenu } from "@/components/SideMenu";
 
 export function Header() {
   const { isAdmin, user, signOut } = useAuth();
