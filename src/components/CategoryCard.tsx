@@ -28,6 +28,9 @@ export function CategoryCard({ c }: { c: CategoryCardData }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <p className="truncate font-semibold">{c.name}</p>
+          {c.is_adult && (
+            <span aria-label="Conteúdo adulto" className="leading-none text-adult font-bold tracking-tighter">•••</span>
+          )}
         </div>
         {typeof c.count === "number" && (
           <p className="text-xs text-muted-foreground">{c.count} {c.count === 1 ? "canal" : "canais"}</p>
