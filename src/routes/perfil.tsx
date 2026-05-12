@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { User as UserIcon, Plus, ExternalLink, Clock, CheckCircle2, XCircle, LogOut, Eye } from "lucide-react";
 
 export const Route = createFileRoute("/perfil")({
-  head: () => ({ meta: [{ title: "Meu perfil — TelegruposBR" }] }),
+  head: () => ({ meta: [{ title: "Meu perfil — CanaisTelegram" }] }),
   component: PerfilPage,
 });
 

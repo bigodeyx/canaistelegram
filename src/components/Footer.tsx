@@ -10,7 +10,7 @@ export function Footer() {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-hero">
               <Send className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={2.5} />
             </div>
-            <span className="font-display text-base font-bold">TelegruposBR</span>
+            <span className="font-display text-base font-bold">CanaisTelegram</span>
           </div>
           <p className="mt-4 max-w-md text-sm text-muted-foreground">
             O maior diretório brasileiro de canais e grupos do Telegram. Encontre, descubra e cadastre comunidades incríveis 100% gratuito.
@@ -38,7 +38,7 @@ export function Footer() {
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:px-6">
-          <p>© {new Date().getFullYear()} TelegruposBR. Não somos afiliados ao Telegram®.</p>
+          <p>© {new Date().getFullYear()} CanaisTelegram. Não somos afiliados ao Telegram®.</p>
           <p>Conteúdo +18 destinado exclusivamente a maiores de 18 anos.</p>
         </div>
       </div>

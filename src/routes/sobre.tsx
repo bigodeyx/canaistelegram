@@ -4,9 +4,9 @@ import { Send, ShieldCheck, Sparkles, Users } from "lucide-react";
 export const Route = createFileRoute("/sobre")({
   head: () => ({
     meta: [
-      { title: "Sobre o TelegruposBR — O maior diretório Telegram do Brasil" },
-      { name: "description", content: "Conheça o TelegruposBR, plataforma gratuita que conecta pessoas aos melhores canais e grupos do Telegram do Brasil." },
-      { property: "og:title", content: "Sobre o TelegruposBR" },
+      { title: "Sobre o CanaisTelegram — O maior diretório Telegram do Brasil" },
+      { name: "description", content: "Conheça o CanaisTelegram, plataforma gratuita que conecta pessoas aos melhores canais e grupos do Telegram do Brasil." },
+      { property: "og:title", content: "Sobre o CanaisTelegram" },
       { property: "og:description", content: "O maior diretório brasileiro de canais e grupos do Telegram." },
     ],
   }),
@@ -19,7 +19,7 @@ function SobrePage() {
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-hero shadow-glow">
         <Send className="h-6 w-6 text-primary-foreground" />
       </div>
-      <h1 className="mt-6 font-display text-4xl font-bold sm:text-5xl">Sobre o TelegruposBR</h1>
+      <h1 className="mt-6 font-display text-4xl font-bold sm:text-5xl">Sobre o CanaisTelegram</h1>
       <p className="mt-4 text-lg text-muted-foreground">
         Somos uma plataforma <strong className="text-foreground">100% gratuita</strong> criada para conectar pessoas às melhores comunidades do Telegram.
       </p>

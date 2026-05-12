@@ -7,7 +7,7 @@ import { ArrowLeft, ExternalLink, Eye, ThumbsUp, Megaphone, Users, Calendar } fr
 export const Route = createFileRoute("/canal/$slug")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.slug.replace(/-/g, " ")} — Canal Telegram | TelegruposBR` },
+      { title: `${params.slug.replace(/-/g, " ")} — Canal Telegram | CanaisTelegram` },
       { name: "description", content: `Acesse o canal ${params.slug} no Telegram. Detalhes, estatísticas e link direto.` },
     ],
   }),
