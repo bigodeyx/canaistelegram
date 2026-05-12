@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AgeGate } from "@/components/AgeGate";
-import { ArrowLeft, ExternalLink, Eye, ThumbsUp, Megaphone, Users, Calendar } from "lucide-react";
+import { ArrowLeft, ExternalLink, Eye, ThumbsUp, ThumbsDown, Megaphone, Users, Calendar } from "lucide-react";
 
 export const Route = createFileRoute("/canal/$slug")({
   head: ({ params }) => ({
