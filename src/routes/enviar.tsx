@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Send, CheckCircle2, AlertTriangle, LogIn } from "lucide-react";
+import { Send, CheckCircle2, AlertTriangle, LogIn, Upload, X } from "lucide-react";
 
 export const Route = createFileRoute("/enviar")({
   head: () => ({
