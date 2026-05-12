@@ -190,6 +190,29 @@ function EnviarPage() {
           <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={80} className="input" placeholder="Ex: Tech Brasil" />
         </Field>
 
+        <Field label="Imagem do canal" hint="Opcional — JPG, PNG, WEBP ou GIF (máx. 2MB)">
+          {imagePreview ? (
+            <div className="relative inline-block">
+              <img src={imagePreview} alt="Pré-visualização" className="h-32 w-32 rounded-xl object-cover border border-border" />
+              <button
+                type="button"
+                onClick={() => { setImageFile(null); setImagePreview(null); }}
+                className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-md hover:opacity-90"
+                aria-label="Remover imagem"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-background py-6 text-sm text-muted-foreground transition hover:border-primary hover:bg-primary/5">
+              <Upload className="h-6 w-6" />
+              <span>Clique para enviar uma imagem</span>
+              <span className="text-xs">Se não enviar, exibimos o ícone do Telegram</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleImageChange} className="hidden" />
+            </label>
+          )}
+        </Field>
+
         <Field label="Link do Telegram" required hint="Cole o link público (t.me/...)">
           <input value={form.telegram_url} onChange={(e) => setForm({ ...form, telegram_url: e.target.value })} className="input" placeholder="https://t.me/seucanal" />
         </Field>
