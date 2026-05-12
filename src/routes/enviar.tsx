@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Send, CheckCircle2, AlertTriangle, LogIn } from "lucide-react";
+import { Send, CheckCircle2, AlertTriangle, LogIn, Upload, X } from "lucide-react";
 
 export const Route = createFileRoute("/enviar")({
   head: () => ({
@@ -39,11 +39,28 @@ function EnviarPage() {
   const { user, loading: authLoading } = useAuth();
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [form, setForm] = useState({
     title: "", description: "", telegram_url: "",
     type: "channel" as "channel" | "group",
     category_id: "", is_adult: false, submitter_email: "",
   });
+
+  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Imagem muito grande (máx. 2MB)");
+      return;
+    }
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+      toast.error("Formato inválido. Use JPG, PNG, WEBP ou GIF.");
+      return;
+    }
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  }
 
   const { data: cats } = useQuery({
     queryKey: ["categories-form"],
@@ -69,6 +86,23 @@ function EnviarPage() {
     setSubmitting(true);
     const cat = cats?.find((c) => c.id === parsed.data.category_id);
     const slug = `${slugify(parsed.data.title)}-${Math.random().toString(36).slice(2, 6)}`;
+
+    let imageUrl: string | null = null;
+    if (imageFile) {
+      const ext = imageFile.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${user.id}/${slug}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("channel-images")
+        .upload(path, imageFile, { upsert: true, contentType: imageFile.type });
+      if (upErr) {
+        setSubmitting(false);
+        toast.error("Erro ao enviar imagem. Tente novamente.");
+        return;
+      }
+      const { data: pub } = supabase.storage.from("channel-images").getPublicUrl(path);
+      imageUrl = pub.publicUrl;
+    }
+
     const { error } = await supabase.from("channels").insert({
       slug,
       title: parsed.data.title,
@@ -79,6 +113,7 @@ function EnviarPage() {
       is_adult: cat?.is_adult || parsed.data.is_adult,
       submitter_email: parsed.data.submitter_email || user.email || null,
       user_id: user.id,
+      image_url: imageUrl,
       status: "pending",
     });
     setSubmitting(false);
@@ -153,6 +188,29 @@ function EnviarPage() {
 
         <Field label="Título" required>
           <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={80} className="input" placeholder="Ex: Tech Brasil" />
+        </Field>
+
+        <Field label="Imagem do canal" hint="Opcional — JPG, PNG, WEBP ou GIF (máx. 2MB)">
+          {imagePreview ? (
+            <div className="relative inline-block">
+              <img src={imagePreview} alt="Pré-visualização" className="h-32 w-32 rounded-xl object-cover border border-border" />
+              <button
+                type="button"
+                onClick={() => { setImageFile(null); setImagePreview(null); }}
+                className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-md hover:opacity-90"
+                aria-label="Remover imagem"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-background py-6 text-sm text-muted-foreground transition hover:border-primary hover:bg-primary/5">
+              <Upload className="h-6 w-6" />
+              <span>Clique para enviar uma imagem</span>
+              <span className="text-xs">Se não enviar, exibimos o ícone do Telegram</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleImageChange} className="hidden" />
+            </label>
+          )}
         </Field>
 
         <Field label="Link do Telegram" required hint="Cole o link público (t.me/...)">
