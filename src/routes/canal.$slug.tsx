@@ -122,6 +122,23 @@ function CanalPage() {
             <Stat icon={<Calendar className="h-4 w-4" />} label="Cadastrado" value={date} />
           </div>
 
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              onClick={() => handleVote(true)}
+              disabled={!!voted}
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition disabled:opacity-60 ${voted === "up" ? "border-success bg-success/10 text-success" : "border-border hover:bg-secondary"}`}
+            >
+              <ThumbsUp className="h-4 w-4" /> Curtir ({c.votes_up})
+            </button>
+            <button
+              onClick={() => handleVote(false)}
+              disabled={!!voted}
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition disabled:opacity-60 ${voted === "down" ? "border-destructive bg-destructive/10 text-destructive" : "border-border hover:bg-secondary"}`}
+            >
+              <ThumbsDown className="h-4 w-4" /> Não gostei ({c.votes_down ?? 0})
+            </button>
+          </div>
+
           <a
             href={c.telegram_url}
             target="_blank"
