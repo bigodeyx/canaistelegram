@@ -53,7 +53,7 @@ function LoginPage() {
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-hero">
             <Send className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="font-display text-xl font-bold">CanaisTelegram<span className="text-primary">BR</span></span>
+          <span className="font-display text-xl font-bold">Canais<span className="text-primary">Telegram</span></span>
         </Link>
         <h1 className="text-center font-display text-2xl font-bold">{mode === "login" ? "Entrar" : "Criar conta"}</h1>
         <p className="mt-1 text-center text-sm text-muted-foreground">Acesso ao painel administrativo</p>
