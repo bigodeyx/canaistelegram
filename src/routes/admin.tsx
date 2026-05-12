@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { ShieldCheck, ListChecks, History, LogOut } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Painel Admin — TelegruposBR" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Painel Admin — CanaisTelegram" }, { name: "robots", content: "noindex" }] }),
   component: AdminLayout,
 });
 

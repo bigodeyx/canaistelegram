@@ -10,9 +10,9 @@ import { Send, CheckCircle2, AlertTriangle, LogIn, Upload, X } from "lucide-reac
 export const Route = createFileRoute("/enviar")({
   head: () => ({
     meta: [
-      { title: "Cadastrar Canal ou Grupo do Telegram — TelegruposBR" },
+      { title: "Cadastrar Canal ou Grupo do Telegram — CanaisTelegram" },
       { name: "description", content: "Cadastre seu canal ou grupo do Telegram gratuitamente em menos de 1 minuto. Aprovação rápida e visibilidade garantida." },
-      { property: "og:title", content: "Cadastrar Canal ou Grupo — TelegruposBR" },
+      { property: "og:title", content: "Cadastrar Canal ou Grupo — CanaisTelegram" },
       { property: "og:description", content: "Cadastre gratuitamente seu canal ou grupo do Telegram." },
     ],
   }),

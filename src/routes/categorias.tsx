@@ -7,9 +7,9 @@ import { Flame } from "lucide-react";
 export const Route = createFileRoute("/categorias")({
   head: () => ({
     meta: [
-      { title: "Todas as Categorias — TelegruposBR" },
+      { title: "Todas as Categorias — CanaisTelegram" },
       { name: "description", content: "Veja todas as categorias de canais e grupos do Telegram organizadas. Notícias, tecnologia, memes, esportes e muito mais." },
-      { property: "og:title", content: "Todas as Categorias — TelegruposBR" },
+      { property: "og:title", content: "Todas as Categorias — CanaisTelegram" },
       { property: "og:description", content: "Explore canais e grupos do Telegram por categoria." },
     ],
   }),

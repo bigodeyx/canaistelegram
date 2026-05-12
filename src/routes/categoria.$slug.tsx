@@ -8,7 +8,7 @@ import { ArrowLeft } from "lucide-react";
 export const Route = createFileRoute("/categoria/$slug")({
   head: ({ params }) => ({
     meta: [
-      { title: `Canais de ${params.slug.replace(/-/g, " ")} — TelegruposBR` },
+      { title: `Canais de ${params.slug.replace(/-/g, " ")} — CanaisTelegram` },
       { name: "description", content: `Os melhores canais e grupos do Telegram da categoria ${params.slug}.` },
     ],
   }),
