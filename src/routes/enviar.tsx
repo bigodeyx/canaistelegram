@@ -86,6 +86,23 @@ function EnviarPage() {
     setSubmitting(true);
     const cat = cats?.find((c) => c.id === parsed.data.category_id);
     const slug = `${slugify(parsed.data.title)}-${Math.random().toString(36).slice(2, 6)}`;
+
+    let imageUrl: string | null = null;
+    if (imageFile) {
+      const ext = imageFile.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${user.id}/${slug}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("channel-images")
+        .upload(path, imageFile, { upsert: true, contentType: imageFile.type });
+      if (upErr) {
+        setSubmitting(false);
+        toast.error("Erro ao enviar imagem. Tente novamente.");
+        return;
+      }
+      const { data: pub } = supabase.storage.from("channel-images").getPublicUrl(path);
+      imageUrl = pub.publicUrl;
+    }
+
     const { error } = await supabase.from("channels").insert({
       slug,
       title: parsed.data.title,
@@ -96,6 +113,7 @@ function EnviarPage() {
       is_adult: cat?.is_adult || parsed.data.is_adult,
       submitter_email: parsed.data.submitter_email || user.email || null,
       user_id: user.id,
+      image_url: imageUrl,
       status: "pending",
     });
     setSubmitting(false);
