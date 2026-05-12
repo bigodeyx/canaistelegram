@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as EnviarRouteImport } from './routes/enviar'
@@ -24,6 +25,11 @@ import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
 const SobreRoute = SobreRouteImport.update({
   id: '/sobre',
   path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerfilRoute = PerfilRouteImport.update({
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/enviar': typeof EnviarRoute
   '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/canal/$slug': typeof CanalSlugRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/enviar': typeof EnviarRoute
   '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/canal/$slug': typeof CanalSlugRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/enviar': typeof EnviarRoute
   '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/canal/$slug': typeof CanalSlugRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/enviar'
     | '/login'
     | '/perfil'
+    | '/sitemap.xml'
     | '/sobre'
     | '/admin/historico'
     | '/canal/$slug'
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/enviar'
     | '/login'
     | '/perfil'
+    | '/sitemap.xml'
     | '/sobre'
     | '/admin/historico'
     | '/canal/$slug'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/enviar'
     | '/login'
     | '/perfil'
+    | '/sitemap.xml'
     | '/sobre'
     | '/admin/historico'
     | '/canal/$slug'
@@ -164,6 +176,7 @@ export interface RootRouteChildren {
   EnviarRoute: typeof EnviarRoute
   LoginRoute: typeof LoginRoute
   PerfilRoute: typeof PerfilRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreRoute: typeof SobreRoute
   CanalSlugRoute: typeof CanalSlugRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
@@ -176,6 +189,13 @@ declare module '@tanstack/react-router' {
       path: '/sobre'
       fullPath: '/sobre'
       preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil': {
@@ -270,6 +290,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnviarRoute: EnviarRoute,
   LoginRoute: LoginRoute,
   PerfilRoute: PerfilRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreRoute: SobreRoute,
   CanalSlugRoute: CanalSlugRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
@@ -277,3 +298,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
