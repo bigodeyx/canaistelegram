@@ -18,6 +18,7 @@ export const Route = createFileRoute("/canal/$slug")({
 
 function CanalPage() {
   const { slug } = Route.useParams();
+  const queryClient = useQueryClient();
   const { data: c, isLoading } = useQuery({
     queryKey: ["channel", slug],
     queryFn: async () => {
@@ -31,6 +32,39 @@ function CanalPage() {
       return data;
     },
   });
+
+  const voteKey = `voted:${slug}`;
+  const viewKey = `viewed:${slug}`;
+  const [voted, setVoted] = useState<"up" | "down" | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setVoted((localStorage.getItem(voteKey) as "up" | "down" | null) ?? null);
+    if (!c) return;
+    if (sessionStorage.getItem(viewKey)) return;
+    sessionStorage.setItem(viewKey, "1");
+    supabase.rpc("increment_channel_views", { _slug: slug }).then(() => {
+      queryClient.setQueryData(["channel", slug], (old: any) => old ? { ...old, views: (old.views ?? 0) + 1 } : old);
+    });
+  }, [c, slug, queryClient, viewKey, voteKey]);
+
+  const handleVote = async (up: boolean) => {
+    if (voted) {
+      toast.info("Você já votou neste canal.");
+      return;
+    }
+    const { error } = await supabase.rpc("vote_channel", { _slug: slug, _up: up });
+    if (error) {
+      toast.error("Não foi possível registrar seu voto.");
+      return;
+    }
+    localStorage.setItem(voteKey, up ? "up" : "down");
+    setVoted(up ? "up" : "down");
+    queryClient.setQueryData(["channel", slug], (old: any) =>
+      old ? { ...old, votes_up: old.votes_up + (up ? 1 : 0), votes_down: old.votes_down + (up ? 0 : 1) } : old
+    );
+    toast.success("Voto registrado. Obrigado!");
+  };
 
   if (isLoading) return <div className="mx-auto max-w-4xl px-4 py-20 text-center text-muted-foreground">Carregando...</div>;
   if (!c) {
