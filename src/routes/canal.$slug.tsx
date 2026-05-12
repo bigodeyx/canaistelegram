@@ -7,12 +7,65 @@ import { AgeGate } from "@/components/AgeGate";
 import { ArrowLeft, ExternalLink, Eye, ThumbsUp, ThumbsDown, Megaphone, Users, Calendar } from "lucide-react";
 
 export const Route = createFileRoute("/canal/$slug")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `${params.slug.replace(/-/g, " ")} — Canal Telegram | CanaisTelegram` },
-      { name: "description", content: `Acesse o canal ${params.slug} no Telegram. Detalhes, estatísticas e link direto.` },
-    ],
-  }),
+  loader: async ({ params }) => {
+    const { data } = await supabase
+      .from("channels")
+      .select("title,description,image_url,type,is_adult,slug,category:categories(name)")
+      .eq("slug", params.slug)
+      .eq("status", "approved")
+      .maybeSingle();
+    return { channel: data };
+  },
+  head: ({ loaderData, params }) => {
+    const c = loaderData?.channel;
+    const baseUrl = "https://canaistelegram.online";
+    const url = `${baseUrl}/canal/${params.slug}`;
+    if (!c) {
+      return {
+        meta: [
+          { title: "Canal não encontrado | CanaisTelegram" },
+          { name: "robots", content: "noindex,follow" },
+        ],
+      };
+    }
+    const typeLabel = c.type === "group" ? "Grupo" : "Canal";
+    const cat = (c.category as { name: string } | null)?.name;
+    const title = `${c.title} — ${typeLabel} Telegram${cat ? ` de ${cat}` : ""} | CanaisTelegram`;
+    const desc = (c.description || "").replace(/\s+/g, " ").trim().slice(0, 160);
+    const img = c.image_url || `${baseUrl}/og-default.png`;
+    const meta: Array<Record<string, string>> = [
+      { title },
+      { name: "description", content: desc },
+      { name: "robots", content: c.is_adult ? "noindex,follow" : "index,follow,max-image-preview:large" },
+      { name: "keywords", content: [c.title, typeLabel, "Telegram", cat, "grupo telegram", "canal telegram"].filter(Boolean).join(", ") },
+      { property: "og:title", content: title },
+      { property: "og:description", content: desc },
+      { property: "og:type", content: "article" },
+      { property: "og:url", content: url },
+      { property: "og:image", content: img },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: desc },
+      { name: "twitter:image", content: img },
+    ];
+    return {
+      meta,
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: c.title,
+            description: desc,
+            url,
+            image: img,
+          }),
+        },
+      ],
+    };
+  },
   component: CanalPage,
 });
 
