@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AgeGate } from "@/components/AgeGate";
-import { ArrowLeft, ExternalLink, Eye, ThumbsUp, Megaphone, Users, Calendar } from "lucide-react";
+import { ArrowLeft, ExternalLink, Eye, ThumbsUp, ThumbsDown, Megaphone, Users, Calendar } from "lucide-react";
 
 export const Route = createFileRoute("/canal/$slug")({
   head: ({ params }) => ({
@@ -16,6 +18,7 @@ export const Route = createFileRoute("/canal/$slug")({
 
 function CanalPage() {
   const { slug } = Route.useParams();
+  const queryClient = useQueryClient();
   const { data: c, isLoading } = useQuery({
     queryKey: ["channel", slug],
     queryFn: async () => {
@@ -29,6 +32,39 @@ function CanalPage() {
       return data;
     },
   });
+
+  const voteKey = `voted:${slug}`;
+  const viewKey = `viewed:${slug}`;
+  const [voted, setVoted] = useState<"up" | "down" | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setVoted((localStorage.getItem(voteKey) as "up" | "down" | null) ?? null);
+    if (!c) return;
+    if (sessionStorage.getItem(viewKey)) return;
+    sessionStorage.setItem(viewKey, "1");
+    supabase.rpc("increment_channel_views", { _slug: slug }).then(() => {
+      queryClient.setQueryData(["channel", slug], (old: any) => old ? { ...old, views: (old.views ?? 0) + 1 } : old);
+    });
+  }, [c, slug, queryClient, viewKey, voteKey]);
+
+  const handleVote = async (up: boolean) => {
+    if (voted) {
+      toast.info("Você já votou neste canal.");
+      return;
+    }
+    const { error } = await supabase.rpc("vote_channel", { _slug: slug, _up: up });
+    if (error) {
+      toast.error("Não foi possível registrar seu voto.");
+      return;
+    }
+    localStorage.setItem(voteKey, up ? "up" : "down");
+    setVoted(up ? "up" : "down");
+    queryClient.setQueryData(["channel", slug], (old: any) =>
+      old ? { ...old, votes_up: old.votes_up + (up ? 1 : 0), votes_down: old.votes_down + (up ? 0 : 1) } : old
+    );
+    toast.success("Voto registrado. Obrigado!");
+  };
 
   if (isLoading) return <div className="mx-auto max-w-4xl px-4 py-20 text-center text-muted-foreground">Carregando...</div>;
   if (!c) {
@@ -84,6 +120,23 @@ function CanalPage() {
             <Stat icon={<ThumbsUp className="h-4 w-4" />} label="Votos" value={c.votes_up} />
             <Stat icon={<Eye className="h-4 w-4" />} label="Visitas" value={c.views} />
             <Stat icon={<Calendar className="h-4 w-4" />} label="Cadastrado" value={date} />
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              onClick={() => handleVote(true)}
+              disabled={!!voted}
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition disabled:opacity-60 ${voted === "up" ? "border-success bg-success/10 text-success" : "border-border hover:bg-secondary"}`}
+            >
+              <ThumbsUp className="h-4 w-4" /> Curtir ({c.votes_up})
+            </button>
+            <button
+              onClick={() => handleVote(false)}
+              disabled={!!voted}
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition disabled:opacity-60 ${voted === "down" ? "border-destructive bg-destructive/10 text-destructive" : "border-border hover:bg-secondary"}`}
+            >
+              <ThumbsDown className="h-4 w-4" /> Não gostei ({c.votes_down ?? 0})
+            </button>
           </div>
 
           <a
