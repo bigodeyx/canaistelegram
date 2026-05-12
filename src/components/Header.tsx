@@ -13,7 +13,7 @@ export function Header() {
             <Send className="h-4 w-4 text-primary-foreground" strokeWidth={2.5} />
           </div>
           <div className="flex flex-col leading-none">
-            <span className="font-display text-lg font-bold tracking-tight">CanaisTelegram<span className="text-primary">BR</span></span>
+            <span className="font-display text-lg font-bold tracking-tight">Canais<span className="text-primary">Telegram</span></span>
             <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Diretório Telegram</span>
           </div>
         </Link>
