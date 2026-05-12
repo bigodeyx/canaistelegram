@@ -217,6 +217,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_channel_views: { Args: { _slug: string }; Returns: undefined }
+      vote_channel: {
+        Args: { _slug: string; _up: boolean }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
