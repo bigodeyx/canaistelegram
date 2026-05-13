@@ -1,0 +1,135 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { ARTICLES, getArticle } from "@/lib/articles";
+import { ArrowLeft, Calendar, Clock } from "lucide-react";
+import { ArticleContent } from "@/components/blog/ArticleContent";
+
+const BASE = "https://www.canaistelegram.online";
+
+export const Route = createFileRoute("/blog/$slug")({
+  loader: ({ params }) => {
+    const article = getArticle(params.slug);
+    if (!article) throw notFound();
+    return { article };
+  },
+  head: ({ params, loaderData }) => {
+    const a = loaderData?.article;
+    if (!a) {
+      return { meta: [{ title: "Artigo não encontrado | CanaisTelegram" }, { name: "robots", content: "noindex,follow" }] };
+    }
+    const url = `${BASE}/blog/${params.slug}`;
+    return {
+      meta: [
+        { title: `${a.title} | CanaisTelegram` },
+        { name: "description", content: a.description },
+        { name: "keywords", content: a.keywords },
+        { name: "robots", content: "index,follow,max-image-preview:large" },
+        { property: "og:title", content: a.title },
+        { property: "og:description", content: a.description },
+        { property: "og:type", content: "article" },
+        { property: "og:url", content: url },
+        { property: "article:published_time", content: a.publishedAt },
+        { property: "article:modified_time", content: a.updatedAt },
+        { property: "article:section", content: a.category },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: a.title },
+        { name: "twitter:description", content: a.description },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: a.title,
+            description: a.description,
+            datePublished: a.publishedAt,
+            dateModified: a.updatedAt,
+            author: { "@type": "Organization", name: "CanaisTelegram" },
+            publisher: {
+              "@type": "Organization",
+              name: "CanaisTelegram",
+              url: BASE,
+            },
+            mainEntityOfPage: { "@type": "WebPage", "@id": url },
+            articleSection: a.category,
+            inLanguage: "pt-BR",
+          }),
+        },
+      ],
+    };
+  },
+  component: ArticlePage,
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-3xl px-4 py-20 text-center">
+      <h1 className="font-display text-2xl font-bold">Artigo não encontrado</h1>
+      <Link to="/blog" className="mt-4 inline-block text-primary hover:underline">Ver todos os artigos</Link>
+    </div>
+  ),
+});
+
+function ArticlePage() {
+  const { article } = Route.useLoaderData();
+  const related = ARTICLES.filter((a) => a.slug !== article.slug).slice(0, 2);
+
+  return (
+    <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+      <Link to="/blog" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" /> Voltar ao blog
+      </Link>
+
+      <header className="mt-6">
+        <span className="inline-block rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+          {article.category}
+        </span>
+        <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">{article.title}</h1>
+        <p className="mt-4 text-lg text-muted-foreground">{article.excerpt}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
+            <Calendar className="h-4 w-4" />
+            {new Date(article.publishedAt).toLocaleDateString("pt-BR", { dateStyle: "long" })}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Clock className="h-4 w-4" /> {article.readingMinutes} min de leitura
+          </span>
+        </div>
+      </header>
+
+      <div className="mt-10 prose prose-neutral max-w-none dark:prose-invert prose-headings:font-display prose-headings:font-bold prose-a:text-primary">
+        <ArticleContent slug={article.slug} />
+      </div>
+
+      <div className="mt-12 rounded-2xl border border-border bg-gradient-card p-6">
+        <h3 className="font-display text-lg font-bold">Quer aparecer aqui?</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Cadastre seu canal ou grupo gratuitamente no maior diretório do Telegram em português.
+        </p>
+        <Link
+          to="/enviar"
+          className="mt-4 inline-flex rounded-xl bg-gradient-hero px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+        >
+          Cadastrar canal grátis
+        </Link>
+      </div>
+
+      {related.length > 0 && (
+        <section className="mt-12">
+          <h2 className="font-display text-2xl font-bold">Leia também</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {related.map((r) => (
+              <Link
+                key={r.slug}
+                to="/blog/$slug"
+                params={{ slug: r.slug }}
+                className="rounded-2xl border border-border p-5 transition hover:bg-secondary/50"
+              >
+                <h3 className="font-display text-base font-bold leading-snug">{r.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{r.excerpt}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </article>
+  );
+}
