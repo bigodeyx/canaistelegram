@@ -117,7 +117,7 @@ function ArticlePage() {
       </header>
 
       <div className="article-content mt-10 space-y-5 text-base leading-relaxed text-foreground/90 [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-foreground [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-bold [&_a]:font-medium [&_a]:text-primary [&_a:hover]:underline [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_strong]:font-semibold [&_strong]:text-foreground [&_code]:rounded [&_code]:bg-secondary [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-sm">
-        <ArticleContent slug={article.slug} />
+        <ArticleContent slug={article.slug} channels={channels} />
       </div>
 
       <div className="mt-12 rounded-2xl border border-border bg-gradient-card p-6">
