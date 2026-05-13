@@ -1,95 +1,184 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, Flame, Eye, ThumbsUp } from "lucide-react";
 
-export function ArticleContent({ slug }: { slug: string }) {
-  if (slug === "melhores-canais-telegram-2026") return <MelhoresCanais2026 />;
-  if (slug === "como-criar-canal-telegram-passo-a-passo") return <ComoCriarCanal />;
-  if (slug === "grupos-telegram-vs-canais-diferencas") return <GruposVsCanais />;
+export type ArticleChannel = {
+  slug: string;
+  title: string;
+  description: string;
+  type: string;
+  votes_up: number;
+  views: number;
+  categorySlug: string;
+  categoryName: string;
+};
+
+type Props = { slug: string; channels: ArticleChannel[] };
+
+export function ArticleContent({ slug, channels }: Props) {
+  if (slug === "melhores-canais-telegram-2026") return <MelhoresCanais2026 channels={channels} />;
+  if (slug === "como-criar-canal-telegram-passo-a-passo") return <ComoCriarCanal channels={channels} />;
+  if (slug === "grupos-telegram-vs-canais-diferencas") return <GruposVsCanais channels={channels} />;
   return null;
 }
 
-function MelhoresCanais2026() {
+/* ------------------------------- helpers ------------------------------- */
+
+function ChannelCard({ c }: { c: ArticleChannel }) {
+  return (
+    <Link
+      to="/canal/$slug"
+      params={{ slug: c.slug }}
+      className="group not-prose flex items-start justify-between gap-4 rounded-xl border border-border bg-secondary/40 p-4 transition hover:border-primary/40 hover:bg-secondary"
+    >
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+            {c.type === "group" ? "Grupo" : "Canal"}
+          </span>
+          <Link
+            to="/categoria/$slug"
+            params={{ slug: c.categorySlug }}
+            className="text-[11px] text-muted-foreground hover:text-foreground hover:underline"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {c.categoryName}
+          </Link>
+        </div>
+        <h4 className="mt-1.5 truncate font-display text-base font-bold group-hover:text-primary">{c.title}</h4>
+        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{c.description}</p>
+        <div className="mt-2 flex items-center gap-3 text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1"><ThumbsUp className="h-3 w-3" /> {c.votes_up}</span>
+          <span className="inline-flex items-center gap-1"><Eye className="h-3 w-3" /> {c.views.toLocaleString("pt-BR")}</span>
+        </div>
+      </div>
+      <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition group-hover:text-primary" />
+    </Link>
+  );
+}
+
+function ChannelsByCategory({
+  channels,
+  categorySlugs,
+  limit = 4,
+}: {
+  channels: ArticleChannel[];
+  categorySlugs: string[];
+  limit?: number;
+}) {
+  const items = channels
+    .filter((c) => categorySlugs.includes(c.categorySlug))
+    .slice(0, limit);
+  if (items.length === 0) return null;
+  return (
+    <div className="not-prose my-5 grid gap-3 sm:grid-cols-2">
+      {items.map((c) => (
+        <ChannelCard key={c.slug} c={c} />
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------ articles ------------------------------ */
+
+function MelhoresCanais2026({ channels }: { channels: ArticleChannel[] }) {
+  const top = channels.slice(0, 6);
   return (
     <>
       <p>
         O <strong>Telegram</strong> consolidou-se como uma das principais plataformas de comunidades do Brasil. Em 2026,
         com mais de 1 bilhão de usuários ativos no mundo, encontrar os <strong>melhores canais do Telegram</strong> ficou
-        ao mesmo tempo mais fácil e mais difícil — fácil pela quantidade, difícil pela qualidade. Esta lista foi
-        construída avaliando frequência de postagens, engajamento real dos membros e relevância do conteúdo.
+        ao mesmo tempo mais fácil e mais difícil — fácil pela quantidade, difícil pela qualidade. Esta lista é montada
+        automaticamente a partir dos canais mais bem avaliados pela comunidade do{" "}
+        <Link to="/">CanaisTelegram.online</Link>, com base em votos reais e visualizações dos últimos meses.
       </p>
 
-      <h2>Como avaliamos os canais</h2>
-      <p>Para entrar nesta seleção, cada canal precisou cumprir três critérios:</p>
-      <ul>
-        <li><strong>Atualização constante</strong> — pelo menos 3 publicações por semana nos últimos 90 dias.</li>
-        <li><strong>Engajamento real</strong> — proporção saudável entre visualizações e número de inscritos.</li>
-        <li><strong>Conteúdo original</strong> — sem repostagens automáticas de terceiros sem curadoria.</li>
-      </ul>
+      <h2>Top 6 canais do Telegram em alta agora</h2>
+      <p>
+        Estes são os canais com maior pontuação no nosso diretório no momento. A ordem muda conforme novos votos chegam —
+        a página é atualizada todos os dias.
+      </p>
+      <div className="not-prose my-5 grid gap-3 sm:grid-cols-2">
+        {top.map((c) => (
+          <ChannelCard key={c.slug} c={c} />
+        ))}
+      </div>
 
       <h2>1. Notícias e atualidades</h2>
       <p>
         Canais de notícias dominam o Telegram brasileiro. Os melhores entregam manchetes em tempo real, sem clickbait,
-        com link para a fonte original. Procure por canais que diferenciem claramente notícia, opinião e propaganda.
+        com link para a fonte original. Veja os destaques desta categoria:
       </p>
+      <ChannelsByCategory channels={channels} categorySlugs={["noticias"]} />
 
-      <h2>2. Ofertas e promoções</h2>
+      <h2>2. Ofertas, cupons e promoções</h2>
       <p>
-        Se você quer economizar, os <strong>canais de ofertas no Telegram</strong> são imbatíveis. Os melhores postam
-        cupons exclusivos, alertam sobre erros de preço e mostram histórico para você saber se é desconto real.
+        Se você quer economizar, os <strong>canais de ofertas no Telegram</strong> são imbatíveis: cupons exclusivos,
+        alertas de erro de preço e histórico para você confirmar se o desconto é real.
       </p>
+      <ChannelsByCategory channels={channels} categorySlugs={["promocoes"]} />
 
-      <h2>3. Animes, mangás e cultura pop</h2>
+      <h2>3. Futebol e esportes</h2>
       <p>
-        A comunidade otaku migrou em massa para o Telegram. Canais com episódios legendados, novidades de lançamento e
-        discussões temáticas crescem todos os dias.
+        Notícias de bastidores, escalações antes dos times oficiais e palpites estatísticos — o universo esportivo no
+        Telegram em português é riquíssimo.
       </p>
+      <ChannelsByCategory channels={channels} categorySlugs={["esportes"]} />
 
-      <h2>4. Futebol e esportes</h2>
+      <h2>4. Tecnologia, cripto e negócios</h2>
       <p>
-        Notícias de bastidores, escalações antes dos times oficiais e palpites estatísticos. Os melhores canais
-        esportivos do Telegram têm administradores que viajam com os times ou trabalham em redações.
+        Vagas remotas, novidades de IA, alertas de mercado cripto e dicas de empreendedorismo. Os melhores canais
+        técnicos em português:
       </p>
+      <ChannelsByCategory
+        channels={channels}
+        categorySlugs={["tecnologia", "cripto", "negocios"]}
+        limit={6}
+      />
 
-      <h2>5. Cursos gratuitos e estudos</h2>
+      <h2>5. Filmes, jogos e cultura pop</h2>
       <p>
-        Estudantes do ENEM, concurseiros e universitários encontram materiais, resumos e mapas mentais distribuídos
-        gratuitamente em canais educativos. Sempre confirme a procedência do conteúdo.
+        Recomendações de filmes, séries, animes e tudo o que move a comunidade gamer brasileira no Telegram.
       </p>
+      <ChannelsByCategory channels={channels} categorySlugs={["filmes", "jogos", "memes"]} limit={6} />
 
-      <h2>6. Tecnologia e desenvolvimento</h2>
+      <h2>6. Estudos, saúde e receitas</h2>
       <p>
-        Vagas remotas, novidades de IA, lançamentos de gadgets e tutoriais. Canais de tecnologia em português cresceram
-        300% entre 2024 e 2026, segundo nosso diretório.
+        Concurseiros, vestibulandos, quem treina em casa e quem ama cozinhar têm canais de altíssima qualidade no
+        Telegram brasileiro:
       </p>
+      <ChannelsByCategory
+        channels={channels}
+        categorySlugs={["educacao", "saude", "receitas"]}
+        limit={6}
+      />
 
       <h2>Como entrar nos canais</h2>
       <p>
-        Todos os canais cadastrados no <Link to="/">CanaisTelegram</Link> podem ser acessados em um clique. Basta abrir
-        a página do canal e tocar em <em>"Entrar no canal"</em> — você será redirecionado direto para o aplicativo do
-        Telegram.
+        Todos os canais cadastrados no <Link to="/">CanaisTelegram</Link> podem ser acessados em um clique: abra a página
+        do canal e toque em <em>"Entrar no canal"</em> — você vai direto para o aplicativo do Telegram.
       </p>
 
       <h2>Conclusão</h2>
       <p>
-        A melhor lista de canais do Telegram é aquela que se atualiza constantemente. Por isso, recomendamos explorar
-        nossas <Link to="/categorias">categorias</Link> regularmente: novos canais de qualidade são aprovados todos os
-        dias por nossa equipe.
+        A melhor lista de canais do Telegram é aquela que se atualiza constantemente. Explore nossas{" "}
+        <Link to="/categorias">categorias</Link> regularmente: novos canais de qualidade são aprovados todos os dias.
       </p>
     </>
   );
 }
 
-function ComoCriarCanal() {
+function ComoCriarCanal({ channels }: { channels: ArticleChannel[] }) {
   return (
     <>
       <p>
         Criar um <strong>canal no Telegram</strong> leva menos de 2 minutos. Mas criar um canal que <em>cresce</em> exige
         planejamento. Este guia mostra o passo a passo técnico e as estratégias que separam canais que estagnam em 50
-        membros dos que ultrapassam 100 mil.
+        membros dos que ultrapassam 100 mil — com exemplos reais de canais brasileiros que estão dando certo agora.
       </p>
 
       <h2>Passo 1: Criar o canal no aplicativo</h2>
       <ol>
-        <li>Abra o Telegram e toque no ícone de lápis (Android) ou no botão "Nova mensagem" (iOS).</li>
+        <li>Abra o Telegram e toque no ícone de lápis (Android) ou em "Nova mensagem" (iOS).</li>
         <li>Selecione <strong>"Novo canal"</strong>.</li>
         <li>Defina nome e descrição — sua descrição aparece no Google, então capriche.</li>
         <li>Adicione uma foto de perfil quadrada (mínimo 512x512px).</li>
@@ -103,32 +192,45 @@ function ComoCriarCanal() {
         autoridade acumulada.
       </p>
 
-      <h2>Passo 3: Configurar administradores e permissões</h2>
+      <h2>Passo 3: Estudar canais que já funcionam no seu nicho</h2>
+      <p>
+        Antes de postar, abra de 5 a 10 canais grandes do seu segmento e analise: frequência de posts, formato (texto,
+        imagem, vídeo), tom de voz e como eles fazem chamadas para ação. Alguns exemplos por categoria:
+      </p>
+      <ChannelsByCategory
+        channels={channels}
+        categorySlugs={["noticias", "promocoes", "tecnologia", "esportes", "memes", "educacao"]}
+        limit={6}
+      />
+
+      <h2>Passo 4: Configurar administradores e permissões</h2>
       <p>
         Adicione no mínimo 1 administrador de confiança. Configure permissões granulares: quem pode postar, quem pode
         editar mensagens e quem vê a lista de membros. Isso evita dores de cabeça quando o canal crescer.
       </p>
 
-      <h2>Passo 4: Primeiras 10 publicações</h2>
+      <h2>Passo 5: Primeiras 10 publicações</h2>
       <p>
         Publique conteúdo de valor antes de divulgar. Quando um novo membro entra, a primeira coisa que ele faz é rolar
         para cima. Se encontrar um canal vazio, sai imediatamente. Tenha pelo menos 10 posts antes de qualquer ação de
         marketing.
       </p>
 
-      <h2>Passo 5: Divulgação inicial</h2>
+      <h2>Passo 6: Divulgação inicial (de graça)</h2>
       <ul>
-        <li>Cadastre o canal em diretórios — começando pelo <Link to="/enviar">CanaisTelegram</Link>, gratuito e indexado pelo Google.</li>
+        <li>
+          Cadastre o canal em diretórios — começando pelo{" "}
+          <Link to="/enviar">CanaisTelegram</Link>, gratuito e indexado pelo Google.
+        </li>
         <li>Compartilhe nas suas redes sociais com um print do conteúdo.</li>
         <li>Faça parcerias de divulgação cruzada com canais do mesmo nicho e tamanho similar.</li>
         <li>Crie conteúdo exclusivo do canal — algo que não exista no seu Instagram ou YouTube.</li>
       </ul>
 
-      <h2>Passo 6: Manter consistência</h2>
+      <h2>Passo 7: Manter consistência</h2>
       <p>
-        O algoritmo do Telegram não existe como no Instagram, mas o algoritmo da retenção sim. Canais que postam em
-        horários regulares têm 4x mais retenção. Defina uma frequência sustentável — melhor 3 posts por semana
-        consistentes do que 20 numa semana e nada nas próximas três.
+        Canais que postam em horários regulares têm 4x mais retenção. Defina uma frequência sustentável — melhor 3 posts
+        por semana consistentes do que 20 numa semana e nada nas próximas três.
       </p>
 
       <h2>Erros comuns que matam canais novos</h2>
@@ -138,29 +240,41 @@ function ComoCriarCanal() {
         <li><strong>Mudar de nicho toda hora</strong> — confunde os membros e gera saídas em massa.</li>
       </ul>
 
-      <h2>Conclusão</h2>
+      <h2>Pronto para divulgar?</h2>
       <p>
-        Criar um canal no Telegram é simples. Crescê-lo exige consistência, conteúdo original e divulgação inteligente.
-        Comece hoje, cadastre-se em diretórios confiáveis e foque em entregar valor — o resto vem.
+        Quando seu canal estiver com pelo menos 10 publicações,{" "}
+        <Link to="/enviar">cadastre-se no CanaisTelegram</Link> em menos de 1 minuto. Aprovamos novos canais todos os
+        dias e cada cadastro vira uma página própria, indexada no Google.
       </p>
     </>
   );
 }
 
-function GruposVsCanais() {
+function GruposVsCanais({ channels }: { channels: ArticleChannel[] }) {
+  const canais = channels.filter((c) => c.type === "channel").slice(0, 4);
+  const grupos = channels.filter((c) => c.type === "group").slice(0, 4);
   return (
     <>
       <p>
-        Uma das dúvidas mais comuns de quem chega ao Telegram é: <strong>devo criar um grupo ou um canal?</strong>
-        A resposta depende inteiramente do objetivo da sua comunidade. Vamos comparar os dois formatos em 2026.
+        Uma das dúvidas mais comuns de quem chega ao Telegram é: <strong>devo criar um grupo ou um canal?</strong> A
+        resposta depende inteiramente do objetivo da sua comunidade. Vamos comparar os dois formatos em 2026 — com
+        exemplos reais de canais e grupos brasileiros em cada um deles.
       </p>
 
       <h2>O que é um canal do Telegram</h2>
       <p>
         Um <strong>canal</strong> é uma transmissão unidirecional. Apenas administradores publicam, e os membros
-        recebem o conteúdo de forma passiva — como uma newsletter ou um blog. Canais podem ter <strong>ilimitados
-        membros</strong>, o que os torna ideais para mídia, marcas e criadores.
+        recebem o conteúdo de forma passiva — como uma newsletter ou um blog. Canais podem ter <strong>membros
+        ilimitados</strong>, o que os torna ideais para mídia, marcas e criadores.
       </p>
+      {canais.length > 0 && (
+        <>
+          <p><strong>Exemplos de canais em alta:</strong></p>
+          <div className="not-prose my-5 grid gap-3 sm:grid-cols-2">
+            {canais.map((c) => <ChannelCard key={c.slug} c={c} />)}
+          </div>
+        </>
+      )}
 
       <h2>O que é um grupo do Telegram</h2>
       <p>
@@ -168,15 +282,23 @@ function GruposVsCanais() {
         interagir entre si. Suporta até <strong>200.000 membros</strong> e oferece ferramentas avançadas de moderação,
         bots e tópicos (mini-fóruns dentro do mesmo grupo).
       </p>
+      {grupos.length > 0 && (
+        <>
+          <p><strong>Exemplos de grupos ativos:</strong></p>
+          <div className="not-prose my-5 grid gap-3 sm:grid-cols-2">
+            {grupos.map((c) => <ChannelCard key={c.slug} c={c} />)}
+          </div>
+        </>
+      )}
 
       <h2>Comparativo direto</h2>
       <ul>
         <li><strong>Limite de membros:</strong> canal ilimitado / grupo até 200.000.</li>
         <li><strong>Quem pode falar:</strong> canal só admins / grupo todos por padrão.</li>
         <li><strong>Visibilidade dos membros:</strong> canal oculta a lista / grupo expõe (com opção de privacidade).</li>
-        <li><strong>Estatísticas:</strong> canais oferecem analytics nativo após 50 membros / grupos têm métricas mais limitadas.</li>
+        <li><strong>Estatísticas:</strong> canais têm analytics nativo após 50 membros / grupos têm métricas mais limitadas.</li>
         <li><strong>SEO:</strong> ambos podem ser públicos e indexados, mas canais têm presença mais forte no Google.</li>
-        <li><strong>Moderação:</strong> grupos exigem moderação ativa / canais quase nenhuma.</li>
+        <li><strong>Moderação:</strong> grupos exigem moderação ativa <Flame className="inline h-3 w-3" /> / canais quase nenhuma.</li>
       </ul>
 
       <h2>Quando escolher um canal</h2>
