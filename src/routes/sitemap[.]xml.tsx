@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { ARTICLES } from "@/lib/articles";
 
-const BASE = "https://canaistelegram.online";
+const BASE = "https://www.canaistelegram.online";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const staticUrls = ["/", "/categorias", "/enviar", "/sobre"];
+        const staticUrls = ["/", "/categorias", "/enviar", "/sobre", "/blog"];
 
         const [{ data: channels }, { data: cats }] = await Promise.all([
           supabase
@@ -25,6 +26,9 @@ export const Route = createFileRoute("/sitemap.xml")({
         }
         for (const c of cats || []) {
           urls.push(`<url><loc>${BASE}/categoria/${c.slug}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`);
+        }
+        for (const a of ARTICLES) {
+          urls.push(`<url><loc>${BASE}/blog/${a.slug}</loc><lastmod>${new Date(a.updatedAt).toISOString()}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`);
         }
         for (const ch of channels || []) {
           if (ch.is_adult) continue;

@@ -20,6 +20,7 @@ export function Header() {
 
         <nav className="hidden items-center gap-1 md:flex">
           <Link to="/categorias" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground" activeProps={{ className: "text-foreground bg-secondary" }}>Categorias</Link>
+          <Link to="/blog" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground" activeProps={{ className: "text-foreground bg-secondary" }}>Blog</Link>
           <Link to="/sobre" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground" activeProps={{ className: "text-foreground bg-secondary" }}>Sobre</Link>
           {isAdmin && (
             <Link to="/admin" className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-primary transition hover:bg-secondary">
