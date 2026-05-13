@@ -1,15 +1,36 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ARTICLES, getArticle } from "@/lib/articles";
 import { ArrowLeft, Calendar, Clock } from "lucide-react";
-import { ArticleContent } from "@/components/blog/ArticleContent";
+import { ArticleContent, type ArticleChannel } from "@/components/blog/ArticleContent";
+import { supabase } from "@/integrations/supabase/client";
 
 const BASE = "https://www.canaistelegram.online";
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const article = getArticle(params.slug);
     if (!article) throw notFound();
-    return { article };
+
+    const { data } = await supabase
+      .from("channels")
+      .select("slug,title,description,type,votes_up,views,category:categories(slug,name)")
+      .eq("status", "approved")
+      .order("votes_up", { ascending: false })
+      .order("views", { ascending: false })
+      .limit(30);
+
+    const channels: ArticleChannel[] = (data ?? []).map((c: any) => ({
+      slug: c.slug,
+      title: c.title,
+      description: c.description,
+      type: c.type,
+      votes_up: c.votes_up,
+      views: c.views,
+      categorySlug: c.category?.slug ?? "",
+      categoryName: c.category?.name ?? "",
+    }));
+
+    return { article, channels };
   },
   head: ({ params, loaderData }) => {
     const a = loaderData?.article;
