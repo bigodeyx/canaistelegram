@@ -90,7 +90,7 @@ export const Route = createFileRoute("/blog/$slug")({
 });
 
 function ArticlePage() {
-  const { article } = Route.useLoaderData();
+  const { article, channels } = Route.useLoaderData();
   const related = ARTICLES.filter((a) => a.slug !== article.slug).slice(0, 2);
 
   return (
