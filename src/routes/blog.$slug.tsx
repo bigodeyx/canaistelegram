@@ -41,6 +41,58 @@ export const Route = createFileRoute("/blog/$slug")({
       return { meta: [{ title: "Artigo não encontrado | CanaisTelegram" }, { name: "robots", content: "noindex,follow" }] };
     }
     const url = `${BASE}/blog/${params.slug}`;
+    const faqs = ARTICLE_FAQS[params.slug] ?? [];
+    const scripts: Array<{ type: string; children: string }> = [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: a.title,
+          description: a.description,
+          datePublished: a.publishedAt,
+          dateModified: a.updatedAt,
+          author: { "@type": "Organization", name: "CanaisTelegram" },
+          publisher: { "@type": "Organization", name: "CanaisTelegram", url: BASE },
+          mainEntityOfPage: { "@type": "WebPage", "@id": url },
+          articleSection: a.category,
+          inLanguage: "pt-BR",
+        }),
+      },
+    ];
+    if (faqs.length > 0) {
+      scripts.push({
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: { "@type": "Answer", text: f.answer },
+          })),
+        }),
+      });
+    }
+    if (params.slug === "como-criar-canal-telegram-passo-a-passo") {
+      scripts.push({
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "HowTo",
+          name: "Como criar um canal no Telegram em 2026",
+          description: a.description,
+          totalTime: "PT30M",
+          inLanguage: "pt-BR",
+          step: HOWTO_STEPS.map((s, i) => ({
+            "@type": "HowToStep",
+            position: i + 1,
+            name: s.name,
+            text: s.text,
+          })),
+        }),
+      });
+    }
     return {
       meta: [
         { title: `${a.title} | CanaisTelegram` },
@@ -59,29 +111,9 @@ export const Route = createFileRoute("/blog/$slug")({
         { name: "twitter:description", content: a.description },
       ],
       links: [{ rel: "canonical", href: url }],
-      scripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Article",
-            headline: a.title,
-            description: a.description,
-            datePublished: a.publishedAt,
-            dateModified: a.updatedAt,
-            author: { "@type": "Organization", name: "CanaisTelegram" },
-            publisher: {
-              "@type": "Organization",
-              name: "CanaisTelegram",
-              url: BASE,
-            },
-            mainEntityOfPage: { "@type": "WebPage", "@id": url },
-            articleSection: a.category,
-            inLanguage: "pt-BR",
-          }),
-        },
-      ],
+      scripts,
     };
+
   },
   component: ArticlePage,
   notFoundComponent: () => (
