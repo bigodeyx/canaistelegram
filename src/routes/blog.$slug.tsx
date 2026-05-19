@@ -157,7 +157,10 @@ function ArticlePage() {
         <ArticleContent slug={article.slug} channels={channels} />
       </div>
 
+      <ArticleFAQ faqs={faqs} />
+
       <div className="mt-12 rounded-2xl border border-border bg-gradient-card p-6">
+
         <h3 className="font-display text-lg font-bold">Quer aparecer aqui?</h3>
         <p className="mt-1 text-sm text-muted-foreground">
           Cadastre seu canal ou grupo gratuitamente no maior diretório do Telegram em português.
