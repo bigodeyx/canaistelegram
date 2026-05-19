@@ -56,9 +56,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "CanaisTelegram — Canais e Grupos do Telegram | Diretório" },
       { name: "description", content: "Descubra e cadastre os melhores canais e grupos do Telegram do Brasil. Diretório gratuito com milhares de comunidades organizadas por categoria." },
       { name: "author", content: "CanaisTelegram" },
+      { property: "og:site_name", content: "CanaisTelegram" },
       { property: "og:title", content: "CanaisTelegram — Canais e Grupos do Telegram | Diretório" },
       { property: "og:description", content: "Descubra e cadastre os melhores canais e grupos do Telegram do Brasil. Diretório gratuito com milhares de comunidades organizadas por categoria." },
       { property: "og:type", content: "website" },
+      { property: "og:locale", content: "pt_BR" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "CanaisTelegram — Canais e Grupos do Telegram | Diretório" },
       { name: "twitter:description", content: "Descubra e cadastre os melhores canais e grupos do Telegram do Brasil. Diretório gratuito com milhares de comunidades organizadas por categoria." },
@@ -71,7 +73,39 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://www.canaistelegram.online/#organization",
+              name: "CanaisTelegram",
+              url: "https://www.canaistelegram.online/",
+              logo: "https://www.canaistelegram.online/favicon.ico",
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://www.canaistelegram.online/#website",
+              url: "https://www.canaistelegram.online/",
+              name: "CanaisTelegram",
+              description: "Diretório brasileiro de canais e grupos do Telegram.",
+              inLanguage: "pt-BR",
+              publisher: { "@id": "https://www.canaistelegram.online/#organization" },
+              potentialAction: {
+                "@type": "SearchAction",
+                target: "https://www.canaistelegram.online/categorias?q={search_term_string}",
+                "query-input": "required name=search_term_string",
+              },
+            },
+          ],
+        }),
+      },
+    ],
   }),
+
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

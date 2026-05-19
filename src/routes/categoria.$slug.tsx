@@ -6,14 +6,39 @@ import { AgeGate } from "@/components/AgeGate";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/categoria/$slug")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `Canais de ${params.slug.replace(/-/g, " ")} — CanaisTelegram` },
-      { name: "description", content: `Os melhores canais e grupos do Telegram da categoria ${params.slug}.` },
-    ],
-  }),
+  head: ({ params }) => {
+    const name = params.slug.replace(/-/g, " ");
+    const title = `Canais de ${name} — CanaisTelegram`;
+    const description = `Os melhores canais e grupos do Telegram da categoria ${name}, organizados e votados pela comunidade brasileira.`;
+    const url = `https://www.canaistelegram.online/categoria/${params.slug}`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "website" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: title,
+            description,
+            url,
+            inLanguage: "pt-BR",
+          }),
+        },
+      ],
+    };
+  },
   component: CategoriaPage,
 });
+
 
 function CategoriaPage() {
   const { slug } = Route.useParams();
