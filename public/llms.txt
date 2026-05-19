@@ -1,0 +1,18 @@
+# CanaisTelegram
+
+> Diretório brasileiro gratuito dos melhores canais e grupos do Telegram, organizados por categoria. Inclui guias, tutoriais e listas atualizadas.
+
+CanaisTelegram conecta usuários brasileiros a comunidades do Telegram (canais e grupos) em categorias como notícias, tecnologia, memes, esportes, criptomoedas, educação, saúde, filmes, jogos e ofertas. Qualquer pessoa pode cadastrar um canal gratuitamente; todas as submissões passam por moderação manual.
+
+## Pages
+
+- [Início](/): Página principal com canais em destaque, populares e adicionados recentemente.
+- [Categorias](/categorias): Lista completa de categorias de canais e grupos do Telegram.
+- [Cadastrar canal](/enviar): Formulário para enviar um canal ou grupo do Telegram para aprovação.
+- [Sobre](/sobre): Sobre o projeto CanaisTelegram e como funciona o diretório.
+
+## Blog
+
+- [Melhores canais do Telegram em 2026](/blog/melhores-canais-telegram-2026): Lista atualizada dos melhores canais do Telegram em 2026 no Brasil, por categoria.
+- [Como criar um canal no Telegram](/blog/como-criar-canal-telegram-passo-a-passo): Tutorial passo a passo para criar, configurar e divulgar um canal do Telegram.
+- [Grupos vs canais do Telegram](/blog/grupos-telegram-vs-canais-diferencas): Comparativo entre grupos e canais do Telegram e qual escolher.

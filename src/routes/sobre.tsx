@@ -8,8 +8,14 @@ export const Route = createFileRoute("/sobre")({
       { name: "description", content: "Conheça o CanaisTelegram, plataforma gratuita que conecta pessoas aos melhores canais e grupos do Telegram do Brasil." },
       { property: "og:title", content: "Sobre o CanaisTelegram" },
       { property: "og:description", content: "O maior diretório brasileiro de canais e grupos do Telegram." },
+      { property: "og:url", content: "https://www.canaistelegram.online/sobre" },
+      { property: "og:type", content: "website" },
+    ],
+    links: [
+      { rel: "canonical", href: "https://www.canaistelegram.online/sobre" },
     ],
   }),
+
   component: SobrePage,
 });
 
@@ -44,10 +50,11 @@ function SobrePage() {
         ].map(({ icon: Icon, title, text }) => (
           <div key={title} className="rounded-2xl border border-border bg-card p-5">
             <Icon className="h-5 w-5 text-primary" />
-            <h3 className="mt-3 font-semibold">{title}</h3>
+            <h2 className="mt-3 text-base font-semibold">{title}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{text}</p>
           </div>
         ))}
+
       </div>
 
       <div className="mt-12 flex flex-wrap gap-3">
