@@ -127,6 +127,8 @@ export const Route = createFileRoute("/blog/$slug")({
 function ArticlePage() {
   const { article, channels } = Route.useLoaderData();
   const related = ARTICLES.filter((a) => a.slug !== article.slug).slice(0, 2);
+  const faqs = ARTICLE_FAQS[article.slug] ?? [];
+
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
