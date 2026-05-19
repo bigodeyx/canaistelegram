@@ -14,10 +14,16 @@ export const Route = createFileRoute("/")({
       { name: "keywords", content: "canais telegram, grupos telegram, telegram brasil, telegram +18, grupos adultos, canais adulto, telegram amadoras, +18 brasil, diretório telegram" },
       { property: "og:title", content: "CanaisTelegram — Canais e Grupos do Telegram +18 e Gerais" },
       { property: "og:description", content: "Descubra canais e grupos do Telegram por categoria, incluindo +18 com verificação de idade." },
+      { property: "og:url", content: "https://www.canaistelegram.online/" },
+      { property: "og:type", content: "website" },
       { name: "twitter:title", content: "CanaisTelegram — Canais e Grupos do Telegram +18 e Gerais" },
       { name: "twitter:description", content: "Descubra canais e grupos do Telegram por categoria, incluindo +18 com verificação de idade." },
     ],
+    links: [
+      { rel: "canonical", href: "https://www.canaistelegram.online/" },
+    ],
   }),
+
   component: HomePage,
 });
 

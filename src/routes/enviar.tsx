@@ -14,8 +14,14 @@ export const Route = createFileRoute("/enviar")({
       { name: "description", content: "Cadastre seu canal ou grupo do Telegram gratuitamente em menos de 1 minuto. Aprovação rápida e visibilidade garantida." },
       { property: "og:title", content: "Cadastrar Canal ou Grupo — CanaisTelegram" },
       { property: "og:description", content: "Cadastre gratuitamente seu canal ou grupo do Telegram." },
+      { property: "og:url", content: "https://www.canaistelegram.online/enviar" },
+      { property: "og:type", content: "website" },
+    ],
+    links: [
+      { rel: "canonical", href: "https://www.canaistelegram.online/enviar" },
     ],
   }),
+
   component: EnviarPage,
 });
 
@@ -193,7 +199,7 @@ function EnviarPage() {
         <Field label="Imagem do canal" hint="Opcional — JPG, PNG, WEBP ou GIF (máx. 2MB)">
           {imagePreview ? (
             <div className="relative inline-block">
-              <img src={imagePreview} alt="Pré-visualização" className="h-32 w-32 rounded-xl object-cover border border-border" />
+              <img src={imagePreview} alt="Pré-visualização do canal" className="h-32 w-32 rounded-xl object-cover border border-border" />
               <button
                 type="button"
                 onClick={() => { setImageFile(null); setImagePreview(null); }}
@@ -217,8 +223,8 @@ function EnviarPage() {
           <input value={form.telegram_url} onChange={(e) => setForm({ ...form, telegram_url: e.target.value })} className="input" placeholder="https://t.me/seucanal" />
         </Field>
 
-        <Field label="Categoria" required>
-          <select value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })} className="input">
+        <Field label="Categoria" required htmlFor="category">
+          <select id="category" value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })} className="input">
             <option value="">Selecione...</option>
             <optgroup label="Categorias gerais">
               {(cats || []).filter((c) => !c.is_adult).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -228,6 +234,7 @@ function EnviarPage() {
             </optgroup>
           </select>
         </Field>
+
 
         <Field label="Descrição" required hint={`${form.description.length}/300 caracteres`}>
           <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} maxLength={300} rows={4} className="input resize-none" placeholder="Descreva o que as pessoas vão encontrar no seu canal..." />
@@ -258,10 +265,10 @@ function EnviarPage() {
   );
 }
 
-function Field({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: React.ReactNode }) {
+function Field({ label, hint, required, htmlFor, children }: { label: string; hint?: string; required?: boolean; htmlFor?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="mb-1.5 flex items-center justify-between text-sm font-medium">
+      <label htmlFor={htmlFor} className="mb-1.5 flex items-center justify-between text-sm font-medium">
         <span>{label} {required && <span className="text-destructive">*</span>}</span>
         {hint && <span className="text-xs font-normal text-muted-foreground">{hint}</span>}
       </label>
@@ -269,3 +276,4 @@ function Field({ label, hint, required, children }: { label: string; hint?: stri
     </div>
   );
 }
+

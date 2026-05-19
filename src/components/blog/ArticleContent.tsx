@@ -44,7 +44,7 @@ function ChannelCard({ c }: { c: ArticleChannel }) {
             {c.categoryName}
           </Link>
         </div>
-        <h4 className="mt-1.5 truncate font-display text-base font-bold group-hover:text-primary">{c.title}</h4>
+        <h3 className="mt-1.5 truncate font-display text-base font-bold group-hover:text-primary">{c.title}</h3>
         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{c.description}</p>
         <div className="mt-2 flex items-center gap-3 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1"><ThumbsUp className="h-3 w-3" /> {c.votes_up}</span>

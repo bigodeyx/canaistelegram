@@ -11,8 +11,27 @@ export const Route = createFileRoute("/categorias")({
       { name: "description", content: "Veja todas as categorias de canais e grupos do Telegram organizadas. Notícias, tecnologia, memes, esportes e muito mais." },
       { property: "og:title", content: "Todas as Categorias — CanaisTelegram" },
       { property: "og:description", content: "Explore canais e grupos do Telegram por categoria." },
+      { property: "og:url", content: "https://www.canaistelegram.online/categorias" },
+      { property: "og:type", content: "website" },
+    ],
+    links: [
+      { rel: "canonical", href: "https://www.canaistelegram.online/categorias" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Todas as categorias do Telegram",
+          description: "Lista completa de categorias de canais e grupos do Telegram em português.",
+          url: "https://www.canaistelegram.online/categorias",
+          inLanguage: "pt-BR",
+        }),
+      },
     ],
   }),
+
   component: CategoriasPage,
 });
 
