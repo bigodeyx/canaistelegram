@@ -66,6 +66,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "Descubra e cadastre os melhores canais e grupos do Telegram do Brasil. Diretório gratuito com milhares de comunidades organizadas por categoria." },
       { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/bd6f4165-d2ab-40d7-8348-891a199ca9c0/id-preview-dceb3020--f3d133b2-d810-4e1a-b9fc-05b9ab374d9f.lovable.app-1778517475065.png" },
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/bd6f4165-d2ab-40d7-8348-891a199ca9c0/id-preview-dceb3020--f3d133b2-d810-4e1a-b9fc-05b9ab374d9f.lovable.app-1778517475065.png" },
+      { name: "google-site-verification", content: "ztAs3wVllGMB_cod3BbUV_ADC1NwVHpPshIiDgRO8mQ" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
