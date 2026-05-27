@@ -53,6 +53,20 @@ export const ARTICLES: Article[] = [
     excerpt:
       "Comparativo completo entre grupos e canais do Telegram para você escolher o formato certo de acordo com o seu objetivo.",
   },
+  {
+    slug: "como-encontrar-grupos-telegram",
+    title: "Como Encontrar Grupos no Telegram em 2026 (Guia Completo)",
+    description:
+      "Aprenda como achar, encontrar e entrar em grupos do Telegram em 2026: busca interna, diretórios, links de convite e dicas para escolher os melhores grupos do Brasil.",
+    keywords:
+      "como achar grupos no telegram, como encontrar grupos no telegram, como entrar em grupos no telegram, como procurar grupos no telegram, grupos telegram, grupo telegram",
+    publishedAt: "2026-05-20",
+    updatedAt: "2026-05-27",
+    readingMinutes: 6,
+    category: "Guias",
+    excerpt:
+      "Todas as formas de achar grupos do Telegram em 2026 — pela busca do app, por diretórios, por links de convite — com dicas para escolher os melhores.",
+  },
 ];
 
 export const getArticle = (slug: string) => ARTICLES.find((a) => a.slug === slug);

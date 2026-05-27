@@ -7,6 +7,7 @@ CanaisTelegram conecta usuários brasileiros a comunidades do Telegram (canais e
 ## Pages
 
 - [Início](/): Página principal com canais em destaque, populares e adicionados recentemente.
+- [Grupos do Telegram](/grupos): Lista atualizada de grupos do Telegram do Brasil por categoria.
 - [Categorias](/categorias): Lista completa de categorias de canais e grupos do Telegram.
 - [Cadastrar canal](/enviar): Formulário para enviar um canal ou grupo do Telegram para aprovação.
 - [Sobre](/sobre): Sobre o projeto CanaisTelegram e como funciona o diretório.

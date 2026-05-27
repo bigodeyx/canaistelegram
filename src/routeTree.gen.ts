@@ -14,6 +14,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as GruposRouteImport } from './routes/grupos'
 import { Route as EnviarRouteImport } from './routes/enviar'
 import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as BlogRouteImport } from './routes/blog'
@@ -48,6 +49,11 @@ const PerfilRoute = PerfilRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GruposRoute = GruposRouteImport.update({
+  id: '/grupos',
+  path: '/grupos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnviarRoute = EnviarRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRouteWithChildren
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
+  '/grupos': typeof GruposRoute
   '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRouteWithChildren
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
+  '/grupos': typeof GruposRoute
   '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRouteWithChildren
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
+  '/grupos': typeof GruposRoute
   '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/categorias'
     | '/enviar'
+    | '/grupos'
     | '/login'
     | '/perfil'
     | '/robots.txt'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/categorias'
     | '/enviar'
+    | '/grupos'
     | '/login'
     | '/perfil'
     | '/robots.txt'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/categorias'
     | '/enviar'
+    | '/grupos'
     | '/login'
     | '/perfil'
     | '/robots.txt'
@@ -211,6 +223,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRouteWithChildren
   CategoriasRoute: typeof CategoriasRoute
   EnviarRoute: typeof EnviarRoute
+  GruposRoute: typeof GruposRoute
   LoginRoute: typeof LoginRoute
   PerfilRoute: typeof PerfilRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -255,6 +268,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grupos': {
+      id: '/grupos'
+      path: '/grupos'
+      fullPath: '/grupos'
+      preLoaderRoute: typeof GruposRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/enviar': {
@@ -358,6 +378,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRouteWithChildren,
   CategoriasRoute: CategoriasRoute,
   EnviarRoute: EnviarRoute,
+  GruposRoute: GruposRoute,
   LoginRoute: LoginRoute,
   PerfilRoute: PerfilRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
@@ -369,13 +390,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

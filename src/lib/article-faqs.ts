@@ -84,6 +84,38 @@ export const ARTICLE_FAQS: Record<string, FAQ[]> = {
         "Não. Canais e grupos são entidades distintas no Telegram e não podem ser convertidos. O caminho é criar o novo formato e migrar os membros via divulgação no formato antigo.",
     },
   ],
+  "como-encontrar-grupos-telegram": [
+    {
+      question: "Como achar grupos no Telegram rapidamente?",
+      answer:
+        "A forma mais rápida é usar um diretório como o CanaisTelegram.online — você navega por categoria (notícias, ofertas, memes, etc.), abre o grupo e entra em 1 clique. A busca interna do Telegram também funciona, mas só mostra grupos públicos com nome indexado.",
+    },
+    {
+      question: "Como encontrar grupos do Telegram por interesse?",
+      answer:
+        "Use as categorias do CanaisTelegram para filtrar grupos por tema. Cada grupo mostra descrição, votos da comunidade e número de visualizações, ajudando a escolher o melhor antes de entrar. Você também pode buscar pelo nome do tema diretamente.",
+    },
+    {
+      question: "Como entrar em um grupo do Telegram em 1 clique?",
+      answer:
+        "Toque no link de convite (t.me/...) ou no botão 'Entrar no grupo' do CanaisTelegram. Você será redirecionado direto para o app do Telegram e basta confirmar a entrada. Não precisa pagar nem se cadastrar em lugar nenhum.",
+    },
+    {
+      question: "Como procurar grupos no Telegram pela busca do app?",
+      answer:
+        "Abra o Telegram, toque na lupa e digite uma palavra-chave (ex: 'memes brasil', 'ofertas'). O app mostra grupos públicos correspondentes. A limitação é que a maioria dos grupos brasileiros é privada — para esses, você precisa de um diretório como o CanaisTelegram.",
+    },
+    {
+      question: "É seguro entrar em grupos do Telegram?",
+      answer:
+        "Sim, desde que você tome precauções básicas: prefira grupos listados em diretórios moderados, nunca envie dados pessoais ou financeiros em grupos abertos, e use as configurações de privacidade do Telegram para ocultar seu número de telefone.",
+    },
+    {
+      question: "Por que não consigo encontrar certos grupos na busca do Telegram?",
+      answer:
+        "Grupos privados não aparecem na busca interna do Telegram — só podem ser acessados via link de convite. É por isso que diretórios como o CanaisTelegram são essenciais: agregam links públicos e privados em um só lugar.",
+    },
+  ],
 };
 
 export const HOWTO_STEPS: HowToStep[] = [

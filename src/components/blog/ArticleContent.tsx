@@ -18,7 +18,103 @@ export function ArticleContent({ slug, channels }: Props) {
   if (slug === "melhores-canais-telegram-2026") return <MelhoresCanais2026 channels={channels} />;
   if (slug === "como-criar-canal-telegram-passo-a-passo") return <ComoCriarCanal channels={channels} />;
   if (slug === "grupos-telegram-vs-canais-diferencas") return <GruposVsCanais channels={channels} />;
+  if (slug === "como-encontrar-grupos-telegram") return <ComoEncontrarGrupos channels={channels} />;
   return null;
+}
+
+function ComoEncontrarGrupos({ channels }: { channels: ArticleChannel[] }) {
+  const grupos = channels.filter((c) => c.type === "group").slice(0, 6);
+  return (
+    <>
+      <p>
+        Encontrar bons <strong>grupos do Telegram</strong> em 2026 deixou de ser óbvio: a busca
+        interna do app mostra resultados limitados, muitos grupos brasileiros são privados, e a
+        qualidade varia enormemente. Este guia explica <strong>como achar, encontrar e entrar em
+        grupos do Telegram</strong> usando todos os métodos que funcionam hoje — começando pelo
+        mais rápido.
+      </p>
+
+      <h2>1. Usando um diretório (a forma mais rápida)</h2>
+      <p>
+        Diretórios como o <Link to="/">CanaisTelegram</Link> reúnem milhares de grupos públicos e
+        privados em um só lugar, organizados por categoria e ordenados por votos da comunidade.
+        É a maneira mais rápida de <strong>achar grupos no Telegram</strong> sem ter que adivinhar
+        palavras-chave.
+      </p>
+      <p>
+        Exemplo de grupos populares cadastrados agora:
+      </p>
+      <div className="not-prose my-5 grid gap-3 sm:grid-cols-2">
+        {grupos.map((c) => <ChannelCard key={c.slug} c={c} />)}
+      </div>
+      <p>
+        Veja a lista completa em <Link to="/grupos">canaistelegram.online/grupos</Link>.
+      </p>
+
+      <h2>2. Pela busca interna do Telegram</h2>
+      <p>
+        Abra o Telegram, toque na lupa de busca e digite uma palavra-chave do seu interesse — por
+        exemplo <em>"memes brasil"</em>, <em>"futebol"</em>, <em>"ofertas"</em>. O app retorna
+        usuários, canais e grupos públicos correspondentes.
+      </p>
+      <p>
+        Limitações: só aparecem grupos com <strong>nome público indexado</strong>. A maioria dos
+        grupos brasileiros mais ativos é privada e <strong>não aparece nessa busca</strong> — só
+        em diretórios externos.
+      </p>
+
+      <h2>3. Por links de convite (t.me/joinchat ou t.me/+...)</h2>
+      <p>
+        Links de convite são a única forma de entrar em grupos privados. Eles têm o formato
+        <code>t.me/+codigo</code> ou o antigo <code>t.me/joinchat/codigo</code>. Quando alguém
+        compartilha esse link, basta tocar nele para o Telegram abrir o convite — você só precisa
+        confirmar.
+      </p>
+      <ul>
+        <li>Links de convite podem ter limite de usos ou expirar.</li>
+        <li>O admin do grupo pode revogar o link a qualquer momento.</li>
+        <li>Prefira links de fontes confiáveis (diretórios moderados, sites oficiais).</li>
+      </ul>
+
+      <h2>4. Por categorias e nichos</h2>
+      <p>
+        Se você não tem um grupo específico em mente, navegar por <Link to="/categorias">categoria</Link>
+        é a melhor estratégia. Os nichos mais ativos no Telegram brasileiro em 2026 são:
+      </p>
+      <ul>
+        <li><strong>Ofertas e cupons</strong> — alertas em tempo real, erros de preço.</li>
+        <li><strong>Notícias</strong> — manchetes minutos antes dos grandes portais.</li>
+        <li><strong>Futebol e esportes</strong> — bastidores, escalações, palpites.</li>
+        <li><strong>Tecnologia e cripto</strong> — vagas remotas, alertas de mercado.</li>
+        <li><strong>Memes e cultura pop</strong> — comunidades enormes e descontraídas.</li>
+        <li><strong>Educação</strong> — concurseiros, vestibulandos, idiomas.</li>
+      </ul>
+
+      <h2>5. Como escolher um bom grupo antes de entrar</h2>
+      <ol>
+        <li><strong>Número de membros</strong> — grupos com 1.000+ membros costumam ser mais estáveis.</li>
+        <li><strong>Atividade recente</strong> — abra e veja se há mensagens dos últimos dias.</li>
+        <li><strong>Descrição clara</strong> — grupos sérios explicam regras e propósito.</li>
+        <li><strong>Avaliações da comunidade</strong> — no CanaisTelegram, veja votos e visualizações.</li>
+        <li><strong>Moderação ativa</strong> — grupos sem moderação viram spam rapidamente.</li>
+      </ol>
+
+      <h2>6. Cuidados de segurança ao entrar em grupos</h2>
+      <ul>
+        <li>Configure <strong>Privacidade → Número de telefone → Ninguém</strong> antes de entrar.</li>
+        <li>Nunca envie dados bancários, documentos ou senhas em grupos abertos.</li>
+        <li>Desconfie de promessas de dinheiro fácil, "grupo VIP pago" ou links encurtados.</li>
+        <li>Saia de qualquer grupo que comece a fazer spam ou pedir dinheiro.</li>
+      </ul>
+
+      <h2>Pronto para encontrar seu próximo grupo?</h2>
+      <p>
+        Abra a página de <Link to="/grupos">grupos do Telegram</Link> e escolha pela categoria que
+        você gosta. Novos grupos são aprovados todos os dias, e a ordem é sempre baseada em
+        qualidade real — não em quem paga para aparecer.
+      </p>
+    </>
+  );
 }
 
 /* ------------------------------- helpers ------------------------------- */
