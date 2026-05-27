@@ -9,15 +9,15 @@ import { useState } from "react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "CanaisTelegram — Canais e Grupos do Telegram +18 e Gerais" },
-      { name: "description", content: "Diretório com os melhores canais e grupos do Telegram do Brasil: notícias, memes, jogos, criptomoedas e categorias +18 (adulto). Cadastre o seu grátis." },
-      { name: "keywords", content: "canais telegram, grupos telegram, telegram brasil, telegram +18, grupos adultos, canais adulto, telegram amadoras, +18 brasil, diretório telegram" },
-      { property: "og:title", content: "CanaisTelegram — Canais e Grupos do Telegram +18 e Gerais" },
-      { property: "og:description", content: "Descubra canais e grupos do Telegram por categoria, incluindo +18 com verificação de idade." },
+      { title: "Grupos e Canais do Telegram 2026 — Lista Brasil Atualizada" },
+      { name: "description", content: "Maior diretório de grupos e canais do Telegram do Brasil: notícias, ofertas, memes, futebol, cripto, jogos e +18. Encontre, entre em 1 clique e cadastre o seu grátis." },
+      { name: "keywords", content: "grupos telegram, grupo telegram, telegram grupos, canais telegram, canal telegram, como achar grupos no telegram, como encontrar grupos no telegram, como entrar em grupos no telegram, grupos telegram brasil, diretório telegram, telegram +18" },
+      { property: "og:title", content: "Grupos e Canais do Telegram 2026 — Lista Brasil Atualizada" },
+      { property: "og:description", content: "Descubra grupos e canais do Telegram por categoria — entre em 1 clique. Atualizado todos os dias." },
       { property: "og:url", content: "https://www.canaistelegram.online/" },
       { property: "og:type", content: "website" },
-      { name: "twitter:title", content: "CanaisTelegram — Canais e Grupos do Telegram +18 e Gerais" },
-      { name: "twitter:description", content: "Descubra canais e grupos do Telegram por categoria, incluindo +18 com verificação de idade." },
+      { name: "twitter:title", content: "Grupos e Canais do Telegram 2026 — Lista Brasil Atualizada" },
+      { name: "twitter:description", content: "Descubra grupos e canais do Telegram por categoria — entre em 1 clique. Atualizado todos os dias." },
     ],
     links: [
       { rel: "canonical", href: "https://www.canaistelegram.online/" },
