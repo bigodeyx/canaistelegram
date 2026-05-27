@@ -21,6 +21,7 @@ export function Footer() {
           <h4 className="text-sm font-semibold">Navegar</h4>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li><Link to="/" className="hover:text-foreground">Início</Link></li>
+            <li><Link to="/grupos" className="hover:text-foreground">Grupos do Telegram</Link></li>
             <li><Link to="/categorias" className="hover:text-foreground">Categorias</Link></li>
             <li><Link to="/enviar" className="hover:text-foreground">Cadastrar canal</Link></li>
             <li><Link to="/sobre" className="hover:text-foreground">Sobre</Link></li>
