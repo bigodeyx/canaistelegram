@@ -8,7 +8,7 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const staticUrls = ["/", "/grupos", "/canais", "/categorias", "/enviar", "/sobre", "/blog"];
+        const staticUrls = ["/", "/grupos", "/canais", "/telegram-vazados", "/categorias", "/enviar", "/sobre", "/blog"];
 
         const [{ data: channels }, { data: cats }] = await Promise.all([
           supabase
