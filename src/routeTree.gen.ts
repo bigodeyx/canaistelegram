@@ -17,6 +17,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as GruposRouteImport } from './routes/grupos'
 import { Route as EnviarRouteImport } from './routes/enviar'
 import { Route as CategoriasRouteImport } from './routes/categorias'
+import { Route as CanaisRouteImport } from './routes/canais'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -66,6 +67,11 @@ const CategoriasRoute = CategoriasRouteImport.update({
   path: '/categorias',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CanaisRoute = CanaisRouteImport.update({
+  id: '/canais',
+  path: '/canais',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogRoute = BlogRouteImport.update({
   id: '/blog',
   path: '/blog',
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/blog': typeof BlogRouteWithChildren
+  '/canais': typeof CanaisRoute
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
   '/grupos': typeof GruposRoute
@@ -128,6 +135,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/blog': typeof BlogRouteWithChildren
+  '/canais': typeof CanaisRoute
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
   '/grupos': typeof GruposRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/blog': typeof BlogRouteWithChildren
+  '/canais': typeof CanaisRoute
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
   '/grupos': typeof GruposRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/blog'
+    | '/canais'
     | '/categorias'
     | '/enviar'
     | '/grupos'
@@ -184,6 +194,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/blog'
+    | '/canais'
     | '/categorias'
     | '/enviar'
     | '/grupos'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/blog'
+    | '/canais'
     | '/categorias'
     | '/enviar'
     | '/grupos'
@@ -221,6 +233,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   BlogRoute: typeof BlogRouteWithChildren
+  CanaisRoute: typeof CanaisRoute
   CategoriasRoute: typeof CategoriasRoute
   EnviarRoute: typeof EnviarRoute
   GruposRoute: typeof GruposRoute
@@ -289,6 +302,13 @@ declare module '@tanstack/react-router' {
       path: '/categorias'
       fullPath: '/categorias'
       preLoaderRoute: typeof CategoriasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/canais': {
+      id: '/canais'
+      path: '/canais'
+      fullPath: '/canais'
+      preLoaderRoute: typeof CanaisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog': {
@@ -376,6 +396,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   BlogRoute: BlogRouteWithChildren,
+  CanaisRoute: CanaisRoute,
   CategoriasRoute: CategoriasRoute,
   EnviarRoute: EnviarRoute,
   GruposRoute: GruposRoute,
@@ -390,13 +411,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
