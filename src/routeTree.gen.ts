@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TelegramVazadosRouteImport } from './routes/telegram-vazados'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -27,6 +28,11 @@ import { Route as CanalSlugRouteImport } from './routes/canal.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
 
+const TelegramVazadosRoute = TelegramVazadosRouteImport.update({
+  id: '/telegram-vazados',
+  path: '/telegram-vazados',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SobreRoute = SobreRouteImport.update({
   id: '/sobre',
   path: '/sobre',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
+  '/telegram-vazados': typeof TelegramVazadosRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
+  '/telegram-vazados': typeof TelegramVazadosRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
+  '/telegram-vazados': typeof TelegramVazadosRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sobre'
+    | '/telegram-vazados'
     | '/admin/historico'
     | '/blog/$slug'
     | '/canal/$slug'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sobre'
+    | '/telegram-vazados'
     | '/admin/historico'
     | '/blog/$slug'
     | '/canal/$slug'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sobre'
+    | '/telegram-vazados'
     | '/admin/historico'
     | '/blog/$slug'
     | '/canal/$slug'
@@ -242,12 +254,20 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreRoute: typeof SobreRoute
+  TelegramVazadosRoute: typeof TelegramVazadosRoute
   CanalSlugRoute: typeof CanalSlugRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/telegram-vazados': {
+      id: '/telegram-vazados'
+      path: '/telegram-vazados'
+      fullPath: '/telegram-vazados'
+      preLoaderRoute: typeof TelegramVazadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sobre': {
       id: '/sobre'
       path: '/sobre'
@@ -405,6 +425,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreRoute: SobreRoute,
+  TelegramVazadosRoute: TelegramVazadosRoute,
   CanalSlugRoute: CanalSlugRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
 }
