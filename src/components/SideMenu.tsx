@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { MoreVertical, LogIn, Plus, User as UserIcon, ShieldCheck, LogOut, Info, Layers } from "lucide-react";
+import { MoreVertical, LogIn, Plus, User as UserIcon, ShieldCheck, LogOut, Info, Layers, Home, Trophy, Clock, Flame } from "lucide-react";
 import * as Icons from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
