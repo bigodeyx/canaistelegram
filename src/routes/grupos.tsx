@@ -127,19 +127,48 @@ export const Route = createFileRoute("/grupos")({
 });
 
 function GruposPage() {
+  const { sort } = Route.useLoaderData();
   const [q, setQ] = useState("");
 
+  const { title, description, heading, subheading } = {
+    top: {
+      title: "Melhores Grupos Adultos no Telegram — Grátis e Atualizados 2026",
+      description: "Ranking atualizado dos grupos adultos e +18 do Telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.",
+      heading: "Melhores Grupos Adultos no Telegram",
+      subheading: "Ranking atualizado dos grupos adultos e +18 do Telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.",
+    },
+    new: {
+      title: "Grupos do Telegram Atualizados — Novos Canais Todos os Dias",
+      description: "Descubra os grupos do Telegram mais recentes do Brasil. Lista atualizada diariamente com novas comunidades para você entrar.",
+      heading: "Grupos do Telegram Atualizados",
+      subheading: "Os grupos do Telegram mais recentes, adicionados e revisados todos os dias pela nossa equipe.",
+    },
+    popular: {
+      title: "Grupos do Telegram Populares — Os Mais Acessados em 2026",
+      description: "Veja os grupos do Telegram mais populares e acessados pela comunidade brasileira. Ranking atualizado todo dia.",
+      heading: "Grupos do Telegram Populares",
+      subheading: "Os grupos do Telegram mais acessados e visitados no momento. Entre nas comunidades em alta agora.",
+    },
+  }[sort];
+
   const { data: groups, isLoading } = useQuery({
-    queryKey: ["grupos-all"],
+    queryKey: ["grupos-all", sort],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("channels")
         .select("*, category:categories(name,slug)")
         .eq("status", "approved")
-        .eq("type", "group")
-        .eq("is_adult", false)
-        .order("votes_up", { ascending: false })
-        .limit(60);
+        .eq("type", "group");
+
+      if (sort === "top") {
+        query = query.eq("is_adult", true).order("votes_up", { ascending: false });
+      } else if (sort === "new") {
+        query = query.eq("is_adult", false).order("created_at", { ascending: false });
+      } else {
+        query = query.eq("is_adult", false).order("views", { ascending: false });
+      }
+
+      const { data, error } = await query.limit(60);
       if (error) throw error;
       return data;
     },
@@ -153,14 +182,13 @@ function GruposPage() {
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <header className="text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/40 px-3 py-1 text-xs font-semibold text-muted-foreground">
-          <Users className="h-3.5 w-3.5" /> Diretório de grupos
+          <Users className="h-3.5 w-3.5" /> {sort === "top" ? "Ranking +18" : "Diretório de grupos"}
         </span>
         <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">
-          Grupos do Telegram em 2026
+          {heading}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-          Encontre os melhores <strong>grupos do Telegram</strong> do Brasil em um só lugar.
-          Lista atualizada todos os dias, organizada por categoria e votada pela comunidade.
+          {subheading}
         </p>
 
         <div className="mx-auto mt-6 flex max-w-xl items-center gap-2 rounded-2xl border border-border bg-secondary/40 px-4 py-3">
