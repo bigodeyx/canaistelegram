@@ -74,8 +74,10 @@ function getMeta(sort: string) {
 
 export const Route = createFileRoute("/grupos")({
   validateSearch: searchSchema,
-  head: ({ search }) => {
-    const { title, description } = getMeta(search.sort || "top");
+  loaderDeps: ({ search }) => ({ sort: search.sort || "top" }),
+  loader: ({ deps }) => ({ ...getMeta(deps.sort), sort: deps.sort }),
+  head: ({ loaderData }) => {
+    const { title, description } = loaderData;
     return {
       meta: [
         { title },
