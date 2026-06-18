@@ -62,51 +62,65 @@ const FAQS = [
   },
 ];
 
+function getMeta(sort: string) {
+  if (sort === "new") {
+    return { title: NEW_TITLE, description: NEW_DESCRIPTION };
+  }
+  if (sort === "popular") {
+    return { title: POPULAR_TITLE, description: POPULAR_DESCRIPTION };
+  }
+  return { title: TOP_TITLE, description: TOP_DESCRIPTION };
+}
+
 export const Route = createFileRoute("/grupos")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      {
-        name: "keywords",
-        content:
-          "grupos telegram, grupo telegram, telegram grupos, grupos de telegram, como achar grupos no telegram, como encontrar grupos no telegram, como entrar em grupos no telegram, grupos telegram brasil",
-      },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:url", content: URL },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-    ],
-    links: [{ rel: "canonical", href: URL }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          name: TITLE,
-          description: DESCRIPTION,
-          url: URL,
-          inLanguage: "pt-BR",
-        }),
-      },
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: FAQS.map((f) => ({
-            "@type": "Question",
-            name: f.question,
-            acceptedAnswer: { "@type": "Answer", text: f.answer },
-          })),
-        }),
-      },
-    ],
-  }),
+  validateSearch: searchSchema,
+  head: ({ search }) => {
+    const { title, description } = getMeta(search.sort || "top");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        {
+          name: "keywords",
+          content:
+            "grupos telegram, grupo telegram, telegram grupos, grupos de telegram, como achar grupos no telegram, como encontrar grupos no telegram, como entrar em grupos no telegram, grupos telegram brasil, grupos adultos telegram, +18 telegram",
+        },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: URL },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+      ],
+      links: [{ rel: "canonical", href: URL }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: title,
+            description: description,
+            url: URL,
+            inLanguage: "pt-BR",
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: FAQS.map((f) => ({
+              "@type": "Question",
+              name: f.question,
+              acceptedAnswer: { "@type": "Answer", text: f.answer },
+            })),
+          }),
+        },
+      ],
+    };
+  },
   component: GruposPage,
 });
 
