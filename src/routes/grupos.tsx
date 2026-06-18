@@ -4,11 +4,25 @@ import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { Search, Users, Plus } from "lucide-react";
 import { useState } from "react";
+import { z } from "zod";
+
+const searchSchema = z.object({
+  sort: z.enum(["top", "new", "popular"]).optional().catch("top"),
+});
 
 const URL = "https://www.canaistelegram.online/grupos";
-const TITLE = "Grupos do Telegram 2026: Lista Atualizada por Categoria";
-const DESCRIPTION =
-  "Encontre os melhores grupos do Telegram do Brasil: notícias, ofertas, futebol, tecnologia, memes e +18. Lista grátis e atualizada todos os dias.";
+
+const TOP_TITLE = "Melhores Grupos Adultos no Telegram — Grátis e Atualizados 2026";
+const TOP_DESCRIPTION =
+  "Se você procura os melhores grupos adultos do telegram, chegou ao lugar certo. Reunimos abaixo o ranking atualizado dos grupos adultos do telegram e +18 telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.";
+
+const NEW_TITLE = "Grupos do Telegram Atualizados — Novos Canais Todos os Dias";
+const NEW_DESCRIPTION =
+  "Descubra os grupos do Telegram mais recentes do Brasil. Lista atualizada diariamente com novas comunidades para você entrar.";
+
+const POPULAR_TITLE = "Grupos do Telegram Populares — Os Mais Acessados em 2026";
+const POPULAR_DESCRIPTION =
+  "Veja os grupos do Telegram mais populares e acessados pela comunidade brasileira. Ranking atualizado todo dia.";
 
 const FAQS = [
   {
