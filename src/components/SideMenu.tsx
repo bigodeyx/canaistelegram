@@ -41,9 +41,9 @@ export function SideMenu() {
         <nav className="flex flex-col px-2 pt-2">
           {[
             { to: "/", label: "Início", icon: Home },
-            { to: "/grupos", label: "Melhores grupos", icon: Trophy },
-            { to: "/grupos", label: "Atualizados", icon: Clock },
-            { to: "/grupos", label: "Populares", icon: Flame },
+            { to: "/grupos", label: "Melhores grupos", icon: Trophy, search: { sort: "top" } },
+            { to: "/grupos", label: "Atualizados", icon: Clock, search: { sort: "new" } },
+            { to: "/grupos", label: "Populares", icon: Flame, search: { sort: "popular" } },
             { to: "/categorias", label: "Categorias", icon: Layers },
             { to: "/sobre", label: "Sobre", icon: Info },
           ].map((item) => {
