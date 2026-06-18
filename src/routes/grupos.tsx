@@ -130,26 +130,33 @@ function GruposPage() {
   const { sort } = Route.useLoaderData();
   const [q, setQ] = useState("");
 
-  const { title, description, heading, subheading } = {
-    top: {
-      title: "Melhores Grupos Adultos no Telegram — Grátis e Atualizados 2026",
-      description: "Ranking atualizado dos grupos adultos e +18 do Telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.",
-      heading: "Melhores Grupos Adultos no Telegram",
-      subheading: "Ranking atualizado dos grupos adultos e +18 do Telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.",
-    },
-    new: {
-      title: "Grupos do Telegram Atualizados — Novos Canais Todos os Dias",
-      description: "Descubra os grupos do Telegram mais recentes do Brasil. Lista atualizada diariamente com novas comunidades para você entrar.",
-      heading: "Grupos do Telegram Atualizados",
-      subheading: "Os grupos do Telegram mais recentes, adicionados e revisados todos os dias pela nossa equipe.",
-    },
-    popular: {
-      title: "Grupos do Telegram Populares — Os Mais Acessados em 2026",
-      description: "Veja os grupos do Telegram mais populares e acessados pela comunidade brasileira. Ranking atualizado todo dia.",
-      heading: "Grupos do Telegram Populares",
-      subheading: "Os grupos do Telegram mais acessados e visitados no momento. Entre nas comunidades em alta agora.",
-    },
-  }[sort];
+  const getPageContent = (sort: "top" | "new" | "popular") => {
+    switch (sort) {
+      case "new":
+        return {
+          title: "Grupos do Telegram Atualizados — Novos Canais Todos os Dias",
+          description: "Descubra os grupos do Telegram mais recentes do Brasil. Lista atualizada diariamente com novas comunidades para você entrar.",
+          heading: "Grupos do Telegram Atualizados",
+          subheading: "Os grupos do Telegram mais recentes, adicionados e revisados todos os dias pela nossa equipe.",
+        };
+      case "popular":
+        return {
+          title: "Grupos do Telegram Populares — Os Mais Acessados em 2026",
+          description: "Veja os grupos do Telegram mais populares e acessados pela comunidade brasileira. Ranking atualizado todo dia.",
+          heading: "Grupos do Telegram Populares",
+          subheading: "Os grupos do Telegram mais acessados e visitados no momento. Entre nas comunidades em alta agora.",
+        };
+      default:
+        return {
+          title: "Melhores Grupos Adultos no Telegram — Grátis e Atualizados 2026",
+          description: "Ranking atualizado dos grupos adultos e +18 do Telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.",
+          heading: "Melhores Grupos Adultos no Telegram",
+          subheading: "Ranking atualizado dos grupos adultos e +18 do Telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.",
+        };
+    }
+  };
+
+  const { heading, subheading } = getPageContent(sort);
 
   const { data: groups, isLoading } = useQuery({
     queryKey: ["grupos-all", sort],
