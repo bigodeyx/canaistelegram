@@ -77,7 +77,7 @@ export const Route = createFileRoute("/grupos")({
   loaderDeps: ({ search }) => ({ sort: search.sort || "top" }),
   loader: ({ deps }) => ({ ...getMeta(deps.sort), sort: deps.sort }),
   head: ({ loaderData }) => {
-    const { title, description } = loaderData;
+    const { title, description } = loaderData || getMeta("top");
     return {
       meta: [
         { title },
