@@ -52,8 +52,10 @@ export function SideMenu() {
               <Link
                 key={item.label}
                 to={item.to}
+                search={(item as any).search}
                 onClick={close}
                 className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-foreground transition hover:bg-secondary"
+                activeProps={{ className: "bg-secondary text-primary" }}
               >
                 <Icon className="h-4 w-4 text-muted-foreground" />
                 {item.label}
