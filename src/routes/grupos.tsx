@@ -4,11 +4,25 @@ import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { Search, Users, Plus } from "lucide-react";
 import { useState } from "react";
+import { z } from "zod";
+
+const searchSchema = z.object({
+  sort: z.enum(["top", "new", "popular"]).optional().catch("top"),
+});
 
 const URL = "https://www.canaistelegram.online/grupos";
-const TITLE = "Grupos do Telegram 2026: Lista Atualizada por Categoria";
-const DESCRIPTION =
-  "Encontre os melhores grupos do Telegram do Brasil: notícias, ofertas, futebol, tecnologia, memes e +18. Lista grátis e atualizada todos os dias.";
+
+const TOP_TITLE = "Melhores Grupos Adultos no Telegram — Grátis e Atualizados 2026";
+const TOP_DESCRIPTION =
+  "Se você procura os melhores grupos adultos do telegram, chegou ao lugar certo. Reunimos abaixo o ranking atualizado dos grupos adultos do telegram e +18 telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.";
+
+const NEW_TITLE = "Grupos do Telegram Atualizados — Novos Canais Todos os Dias";
+const NEW_DESCRIPTION =
+  "Descubra os grupos do Telegram mais recentes do Brasil. Lista atualizada diariamente com novas comunidades para você entrar.";
+
+const POPULAR_TITLE = "Grupos do Telegram Populares — Os Mais Acessados em 2026";
+const POPULAR_DESCRIPTION =
+  "Veja os grupos do Telegram mais populares e acessados pela comunidade brasileira. Ranking atualizado todo dia.";
 
 const FAQS = [
   {
@@ -48,68 +62,120 @@ const FAQS = [
   },
 ];
 
+function getMeta(sort: string) {
+  if (sort === "new") {
+    return { title: NEW_TITLE, description: NEW_DESCRIPTION };
+  }
+  if (sort === "popular") {
+    return { title: POPULAR_TITLE, description: POPULAR_DESCRIPTION };
+  }
+  return { title: TOP_TITLE, description: TOP_DESCRIPTION };
+}
+
 export const Route = createFileRoute("/grupos")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      {
-        name: "keywords",
-        content:
-          "grupos telegram, grupo telegram, telegram grupos, grupos de telegram, como achar grupos no telegram, como encontrar grupos no telegram, como entrar em grupos no telegram, grupos telegram brasil",
-      },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:url", content: URL },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-    ],
-    links: [{ rel: "canonical", href: URL }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          name: TITLE,
-          description: DESCRIPTION,
-          url: URL,
-          inLanguage: "pt-BR",
-        }),
-      },
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: FAQS.map((f) => ({
-            "@type": "Question",
-            name: f.question,
-            acceptedAnswer: { "@type": "Answer", text: f.answer },
-          })),
-        }),
-      },
-    ],
-  }),
+  validateSearch: searchSchema,
+  loaderDeps: ({ search }) => ({ sort: search.sort || "top" }),
+  loader: ({ deps }) => ({ ...getMeta(deps.sort), sort: deps.sort }),
+  head: ({ loaderData }) => {
+    const { title, description } = loaderData || getMeta("top");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        {
+          name: "keywords",
+          content:
+            "grupos telegram, grupo telegram, telegram grupos, grupos de telegram, como achar grupos no telegram, como encontrar grupos no telegram, como entrar em grupos no telegram, grupos telegram brasil, grupos adultos telegram, +18 telegram",
+        },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: URL },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+      ],
+      links: [{ rel: "canonical", href: URL }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: title,
+            description: description,
+            url: URL,
+            inLanguage: "pt-BR",
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: FAQS.map((f) => ({
+              "@type": "Question",
+              name: f.question,
+              acceptedAnswer: { "@type": "Answer", text: f.answer },
+            })),
+          }),
+        },
+      ],
+    };
+  },
   component: GruposPage,
 });
 
 function GruposPage() {
+  const { sort } = Route.useLoaderData();
   const [q, setQ] = useState("");
 
+  const getPageContent = (sort: "top" | "new" | "popular") => {
+    switch (sort) {
+      case "new":
+        return {
+          title: "Grupos do Telegram Atualizados — Novos Canais Todos os Dias",
+          description: "Descubra os grupos do Telegram mais recentes do Brasil. Lista atualizada diariamente com novas comunidades para você entrar.",
+          heading: "Grupos do Telegram Atualizados",
+          subheading: "Os grupos do Telegram mais recentes, adicionados e revisados todos os dias pela nossa equipe.",
+        };
+      case "popular":
+        return {
+          title: "Grupos do Telegram Populares — Os Mais Acessados em 2026",
+          description: "Veja os grupos do Telegram mais populares e acessados pela comunidade brasileira. Ranking atualizado todo dia.",
+          heading: "Grupos do Telegram Populares",
+          subheading: "Os grupos do Telegram mais acessados e visitados no momento. Entre nas comunidades em alta agora.",
+        };
+      default:
+        return {
+          title: "Melhores Grupos Adultos no Telegram — Grátis e Atualizados 2026",
+          description: "Ranking atualizado dos grupos adultos e +18 do Telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.",
+          heading: "Melhores Grupos Adultos no Telegram",
+          subheading: "Ranking atualizado dos grupos adultos e +18 do Telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.",
+        };
+    }
+  };
+
+  const { heading, subheading } = getPageContent(sort);
+
   const { data: groups, isLoading } = useQuery({
-    queryKey: ["grupos-all"],
+    queryKey: ["grupos-all", sort],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("channels")
         .select("*, category:categories(name,slug)")
         .eq("status", "approved")
-        .eq("type", "group")
-        .eq("is_adult", false)
-        .order("votes_up", { ascending: false })
-        .limit(60);
+        .eq("type", "group");
+
+      if (sort === "top") {
+        query = query.eq("is_adult", true).order("votes_up", { ascending: false });
+      } else if (sort === "new") {
+        query = query.eq("is_adult", false).order("created_at", { ascending: false });
+      } else {
+        query = query.eq("is_adult", false).order("views", { ascending: false });
+      }
+
+      const { data, error } = await query.limit(60);
       if (error) throw error;
       return data;
     },
@@ -123,14 +189,13 @@ function GruposPage() {
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <header className="text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/40 px-3 py-1 text-xs font-semibold text-muted-foreground">
-          <Users className="h-3.5 w-3.5" /> Diretório de grupos
+          <Users className="h-3.5 w-3.5" /> {sort === "top" ? "Ranking +18" : "Diretório de grupos"}
         </span>
         <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">
-          Grupos do Telegram em 2026
+          {heading}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-          Encontre os melhores <strong>grupos do Telegram</strong> do Brasil em um só lugar.
-          Lista atualizada todos os dias, organizada por categoria e votada pela comunidade.
+          {subheading}
         </p>
 
         <div className="mx-auto mt-6 flex max-w-xl items-center gap-2 rounded-2xl border border-border bg-secondary/40 px-4 py-3">
