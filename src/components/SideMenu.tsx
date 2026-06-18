@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { MoreVertical, LogIn, Plus, User as UserIcon, ShieldCheck, LogOut, Info, Layers } from "lucide-react";
+import { MoreVertical, LogIn, Plus, User as UserIcon, ShieldCheck, LogOut, Info, Layers, Home, Trophy, Clock, Flame } from "lucide-react";
 import * as Icons from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -38,10 +38,37 @@ export function SideMenu() {
           <SheetTitle className="text-left font-display">Menu</SheetTitle>
         </SheetHeader>
 
+        <nav className="flex flex-col px-2 pt-2">
+          {[
+            { to: "/", label: "Início", icon: Home },
+            { to: "/grupos", label: "Melhores grupos", icon: Trophy },
+            { to: "/grupos", label: "Atualizados", icon: Clock },
+            { to: "/grupos", label: "Populares", icon: Flame },
+            { to: "/categorias", label: "Categorias", icon: Layers },
+            { to: "/sobre", label: "Sobre", icon: Info },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.label}
+                to={item.to}
+                onClick={close}
+                className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-foreground transition hover:bg-secondary"
+              >
+                <Icon className="h-4 w-4 text-muted-foreground" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
         <div className="flex flex-col gap-2 p-4">
+          <Link to="/enviar" onClick={close} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-hero px-4 py-3 text-sm font-semibold text-primary-foreground shadow-glow">
+            <Plus className="h-4 w-4" /> Enviar grupo
+          </Link>
           {user ? (
             <>
-              <Link to="/perfil" onClick={close} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-hero px-4 py-3 text-sm font-semibold text-primary-foreground">
+              <Link to="/perfil" onClick={close} className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium text-foreground hover:bg-secondary">
                 <UserIcon className="h-4 w-4" /> Meu perfil
               </Link>
               <button onClick={() => { signOut(); close(); }} className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium text-foreground hover:bg-secondary">
@@ -49,19 +76,10 @@ export function SideMenu() {
               </button>
             </>
           ) : (
-            <Link to="/login" onClick={close} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-hero px-4 py-3 text-sm font-semibold text-primary-foreground">
+            <Link to="/login" onClick={close} className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium text-foreground hover:bg-secondary">
               <LogIn className="h-4 w-4" /> Entrar / Cadastrar
             </Link>
           )}
-          <Link to="/enviar" onClick={close} className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium text-foreground hover:bg-secondary">
-            <Plus className="h-4 w-4" /> Enviar grupo
-          </Link>
-          <Link to="/categorias" onClick={close} className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium text-foreground hover:bg-secondary">
-            <Layers className="h-4 w-4" /> Todas as categorias
-          </Link>
-          <Link to="/sobre" onClick={close} className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium text-foreground hover:bg-secondary">
-            <Info className="h-4 w-4" /> Sobre
-          </Link>
           {isAdmin && (
             <Link to="/admin" onClick={close} className="flex items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary">
               <ShieldCheck className="h-4 w-4" /> Admin
