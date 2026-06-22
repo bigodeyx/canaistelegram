@@ -8,7 +8,19 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const staticUrls = ["/", "/grupos", "/canais", "/telegram-vazados", "/categorias", "/enviar", "/sobre", "/blog"];
+        const staticUrls: Array<{ path: string; priority: string; changefreq: string }> = [
+          { path: "/", priority: "1.0", changefreq: "daily" },
+          { path: "/grupos", priority: "0.9", changefreq: "daily" },
+          { path: "/grupos?sort=top", priority: "0.8", changefreq: "daily" },
+          { path: "/grupos?sort=new", priority: "0.8", changefreq: "daily" },
+          { path: "/grupos?sort=popular", priority: "0.8", changefreq: "daily" },
+          { path: "/canais", priority: "0.9", changefreq: "daily" },
+          { path: "/categorias", priority: "0.9", changefreq: "weekly" },
+          { path: "/telegram-vazados", priority: "0.8", changefreq: "daily" },
+          { path: "/blog", priority: "0.7", changefreq: "weekly" },
+          { path: "/enviar", priority: "0.5", changefreq: "monthly" },
+          { path: "/sobre", priority: "0.4", changefreq: "monthly" },
+        ];
 
         const [{ data: channels }, { data: cats }] = await Promise.all([
           supabase
@@ -21,8 +33,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         ]);
 
         const urls: string[] = [];
-        for (const path of staticUrls) {
-          urls.push(`<url><loc>${BASE}${path}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`);
+        for (const s of staticUrls) {
+          urls.push(`<url><loc>${BASE}${s.path}</loc><changefreq>${s.changefreq}</changefreq><priority>${s.priority}</priority></url>`);
         }
         for (const c of cats || []) {
           urls.push(`<url><loc>${BASE}/categoria/${c.slug}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`);
