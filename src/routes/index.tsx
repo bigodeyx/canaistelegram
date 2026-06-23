@@ -109,10 +109,10 @@ function HomePage() {
               <Sparkles className="h-3.5 w-3.5" /> O maior diretório de Telegram do Brasil
             </span>
             <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-balance sm:text-6xl">
-              Descubra os melhores <span className="bg-gradient-hero bg-clip-text text-transparent">canais e grupos</span> do Telegram
+              Grupos e Canais do Telegram <span className="bg-gradient-hero bg-clip-text text-transparent">2026</span> — Lista Brasil Atualizada
             </h1>
             <p className="mt-5 text-base text-muted-foreground sm:text-lg">
-              Milhares de comunidades brasileiras organizadas por categoria. Encontre o que te interessa ou cadastre seu canal grátis em 1 minuto.
+              A maior lista atualizada de 2026 com grupos e canais do Telegram do Brasil. Milhares de comunidades organizadas por categoria — encontre, entre em 1 clique e cadastre o seu grátis.
             </p>
 
             <form
