@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
+import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Search, Radio, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -193,6 +194,13 @@ function CanaisPage() {
           ))}
         </div>
       </section>
+
+      <RelatedLinksHub
+        intent="mixed"
+        title="Continue explorando canais e categorias do Telegram"
+        intro="Use os atalhos abaixo para navegar por categoria ou abrir direto os canais mais votados da comunidade."
+      />
+
 
       <div className="mt-16 flex flex-col items-center gap-3 rounded-2xl border border-border bg-gradient-hero p-8 text-center text-primary-foreground">
         <h3 className="font-display text-2xl font-bold">Tem um canal do Telegram?</h3>
