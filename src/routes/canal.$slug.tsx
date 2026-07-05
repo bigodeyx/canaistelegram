@@ -216,7 +216,67 @@ function CanalPage() {
           <p className="mt-3 text-xs text-muted-foreground">Você será redirecionado para o Telegram em um nova aba.</p>
         </div>
       </div>
+
+      <RelatedAndSEO slug={slug} type={c.type} title={c.title} categoryName={c.category?.name ?? null} categorySlug={c.category?.slug ?? null} isAdult={!!c.is_adult} />
     </div>
+  );
+}
+
+function RelatedAndSEO({ slug, type, title, categoryName, categorySlug, isAdult }: { slug: string; type: string; title: string; categoryName: string | null; categorySlug: string | null; isAdult: boolean }) {
+  const { data: related } = useQuery({
+    queryKey: ["related-channels", slug, categorySlug],
+    enabled: !!categorySlug,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("channels")
+        .select("slug,title,image_url,is_adult,type,votes_up,views,category:categories(name,slug)")
+        .eq("status", "approved")
+        .eq("categories.slug" as never, categorySlug!)
+        .neq("slug", slug)
+        .order("votes_up", { ascending: false })
+        .limit(6);
+      return data ?? [];
+    },
+  });
+
+  const typeLabel = type === "group" ? "grupo" : "canal";
+  return (
+    <>
+      <section className="mt-12 rounded-2xl border border-border bg-secondary/20 p-6 sm:p-8">
+        <h2 className="font-display text-xl font-bold">Sobre este {typeLabel} do Telegram</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <strong className="text-foreground">{title}</strong> é um {typeLabel} do Telegram{categoryName ? <> da categoria <Link to="/categoria/$slug" params={{ slug: categorySlug! }} className="text-primary hover:underline">{categoryName}</Link></> : null} listado no CanaisTelegram, o maior diretório brasileiro de canais e grupos do Telegram. Todos os {typeLabel}s cadastrados passam por moderação manual antes de aparecer no site.
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          Para entrar, basta clicar no botão acima — você será levado ao Telegram e poderá acompanhar as publicações em tempo real, sem precisar criar conta em nosso site. Se preferir, explore também outros {typeLabel}s parecidos abaixo{isAdult ? " ou veja a lista completa de canais +18" : ""}.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2 text-sm">
+          {categorySlug && (
+            <Link to="/categoria/$slug" params={{ slug: categorySlug }} className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">
+              Ver mais em {categoryName}
+            </Link>
+          )}
+          <Link to="/categorias" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Todas as categorias</Link>
+          {isAdult ? (
+            <Link to="/telegram-vazados" className="rounded-full border border-adult/40 bg-adult/10 px-3 py-1 text-adult hover:border-adult/70">Canais +18</Link>
+          ) : (
+            <Link to="/grupos" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Grupos populares</Link>
+          )}
+          <Link to="/canais" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Todos os canais</Link>
+        </div>
+      </section>
+
+      {related && related.length > 0 && (
+        <section className="mt-10">
+          <h2 className="font-display text-xl font-bold">
+            {categoryName ? `Mais ${typeLabel}s de ${categoryName}` : `Outros ${typeLabel}s`}
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((r: never) => <ChannelCard key={(r as { slug: string }).slug} c={r as never} />)}
+          </div>
+        </section>
+      )}
+    </>
   );
 }
 
