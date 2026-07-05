@@ -4,6 +4,7 @@ import { ArrowLeft, Calendar, Clock } from "lucide-react";
 import { ArticleContent, type ArticleChannel } from "@/components/blog/ArticleContent";
 import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
 import { ARTICLE_FAQS, HOWTO_STEPS } from "@/lib/article-faqs";
+import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { supabase } from "@/integrations/supabase/client";
 
 
@@ -158,6 +159,13 @@ function ArticlePage() {
       </div>
 
       <ArticleFAQ faqs={faqs} />
+
+      <RelatedLinksHub
+        intent="mixed"
+        title="Canais e categorias relacionadas"
+        intro="Aprofunde o tema abrindo direto categorias e canais em destaque do CanaisTelegram."
+      />
+
 
       <div className="mt-12 rounded-2xl border border-border bg-gradient-card p-6">
 

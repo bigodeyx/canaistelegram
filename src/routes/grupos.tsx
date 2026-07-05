@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
+import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Search, Users, Plus } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
@@ -258,6 +259,15 @@ function GruposPage() {
           ))}
         </div>
       </section>
+
+      <RelatedLinksHub
+        intent={sort === "top" ? "adult" : "sfw"}
+        title={sort === "top" ? "Mais categorias +18 e canais em destaque" : "Explore mais categorias e canais do Telegram"}
+        intro={sort === "top"
+          ? "Navegue por nichos adultos ou abra direto os canais mais votados do momento."
+          : "Selecionamos as categorias e canais mais populares para você continuar explorando."}
+      />
+
 
       <div className="mt-16 flex flex-col items-center gap-3 rounded-2xl border border-border bg-gradient-hero p-8 text-center text-primary-foreground">
         <h3 className="font-display text-2xl font-bold">Tem um grupo do Telegram?</h3>

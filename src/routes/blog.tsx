@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ARTICLES } from "@/lib/articles";
+import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Calendar, Clock, ArrowRight } from "lucide-react";
 
 const BASE = "https://www.canaistelegram.online";
@@ -64,6 +65,12 @@ function BlogIndex() {
           </Link>
         ))}
       </div>
+
+      <RelatedLinksHub
+        intent="mixed"
+        title="Do blog para os canais"
+        intro="Complemente a leitura com categorias e canais em alta no CanaisTelegram."
+      />
     </div>
   );
 }

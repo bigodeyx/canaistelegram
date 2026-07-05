@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CategoryCard } from "@/components/CategoryCard";
+import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Flame } from "lucide-react";
 
 export const Route = createFileRoute("/categorias")({
@@ -77,6 +78,12 @@ function CategoriasPage() {
           Cadastrar um novo canal
         </Link>
       </div>
+
+      <RelatedLinksHub
+        intent="mixed"
+        title="Canais em destaque por categoria"
+        intro="Além das categorias acima, veja os canais mais votados agora e os hubs mais acessados do CanaisTelegram."
+      />
     </div>
   );
 }
