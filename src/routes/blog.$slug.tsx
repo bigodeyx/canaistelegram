@@ -4,6 +4,7 @@ import { ArrowLeft, Calendar, Clock } from "lucide-react";
 import { ArticleContent, type ArticleChannel } from "@/components/blog/ArticleContent";
 import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
 import { ARTICLE_FAQS, HOWTO_STEPS } from "@/lib/article-faqs";
+import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { supabase } from "@/integrations/supabase/client";
 
 
