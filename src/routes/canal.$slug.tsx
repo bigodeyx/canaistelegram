@@ -272,7 +272,7 @@ function RelatedAndSEO({ slug, type, title, categoryName, categorySlug, isAdult 
             {categoryName ? `Mais ${typeLabel}s de ${categoryName}` : `Outros ${typeLabel}s`}
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((r: never) => <ChannelCard key={(r as { slug: string }).slug} c={r as never} />)}
+            {related.map((r) => <ChannelCard key={r.slug} c={r as never} />)}
           </div>
         </section>
       )}
