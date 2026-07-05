@@ -86,7 +86,15 @@ function CategoriaPage() {
         <h1 className="font-display text-4xl font-bold sm:text-5xl">{cat?.name || "Carregando..."}</h1>
         {cat?.is_adult && <span className="rounded-md bg-adult px-2 py-1 text-xs font-bold text-adult-foreground">+18</span>}
       </div>
-      {cat?.description && <p className="mt-2 text-muted-foreground">{cat.description}</p>}
+      {cat?.description ? (
+        <p className="mt-2 text-muted-foreground">{cat.description}</p>
+      ) : cat?.name ? (
+        <p className="mt-2 max-w-3xl text-muted-foreground">
+          Descubra os melhores <strong className="text-foreground">canais e grupos de {cat.name} no Telegram</strong> do Brasil,
+          ranqueados por votos da comunidade e atualizados diariamente. Todos os links foram verificados manualmente para garantir
+          que estão ativos.
+        </p>
+      ) : null}
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(channels || []).map((c) => <ChannelCard key={c.id} c={c as never} />)}
@@ -98,6 +106,28 @@ function CategoriaPage() {
             Seja o primeiro a cadastrar
           </Link>
         </div>
+      )}
+
+      {cat && (
+        <section className="mt-16 rounded-2xl border border-border bg-secondary/20 p-6 sm:p-8">
+          <h2 className="font-display text-xl font-bold">Sobre a categoria {cat.name}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            A categoria <strong className="text-foreground">{cat.name}</strong> reúne {channels?.length ?? 0}{" "}
+            {channels?.length === 1 ? "canal ativo" : "canais ativos"} do Telegram no CanaisTelegram. A lista é reordenada
+            automaticamente pelos votos dos usuários — os canais mais curtidos e ativos aparecem primeiro. Se você conhece
+            um bom canal desta categoria que ainda não está aqui,{" "}
+            <Link to="/enviar" className="text-primary hover:underline">cadastre gratuitamente</Link>.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2 text-sm">
+            <Link to="/categorias" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Ver todas as categorias</Link>
+            <Link to="/grupos" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Grupos populares</Link>
+            <Link to="/canais" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Canais mais votados</Link>
+            {cat.is_adult && (
+              <Link to="/telegram-vazados" className="rounded-full border border-adult/40 bg-adult/10 px-3 py-1 text-adult hover:border-adult/70">Ver lista +18 completa</Link>
+            )}
+            <Link to="/blog" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Guias no blog</Link>
+          </div>
+        </section>
       )}
     </div>
   );
