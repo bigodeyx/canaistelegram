@@ -78,6 +78,12 @@ function CategoriasPage() {
           Cadastrar um novo canal
         </Link>
       </div>
+
+      <RelatedLinksHub
+        intent="mixed"
+        title="Canais em destaque por categoria"
+        intro="Além das categorias acima, veja os canais mais votados agora e os hubs mais acessados do CanaisTelegram."
+      />
     </div>
   );
 }

@@ -65,6 +65,12 @@ function BlogIndex() {
           </Link>
         ))}
       </div>
+
+      <RelatedLinksHub
+        intent="mixed"
+        title="Do blog para os canais"
+        intro="Complemente a leitura com categorias e canais em alta no CanaisTelegram."
+      />
     </div>
   );
 }

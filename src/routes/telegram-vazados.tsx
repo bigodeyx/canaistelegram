@@ -233,21 +233,12 @@ function VazadosPage() {
         </div>
       </section>
 
-      <section className="mt-16 rounded-2xl border border-border bg-secondary/20 p-6 sm:p-8">
-        <h2 className="font-display text-xl font-bold">Explore por categoria +18</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Navegue pelos canais adultos organizados por nicho — cada categoria é atualizada com novos canais aprovados
-          toda semana.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2 text-sm">
-          <Link to="/categoria/$slug" params={{ slug: "adulto-geral" }} className="rounded-full border border-adult/40 bg-adult/10 px-3 py-1 text-adult hover:border-adult/70">Adulto Geral</Link>
-          <Link to="/categoria/$slug" params={{ slug: "adulto-amadoras" }} className="rounded-full border border-adult/40 bg-adult/10 px-3 py-1 text-adult hover:border-adult/70">Amadoras</Link>
-          <Link to="/categorias" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Ver todas categorias</Link>
-          <Link to="/canais" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Todos os canais</Link>
-          <Link to="/grupos" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Grupos populares</Link>
-          <Link to="/blog" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Guias no blog</Link>
-        </div>
-      </section>
+      <RelatedLinksHub
+        intent="adult"
+        title="Explore mais canais e categorias +18"
+        intro="Selecionamos categorias adultas e canais em destaque para você continuar navegando com segurança."
+      />
+
 
 
       <div className="mt-16 flex flex-col items-center gap-3 rounded-2xl border border-border bg-gradient-hero p-8 text-center text-primary-foreground">
