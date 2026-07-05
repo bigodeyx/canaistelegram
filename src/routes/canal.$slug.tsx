@@ -10,11 +10,23 @@ export const Route = createFileRoute("/canal/$slug")({
   loader: async ({ params }) => {
     const { data } = await supabase
       .from("channels")
-      .select("title,description,image_url,type,is_adult,slug,category:categories(name)")
+      .select("title,description,image_url,type,is_adult,slug,category_id,category:categories(name,slug)")
       .eq("slug", params.slug)
       .eq("status", "approved")
       .maybeSingle();
-    return { channel: data };
+    let related: Array<{ slug: string; title: string; image_url: string | null; is_adult: boolean; type: string; votes_up: number; views: number; category: { name: string; slug: string } | null }> = [];
+    if (data?.category_id) {
+      const { data: rel } = await supabase
+        .from("channels")
+        .select("slug,title,image_url,is_adult,type,votes_up,views,category:categories(name,slug)")
+        .eq("status", "approved")
+        .eq("category_id", data.category_id)
+        .neq("slug", params.slug)
+        .order("votes_up", { ascending: false })
+        .limit(6);
+      related = (rel as never) ?? [];
+    }
+    return { channel: data, related };
   },
   head: ({ loaderData, params }) => {
     const c = loaderData?.channel;
