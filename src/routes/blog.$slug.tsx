@@ -160,6 +160,13 @@ function ArticlePage() {
 
       <ArticleFAQ faqs={faqs} />
 
+      <RelatedLinksHub
+        intent="mixed"
+        title="Canais e categorias relacionadas"
+        intro="Aprofunde o tema abrindo direto categorias e canais em destaque do CanaisTelegram."
+      />
+
+
       <div className="mt-12 rounded-2xl border border-border bg-gradient-card p-6">
 
         <h3 className="font-display text-lg font-bold">Quer aparecer aqui?</h3>
