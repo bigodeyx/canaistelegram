@@ -11,9 +11,6 @@ export const Route = createFileRoute("/sitemap.xml")({
         const staticUrls: Array<{ path: string; priority: string; changefreq: string }> = [
           { path: "/", priority: "1.0", changefreq: "daily" },
           { path: "/grupos", priority: "0.9", changefreq: "daily" },
-          { path: "/grupos?sort=top", priority: "0.8", changefreq: "daily" },
-          { path: "/grupos?sort=new", priority: "0.8", changefreq: "daily" },
-          { path: "/grupos?sort=popular", priority: "0.8", changefreq: "daily" },
           { path: "/canais", priority: "0.9", changefreq: "daily" },
           { path: "/categorias", priority: "0.9", changefreq: "weekly" },
           { path: "/telegram-vazados", priority: "0.8", changefreq: "daily" },
