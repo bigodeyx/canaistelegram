@@ -62,7 +62,7 @@ export const Route = createFileRoute("/telegram-vazados")({
       {
         name: "keywords",
         content:
-          "telegram vazados, canais +18 telegram, canais adultos telegram, telegram adulto, vazados telegram 2026, canais +18 brasil",
+          "canais +18 telegram, canais adultos telegram, telegram adulto 2026, canais onlyfans brasil telegram, canais privacy brasil telegram, criadoras adultas telegram, canais +18 brasil, telegram adulto brasil",
       },
       { name: "rating", content: "adult" },
       { property: "og:title", content: TITLE },
