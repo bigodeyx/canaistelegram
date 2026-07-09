@@ -22,7 +22,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const [{ data: channels }, { data: cats }] = await Promise.all([
           supabase
             .from("channels")
-            .select("slug,updated_at,is_adult")
+          .select("slug,updated_at")
             .eq("status", "approved")
             .order("updated_at", { ascending: false })
             .limit(5000),
@@ -40,7 +40,6 @@ export const Route = createFileRoute("/sitemap.xml")({
           urls.push(`<url><loc>${BASE}/blog/${a.slug}</loc><lastmod>${new Date(a.updatedAt).toISOString()}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`);
         }
         for (const ch of channels || []) {
-          if (ch.is_adult) continue;
           const lastmod = ch.updated_at ? new Date(ch.updated_at).toISOString() : new Date().toISOString();
           urls.push(`<url><loc>${BASE}/canal/${ch.slug}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>`);
         }

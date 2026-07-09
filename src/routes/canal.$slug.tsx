@@ -49,7 +49,8 @@ export const Route = createFileRoute("/canal/$slug")({
     const meta: Array<Record<string, string>> = [
       { title },
       { name: "description", content: desc },
-      { name: "robots", content: c.is_adult ? "noindex,follow" : "index,follow,max-image-preview:large" },
+      { name: "robots", content: "index,follow,max-image-preview:large" },
+      ...(c.is_adult ? [{ name: "rating", content: "adult" }] : []),
       { name: "keywords", content: [c.title, typeLabel, "Telegram", cat, "grupo telegram", "canal telegram"].filter(Boolean).join(", ") },
       { property: "og:title", content: title },
       { property: "og:description", content: desc },
