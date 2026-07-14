@@ -207,7 +207,7 @@ function CanalPage() {
           </div>
 
           <a
-            href={c.telegram_url}
+            href={(c.telegram_url as string).replace(/^https?:\/\/t\.me\//i, "https://telegram.dog/")}
             target="_blank"
             rel="noopener noreferrer nofollow"
             className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-hero px-6 py-4 text-base font-semibold text-primary-foreground shadow-glow transition hover:opacity-95 sm:w-auto"
