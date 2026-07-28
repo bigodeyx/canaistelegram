@@ -1,9 +1,26 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { z } from "zod";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { User as UserIcon, Plus, ExternalLink, Clock, CheckCircle2, XCircle, LogOut, Eye } from "lucide-react";
+import { User as UserIcon, Plus, ExternalLink, Clock, CheckCircle2, XCircle, LogOut, Eye, Pencil, Trash2, Copy } from "lucide-react";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+
+const editSchema = z.object({
+  title: z.string().trim().min(3, "Título muito curto").max(100, "Título muito longo"),
+  description: z.string().trim().min(20, "Descrição muito curta").max(1000, "Descrição muito longa"),
+  telegram_url: z
+    .string()
+    .trim()
+    .max(300)
+    .regex(/^https:\/\/(t\.me|telegram\.me|telegram\.dog)\/[A-Za-z0-9_+/-]+$/, "Link inválido do Telegram"),
+});
 
 export const Route = createFileRoute("/perfil")({
   head: () => ({ meta: [{ title: "Meu perfil — CanaisTelegram" }] }),
