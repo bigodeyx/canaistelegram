@@ -1,9 +1,26 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { z } from "zod";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { User as UserIcon, Plus, ExternalLink, Clock, CheckCircle2, XCircle, LogOut, Eye } from "lucide-react";
+import { User as UserIcon, Plus, ExternalLink, Clock, CheckCircle2, XCircle, LogOut, Eye, Pencil, Trash2, Copy } from "lucide-react";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+
+const editSchema = z.object({
+  title: z.string().trim().min(3, "Título muito curto").max(100, "Título muito longo"),
+  description: z.string().trim().min(20, "Descrição muito curta").max(1000, "Descrição muito longa"),
+  telegram_url: z
+    .string()
+    .trim()
+    .max(300)
+    .regex(/^https:\/\/(t\.me|telegram\.me|telegram\.dog)\/[A-Za-z0-9_+/-]+$/, "Link inválido do Telegram"),
+});
 
 export const Route = createFileRoute("/perfil")({
   head: () => ({ meta: [{ title: "Meu perfil — CanaisTelegram" }] }),
@@ -13,6 +30,51 @@ export const Route = createFileRoute("/perfil")({
 function PerfilPage() {
   const { user, loading, signOut } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState<any | null>(null);
+  const [form, setForm] = useState({ title: "", description: "", telegram_url: "" });
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState<any | null>(null);
+
+  const openEdit = (c: any) => {
+    setForm({ title: c.title, description: c.description, telegram_url: c.telegram_url });
+    setEditing(c);
+  };
+
+  const handleSave = async () => {
+    if (!editing) return;
+    const parsed = editSchema.safeParse(form);
+    if (!parsed.success) {
+      toast.error(parsed.error.errors[0]?.message || "Dados inválidos");
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase
+      .from("channels")
+      .update({ ...parsed.data, status: "pending" })
+      .eq("id", editing.id);
+    setSaving(false);
+    if (error) {
+      toast.error("Não foi possível salvar as alterações");
+      return;
+    }
+    toast.success("Alterações salvas! O item voltou para análise.");
+    setEditing(null);
+    queryClient.invalidateQueries({ queryKey: ["my-channels"] });
+  };
+
+  const handleDelete = async () => {
+    if (!deleting) return;
+    const { error } = await supabase.from("channels").delete().eq("id", deleting.id);
+    if (error) {
+      toast.error("Não foi possível excluir");
+      return;
+    }
+    toast.success("Item excluído");
+    setDeleting(null);
+    queryClient.invalidateQueries({ queryKey: ["my-channels"] });
+  };
+
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/login" });
@@ -102,22 +164,92 @@ function PerfilPage() {
                   {c.status === "approved" && <span className="inline-flex items-center gap-1"><Eye className="h-3 w-3" /> {c.views}</span>}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {c.status === "approved" && (
                   <Link to="/canal/$slug" params={{ slug: c.slug }} className="rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-secondary">
                     Ver página
                   </Link>
                 )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(c.telegram_url);
+                    toast.success("Link copiado");
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-secondary"
+                >
+                  <Copy className="h-3 w-3" /> Copiar
+                </button>
                 <a href={c.telegram_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-3 py-2 text-xs font-medium text-primary hover:bg-primary/15">
                   <ExternalLink className="h-3 w-3" /> Telegram
                 </a>
+                <button
+                  type="button"
+                  onClick={() => openEdit(c)}
+                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                >
+                  <Pencil className="h-3 w-3" /> Editar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleting(c)}
+                  className="inline-flex items-center gap-1 rounded-lg bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/20"
+                >
+                  <Trash2 className="h-3 w-3" /> Excluir
+                </button>
               </div>
+
             </div>
           ))}
         </div>
       </div>
+
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Editar item</DialogTitle>
+            <DialogDescription>Após salvar, o item volta para análise antes de ficar público novamente.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-title">Título</Label>
+              <Input id="edit-title" value={form.title} maxLength={100} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-desc">Descrição</Label>
+              <Textarea id="edit-desc" rows={5} value={form.description} maxLength={1000} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-url">Link do Telegram</Label>
+              <Input id="edit-url" value={form.telegram_url} maxLength={300} placeholder="https://t.me/seucanal" onChange={(e) => setForm((f) => ({ ...f, telegram_url: e.target.value }))} />
+            </div>
+          </div>
+          <DialogFooter>
+            <button type="button" onClick={() => setEditing(null)} className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium hover:bg-secondary">
+              Cancelar
+            </button>
+            <button type="button" disabled={saving} onClick={handleSave} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+              {saving ? "Salvando..." : "Salvar"}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir "{deleting?.title}"?</AlertDialogTitle>
+            <AlertDialogDescription>Esta ação não pode ser desfeita.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
+
 }
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "success" | "warning" | "danger" }) {
