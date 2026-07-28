@@ -30,6 +30,51 @@ export const Route = createFileRoute("/perfil")({
 function PerfilPage() {
   const { user, loading, signOut } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState<any | null>(null);
+  const [form, setForm] = useState({ title: "", description: "", telegram_url: "" });
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState<any | null>(null);
+
+  const openEdit = (c: any) => {
+    setForm({ title: c.title, description: c.description, telegram_url: c.telegram_url });
+    setEditing(c);
+  };
+
+  const handleSave = async () => {
+    if (!editing) return;
+    const parsed = editSchema.safeParse(form);
+    if (!parsed.success) {
+      toast.error(parsed.error.errors[0]?.message || "Dados inválidos");
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase
+      .from("channels")
+      .update({ ...parsed.data, status: "pending" })
+      .eq("id", editing.id);
+    setSaving(false);
+    if (error) {
+      toast.error("Não foi possível salvar as alterações");
+      return;
+    }
+    toast.success("Alterações salvas! O item voltou para análise.");
+    setEditing(null);
+    queryClient.invalidateQueries({ queryKey: ["my-channels"] });
+  };
+
+  const handleDelete = async () => {
+    if (!deleting) return;
+    const { error } = await supabase.from("channels").delete().eq("id", deleting.id);
+    if (error) {
+      toast.error("Não foi possível excluir");
+      return;
+    }
+    toast.success("Item excluído");
+    setDeleting(null);
+    queryClient.invalidateQueries({ queryKey: ["my-channels"] });
+  };
+
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/login" });
