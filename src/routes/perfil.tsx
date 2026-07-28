@@ -164,16 +164,41 @@ function PerfilPage() {
                   {c.status === "approved" && <span className="inline-flex items-center gap-1"><Eye className="h-3 w-3" /> {c.views}</span>}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {c.status === "approved" && (
                   <Link to="/canal/$slug" params={{ slug: c.slug }} className="rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-secondary">
                     Ver página
                   </Link>
                 )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(c.telegram_url);
+                    toast.success("Link copiado");
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-secondary"
+                >
+                  <Copy className="h-3 w-3" /> Copiar
+                </button>
                 <a href={c.telegram_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-3 py-2 text-xs font-medium text-primary hover:bg-primary/15">
                   <ExternalLink className="h-3 w-3" /> Telegram
                 </a>
+                <button
+                  type="button"
+                  onClick={() => openEdit(c)}
+                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                >
+                  <Pencil className="h-3 w-3" /> Editar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleting(c)}
+                  className="inline-flex items-center gap-1 rounded-lg bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/20"
+                >
+                  <Trash2 className="h-3 w-3" /> Excluir
+                </button>
               </div>
+
             </div>
           ))}
         </div>
