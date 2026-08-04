@@ -15,6 +15,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as GruposTelegramBrasilRouteImport } from './routes/grupos-telegram-brasil'
 import { Route as GruposRouteImport } from './routes/grupos'
 import { Route as EnviarRouteImport } from './routes/enviar'
 import { Route as CategoriasRouteImport } from './routes/categorias'
@@ -56,6 +57,11 @@ const PerfilRoute = PerfilRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GruposTelegramBrasilRoute = GruposTelegramBrasilRouteImport.update({
+  id: '/grupos-telegram-brasil',
+  path: '/grupos-telegram-brasil',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GruposRoute = GruposRouteImport.update({
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
   '/grupos': typeof GruposRoute
+  '/grupos-telegram-brasil': typeof GruposTelegramBrasilRoute
   '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
   '/grupos': typeof GruposRoute
+  '/grupos-telegram-brasil': typeof GruposTelegramBrasilRoute
   '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
   '/grupos': typeof GruposRoute
+  '/grupos-telegram-brasil': typeof GruposTelegramBrasilRoute
   '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/categorias'
     | '/enviar'
     | '/grupos'
+    | '/grupos-telegram-brasil'
     | '/login'
     | '/perfil'
     | '/robots.txt'
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/categorias'
     | '/enviar'
     | '/grupos'
+    | '/grupos-telegram-brasil'
     | '/login'
     | '/perfil'
     | '/robots.txt'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/categorias'
     | '/enviar'
     | '/grupos'
+    | '/grupos-telegram-brasil'
     | '/login'
     | '/perfil'
     | '/robots.txt'
@@ -249,6 +261,7 @@ export interface RootRouteChildren {
   CategoriasRoute: typeof CategoriasRoute
   EnviarRoute: typeof EnviarRoute
   GruposRoute: typeof GruposRoute
+  GruposTelegramBrasilRoute: typeof GruposTelegramBrasilRoute
   LoginRoute: typeof LoginRoute
   PerfilRoute: typeof PerfilRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -301,6 +314,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grupos-telegram-brasil': {
+      id: '/grupos-telegram-brasil'
+      path: '/grupos-telegram-brasil'
+      fullPath: '/grupos-telegram-brasil'
+      preLoaderRoute: typeof GruposTelegramBrasilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/grupos': {
@@ -420,6 +440,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoriasRoute: CategoriasRoute,
   EnviarRoute: EnviarRoute,
   GruposRoute: GruposRoute,
+  GruposTelegramBrasilRoute: GruposTelegramBrasilRoute,
   LoginRoute: LoginRoute,
   PerfilRoute: PerfilRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
@@ -432,13 +453,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
