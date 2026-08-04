@@ -11,6 +11,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const staticUrls: Array<{ path: string; priority: string; changefreq: string }> = [
           { path: "/", priority: "1.0", changefreq: "daily" },
           { path: "/grupos", priority: "0.9", changefreq: "daily" },
+          { path: "/grupos-telegram-brasil", priority: "0.9", changefreq: "daily" },
           { path: "/canais", priority: "0.9", changefreq: "daily" },
           { path: "/categorias", priority: "0.9", changefreq: "weekly" },
           { path: "/telegram-vazados", priority: "0.8", changefreq: "daily" },
@@ -40,8 +41,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           urls.push(`<url><loc>${BASE}/blog/${a.slug}</loc><lastmod>${new Date(a.updatedAt).toISOString()}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`);
         }
         for (const ch of channels || []) {
-          const lastmod = ch.updated_at ? new Date(ch.updated_at).toISOString() : new Date().toISOString();
-          urls.push(`<url><loc>${BASE}/canal/${ch.slug}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>`);
+          const lastmod = ch.updated_at ? `<lastmod>${new Date(ch.updated_at).toISOString()}</lastmod>` : "";
+          urls.push(`<url><loc>${BASE}/canal/${ch.slug}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.6</priority></url>`);
         }
 
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;

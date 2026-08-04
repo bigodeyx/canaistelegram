@@ -11,7 +11,7 @@ const TITLE = "Telegram Vazados 2026: Canais +18 Adultos do Brasil (Lista)";
 const DESCRIPTION =
   "Lista atualizada de canais +18 do Telegram no Brasil em 2026. Conteúdo adulto legal, com criadoras maiores de idade, organizado por categoria e moderado.";
 
-const FAQS = [
+export const FAQS = [
   {
     question: "O que são os canais de 'telegram vazados'?",
     answer:
