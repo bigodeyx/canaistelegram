@@ -99,7 +99,7 @@ function GruposTelegramBrasilPage() {
   const resultCount = groupedEntries.reduce((total, group) => total + group.entries.length, 0);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+    <div className="mx-auto max-w-7xl overflow-x-hidden px-4 py-12 sm:px-6 sm:py-16">
       <header className="text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/40 px-3 py-1 text-xs font-semibold text-muted-foreground">
           <Users className="h-3.5 w-3.5" /> Comunidades brasileiras
