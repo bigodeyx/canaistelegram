@@ -7,6 +7,7 @@ type Gtag = (
 declare global {
   interface Window {
     gtag?: Gtag;
+    dataLayer?: unknown[];
   }
 }
 
