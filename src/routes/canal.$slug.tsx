@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AgeGate } from "@/components/AgeGate";
 import { ChannelCard } from "@/components/ChannelCard";
-import { trackTelegramClick } from "@/lib/analytics";
+
 import { ArrowLeft, ExternalLink, Eye, ThumbsUp, ThumbsDown, Megaphone, Users, Calendar } from "lucide-react";
 
 export const Route = createFileRoute("/canal/$slug")({
@@ -215,14 +215,7 @@ function CanalPage() {
             href={telegramUrl}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            onClick={() =>
-              trackTelegramClick({
-                slug,
-                type: c.type,
-                category: c.category?.slug,
-                destinationUrl: telegramUrl,
-              })
-            }
+            data-channel-slug={slug}
             className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-hero px-6 py-4 text-base font-semibold text-primary-foreground shadow-glow transition hover:opacity-95 sm:w-auto"
           >
             Entrar no {c.type === "group" ? "grupo" : "canal"} <ExternalLink className="h-4 w-4" />
