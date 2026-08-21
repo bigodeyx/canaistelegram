@@ -120,6 +120,21 @@ function CategoriaPage() {
     },
   });
 
+  const { data: otherCategories } = useQuery({
+    queryKey: ["other-categories", slug],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("categories")
+        .select("name,slug,is_adult")
+        .neq("slug", slug)
+        .order("sort_order", { ascending: true })
+        .limit(14);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+
   if (cat === null) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
