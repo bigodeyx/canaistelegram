@@ -197,6 +197,60 @@ function CategoriaPage() {
           </div>
         </section>
       )}
+
+      {cat && (
+        <section className="mt-12">
+          <h2 className="font-display text-xl font-bold">
+            Perguntas frequentes sobre canais de {cat.name} no Telegram
+          </h2>
+          <div className="mt-5 space-y-3">
+            {[
+              {
+                q: `Como entrar em um grupo de ${cat.name} no Telegram?`,
+                a: `Escolha um dos canais ou grupos de ${cat.name} listados acima, abra a página do canal e toque em "Entrar". Você é redirecionado direto para o aplicativo do Telegram e basta confirmar a entrada — é gratuito e não exige cadastro no site.`,
+              },
+              {
+                q: `Os canais de ${cat.name} listados são gratuitos?`,
+                a: `Sim. Todos os canais e grupos de ${cat.name} desta lista são públicos e a entrada é 100% gratuita. O CanaisTelegram nunca cobra pelo acesso aos links.`,
+              },
+              {
+                q: `Com que frequência a lista de ${cat.name} é atualizada?`,
+                a: `Continuamente. Novos canais entram após moderação manual e a ordem é recalculada pelos votos dos usuários, mantendo as comunidades mais ativas no topo da página.`,
+              },
+              {
+                q: `Posso cadastrar meu canal de ${cat.name}?`,
+                a: `Pode. Basta enviar o link na página de cadastro, escolher a categoria ${cat.name} e aguardar a moderação. A publicação é gratuita.`,
+              },
+            ].map((f, i) => (
+              <details key={i} className="rounded-2xl border border-border bg-secondary/30 p-5">
+                <summary className="cursor-pointer font-display text-base font-semibold marker:hidden">
+                  {f.q}
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {otherCategories && otherCategories.length > 0 && (
+        <section className="mt-12">
+          <h2 className="font-display text-xl font-bold">Outras categorias do Telegram</h2>
+          <div className="mt-5 flex flex-wrap gap-2 text-sm">
+            {otherCategories.map((c) => (
+              <Link
+                key={c.slug}
+                to="/categoria/$slug"
+                params={{ slug: c.slug }}
+                className="rounded-full border border-border bg-background px-3 py-1.5 hover:border-primary/40"
+              >
+                Canais de {c.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
     </div>
   );
 }
