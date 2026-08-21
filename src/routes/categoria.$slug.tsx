@@ -8,17 +8,24 @@ import { ArrowLeft } from "lucide-react";
 export const Route = createFileRoute("/categoria/$slug")({
   head: ({ params }) => {
     const name = params.slug.replace(/-/g, " ");
-    const title = `Canais de ${name} — CanaisTelegram`;
-    const description = `Os melhores canais e grupos do Telegram da categoria ${name}, organizados e votados pela comunidade brasileira.`;
+    const title = `Canais e Grupos de ${name} no Telegram — Lista Atualizada`;
+    const description = `Lista atualizada de canais e grupos do Telegram de ${name} no Brasil. Comunidades verificadas, ordenadas pelos votos da comunidade e com entrada gratuita em um clique.`;
     const url = `https://www.canaistelegram.online/categoria/${params.slug}`;
     return {
       meta: [
         { title },
         { name: "description", content: description },
+        {
+          name: "keywords",
+          content: `canais de ${name} telegram, grupos de ${name} telegram, telegram ${name}, ${name} telegram brasil`,
+        },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:url", content: url },
         { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -33,11 +40,57 @@ export const Route = createFileRoute("/categoria/$slug")({
             inLanguage: "pt-BR",
           }),
         },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Início", item: "https://www.canaistelegram.online/" },
+              { "@type": "ListItem", position: 2, name: "Categorias", item: "https://www.canaistelegram.online/categorias" },
+              { "@type": "ListItem", position: 3, name, item: url },
+            ],
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: `Como entrar em um grupo de ${name} no Telegram?`,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: `Escolha um dos canais ou grupos de ${name} listados nesta página, abra a página do canal e toque em "Entrar". Você é redirecionado direto para o aplicativo do Telegram e basta confirmar a entrada. É gratuito e não exige cadastro.`,
+                },
+              },
+              {
+                "@type": "Question",
+                name: `Os canais de ${name} listados são gratuitos?`,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: `Sim. Todos os canais e grupos de ${name} listados no CanaisTelegram são públicos e a entrada é 100% gratuita. Nunca cobramos nada pelo acesso aos links.`,
+                },
+              },
+              {
+                "@type": "Question",
+                name: `Com que frequência a lista de ${name} é atualizada?`,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: `A lista é revisada continuamente: novos canais entram após moderação manual, e a ordem é recalculada pelos votos dos usuários, deixando as comunidades mais ativas no topo.`,
+                },
+              },
+            ],
+          }),
+        },
       ],
     };
   },
   component: CategoriaPage,
 });
+
 
 
 function CategoriaPage() {
