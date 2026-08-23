@@ -29,6 +29,7 @@ import { Route as GruposTelegramSlugRouteImport } from './routes/grupos-telegram
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
 import { Route as CanalSlugRouteImport } from './routes/canal.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
 
 const TelegramVazadosRoute = TelegramVazadosRouteImport.update({
@@ -131,6 +132,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => BlogRoute,
 } as any)
+const AdminImportarRoute = AdminImportarRouteImport.update({
+  id: '/importar',
+  path: '/importar',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminHistoricoRoute = AdminHistoricoRouteImport.update({
   id: '/historico',
   path: '/historico',
@@ -153,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/sobre': typeof SobreRoute
   '/telegram-vazados': typeof TelegramVazadosRoute
   '/admin/historico': typeof AdminHistoricoRoute
+  '/admin/importar': typeof AdminImportarRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/sobre': typeof SobreRoute
   '/telegram-vazados': typeof TelegramVazadosRoute
   '/admin/historico': typeof AdminHistoricoRoute
+  '/admin/importar': typeof AdminImportarRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -199,6 +207,7 @@ export interface FileRoutesById {
   '/sobre': typeof SobreRoute
   '/telegram-vazados': typeof TelegramVazadosRoute
   '/admin/historico': typeof AdminHistoricoRoute
+  '/admin/importar': typeof AdminImportarRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -224,6 +233,7 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/telegram-vazados'
     | '/admin/historico'
+    | '/admin/importar'
     | '/blog/$slug'
     | '/canal/$slug'
     | '/categoria/$slug'
@@ -246,6 +256,7 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/telegram-vazados'
     | '/admin/historico'
+    | '/admin/importar'
     | '/blog/$slug'
     | '/canal/$slug'
     | '/categoria/$slug'
@@ -269,6 +280,7 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/telegram-vazados'
     | '/admin/historico'
+    | '/admin/importar'
     | '/blog/$slug'
     | '/canal/$slug'
     | '/categoria/$slug'
@@ -440,6 +452,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof BlogRoute
     }
+    '/admin/importar': {
+      id: '/admin/importar'
+      path: '/importar'
+      fullPath: '/admin/importar'
+      preLoaderRoute: typeof AdminImportarRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/historico': {
       id: '/admin/historico'
       path: '/historico'
@@ -452,11 +471,13 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminHistoricoRoute: typeof AdminHistoricoRoute
+  AdminImportarRoute: typeof AdminImportarRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminHistoricoRoute: AdminHistoricoRoute,
+  AdminImportarRoute: AdminImportarRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

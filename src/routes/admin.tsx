@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { ShieldCheck, ListChecks, History, LogOut } from "lucide-react";
+import { ShieldCheck, ListChecks, History, LogOut, Upload } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Painel Admin — CanaisTelegram" }, { name: "robots", content: "noindex" }] }),
