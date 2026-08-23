@@ -98,12 +98,12 @@ export async function fetchTelegramPreview(
   const description = decode(meta(html, "og:description") ?? "");
   const image = meta(html, "og:image");
   const extra = html.match(/tgme_page_extra">([^<]*)/i)?.[1] ?? "";
-  const isGroup = /member/i.test(extra);
+  const isGroup = /member/i.test(extra) || target.kind === "invite";
   const members = Number((extra.match(/[\d\s\u00a0]+/)?.[0] ?? "").replace(/[^\d]/g, "")) || null;
 
   return {
     username,
-    url: `https://t.me/${username}`,
+    url: target.url,
     title: title.slice(0, 100),
     description,
     image: image && image.startsWith("http") ? image : null,
