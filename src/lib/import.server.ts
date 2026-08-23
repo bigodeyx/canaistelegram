@@ -16,7 +16,15 @@ export type TelegramPreview = {
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
-export function extractUsername(raw: string): string | null {
+export type TelegramTarget = {
+  kind: "username" | "invite";
+  /** username, or invite hash (without +/joinchat) */
+  id: string;
+  url: string;
+};
+
+/** Accepts @user, t.me/user, t.me/+HASH and t.me/joinchat/HASH. */
+export function extractTarget(raw: string): TelegramTarget | null {
   const line = raw.trim();
   if (!line) return null;
   const cleaned = line
@@ -27,10 +35,19 @@ export function extractUsername(raw: string): string | null {
     .split(/[?#]/)[0]
     .replace(/\/+$/, "");
   if (!cleaned) return null;
-  // joinchat / private invite links are not previewable by username
-  if (/^(joinchat|\+)/i.test(cleaned)) return null;
+
+  const invite = cleaned.match(/^(?:\+|joinchat\/)([a-zA-Z0-9_-]{10,})$/);
+  if (invite) {
+    return { kind: "invite", id: invite[1], url: `https://t.me/+${invite[1]}` };
+  }
+
   if (!/^[a-zA-Z0-9_]{4,32}$/.test(cleaned)) return null;
-  return cleaned;
+  return { kind: "username", id: cleaned, url: `https://t.me/${cleaned}` };
+}
+
+export function extractUsername(raw: string): string | null {
+  const t = extractTarget(raw);
+  return t?.kind === "username" ? t.id : null;
 }
 
 function meta(html: string, prop: string): string | null {
