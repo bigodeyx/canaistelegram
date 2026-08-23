@@ -77,12 +77,13 @@ function decode(s: string): string {
 export async function fetchTelegramPreview(
   usernameOrUrl: string,
 ): Promise<TelegramPreview | null> {
-  const username = extractUsername(usernameOrUrl);
-  if (!username) return null;
+  const target = extractTarget(usernameOrUrl);
+  if (!target) return null;
+  const username = target.id;
 
   let html = "";
   try {
-    const res = await fetch(`https://t.me/${username}`, {
+    const res = await fetch(target.url, {
       headers: { "user-agent": UA, accept: "text/html" },
     });
     if (!res.ok) return null;
