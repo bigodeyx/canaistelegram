@@ -34,7 +34,7 @@ export const importTelegramLinks = createServerFn({ method: "POST" })
 
     const {
       fetchTelegramPreview,
-      extractUsername,
+      extractTarget,
       guessCategory,
       guessIsAdult,
       slugify,
