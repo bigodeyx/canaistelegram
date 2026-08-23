@@ -36,6 +36,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         }
         for (const c of cats || []) {
           urls.push(`<url><loc>${BASE}/categoria/${c.slug}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`);
+          urls.push(`<url><loc>${BASE}/grupos-telegram/${c.slug}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`);
+          urls.push(`<url><loc>${BASE}/melhores-canais/${c.slug}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`);
         }
         for (const a of ARTICLES) {
           urls.push(`<url><loc>${BASE}/blog/${a.slug}</loc><lastmod>${new Date(a.updatedAt).toISOString()}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`);

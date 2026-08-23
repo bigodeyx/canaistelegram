@@ -25,6 +25,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as MelhoresCanaisSlugRouteImport } from './routes/melhores-canais.$slug'
+import { Route as GruposTelegramSlugRouteImport } from './routes/grupos-telegram.$slug'
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
 import { Route as CanalSlugRouteImport } from './routes/canal.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -110,6 +111,11 @@ const MelhoresCanaisSlugRoute = MelhoresCanaisSlugRouteImport.update({
   path: '/melhores-canais/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GruposTelegramSlugRoute = GruposTelegramSlugRouteImport.update({
+  id: '/grupos-telegram/$slug',
+  path: '/grupos-telegram/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CategoriaSlugRoute = CategoriaSlugRouteImport.update({
   id: '/categoria/$slug',
   path: '/categoria/$slug',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
+  '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin/': typeof AdminIndexRoute
 }
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
+  '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin': typeof AdminIndexRoute
 }
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
+  '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin/': typeof AdminIndexRoute
 }
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/canal/$slug'
     | '/categoria/$slug'
+    | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/canal/$slug'
     | '/categoria/$slug'
+    | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin'
   id:
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/canal/$slug'
     | '/categoria/$slug'
+    | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin/'
   fileRoutesById: FileRoutesById
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   TelegramVazadosRoute: typeof TelegramVazadosRoute
   CanalSlugRoute: typeof CanalSlugRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
+  GruposTelegramSlugRoute: typeof GruposTelegramSlugRoute
   MelhoresCanaisSlugRoute: typeof MelhoresCanaisSlugRoute
 }
 
@@ -399,6 +412,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MelhoresCanaisSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/grupos-telegram/$slug': {
+      id: '/grupos-telegram/$slug'
+      path: '/grupos-telegram/$slug'
+      fullPath: '/grupos-telegram/$slug'
+      preLoaderRoute: typeof GruposTelegramSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/categoria/$slug': {
       id: '/categoria/$slug'
       path: '/categoria/$slug'
@@ -469,6 +489,7 @@ const rootRouteChildren: RootRouteChildren = {
   TelegramVazadosRoute: TelegramVazadosRoute,
   CanalSlugRoute: CanalSlugRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
+  GruposTelegramSlugRoute: GruposTelegramSlugRoute,
   MelhoresCanaisSlugRoute: MelhoresCanaisSlugRoute,
 }
 export const routeTree = rootRouteImport
