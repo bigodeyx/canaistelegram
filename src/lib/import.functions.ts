@@ -56,10 +56,10 @@ export const importTelegramLinks = createServerFn({ method: "POST" })
     // de-duplicate the pasted list itself
     const seen = new Set<string>();
     const entries = data.links
-      .map((raw) => ({ raw, username: extractUsername(raw) }))
+      .map((raw) => ({ raw, target: extractTarget(raw) }))
       .filter((e) => {
-        if (!e.username) return true;
-        const key = e.username.toLowerCase();
+        if (!e.target) return true;
+        const key = e.target.id.toLowerCase();
         if (seen.has(key)) return false;
         seen.add(key);
         return true;
