@@ -34,7 +34,7 @@ export const importTelegramLinks = createServerFn({ method: "POST" })
 
     const {
       fetchTelegramPreview,
-      extractUsername,
+      extractTarget,
       guessCategory,
       guessIsAdult,
       slugify,
@@ -56,10 +56,10 @@ export const importTelegramLinks = createServerFn({ method: "POST" })
     // de-duplicate the pasted list itself
     const seen = new Set<string>();
     const entries = data.links
-      .map((raw) => ({ raw, username: extractUsername(raw) }))
+      .map((raw) => ({ raw, target: extractTarget(raw) }))
       .filter((e) => {
-        if (!e.username) return true;
-        const key = e.username.toLowerCase();
+        if (!e.target) return true;
+        const key = e.target.id.toLowerCase();
         if (seen.has(key)) return false;
         seen.add(key);
         return true;
@@ -72,16 +72,16 @@ export const importTelegramLinks = createServerFn({ method: "POST" })
       const batch = entries.slice(i, i + batchSize);
       const settled = await Promise.all(
         batch.map(async (entry): Promise<ImportResult> => {
-          if (!entry.username) {
-            return { input: entry.raw, status: "invalid", message: "Link inválido ou convite privado" };
+          if (!entry.target) {
+            return { input: entry.raw, status: "invalid", message: "Link inválido" };
           }
           try {
-            const url = `https://t.me/${entry.username}`;
+            const url = entry.target.url;
 
             const { data: existing } = await supabaseAdmin
               .from("channels")
               .select("id, title")
-              .ilike("telegram_url", `%/${entry.username}`)
+              .ilike("telegram_url", `%${entry.target.kind === "invite" ? "+" : "/"}${entry.target.id}`)
               .maybeSingle();
             if (existing) {
               return { input: entry.raw, status: "duplicate", title: existing.title, message: "Já cadastrado" };
