@@ -187,6 +187,8 @@ function CategoriaPage() {
             <Link to="/enviar" className="text-primary hover:underline">cadastre gratuitamente</Link>.
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-sm">
+            <Link to="/melhores-canais/$slug" params={{ slug }} className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-primary hover:border-primary">Top 10 canais de {cat.name}</Link>
+            <Link to="/grupos-telegram/$slug" params={{ slug }} className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-primary hover:border-primary">Como entrar em grupos de {cat.name}</Link>
             <Link to="/categorias" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Ver todas as categorias</Link>
             <Link to="/grupos" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Grupos populares</Link>
             <Link to="/canais" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Canais mais votados</Link>
