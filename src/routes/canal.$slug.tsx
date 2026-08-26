@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AgeGate } from "@/components/AgeGate";
 import { ChannelCard } from "@/components/ChannelCard";
+import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
+import { buildChannelFaqs, buildChannelMetaDescription, faqJsonLd } from "@/lib/channel-seo";
 
 import { ArrowLeft, ExternalLink, Eye, ThumbsUp, ThumbsDown, Megaphone, Users, Calendar } from "lucide-react";
 
