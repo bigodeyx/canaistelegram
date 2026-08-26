@@ -291,6 +291,8 @@ function RelatedAndSEO({ slug, type, title, categoryName, categorySlug, isAdult 
         </div>
       </section>
 
+      <ArticleFAQ faqs={buildChannelFaqs({ title, categoryName, type, isAdult })} />
+
       {related && related.length > 0 && (
         <section className="mt-10">
           <h2 className="font-display text-xl font-bold">
