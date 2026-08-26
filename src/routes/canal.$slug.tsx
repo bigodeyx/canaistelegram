@@ -90,6 +90,10 @@ export const Route = createFileRoute("/canal/$slug")({
             image: img,
           }),
         },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(faqJsonLd(faqs)),
+        },
       ],
     };
   },
