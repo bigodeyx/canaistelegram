@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AgeGate } from "@/components/AgeGate";
 import { ChannelCard } from "@/components/ChannelCard";
+import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
+import { buildChannelFaqs, buildChannelMetaDescription, faqJsonLd } from "@/lib/channel-seo";
 
 import { ArrowLeft, ExternalLink, Eye, ThumbsUp, ThumbsDown, Megaphone, Users, Calendar } from "lucide-react";
 
@@ -45,7 +47,19 @@ export const Route = createFileRoute("/canal/$slug")({
     const typeLabel = c.type === "group" ? "Grupo" : "Canal";
     const cat = (c.category as { name: string } | null)?.name;
     const title = `${c.title} — ${typeLabel} Telegram${cat ? ` de ${cat}` : ""} | CanaisTelegram`;
-    const desc = (c.description || "").replace(/\s+/g, " ").trim().slice(0, 160);
+    const desc = buildChannelMetaDescription({
+      title: c.title,
+      description: c.description,
+      categoryName: cat ?? null,
+      type: c.type,
+      isAdult: !!c.is_adult,
+    });
+    const faqs = buildChannelFaqs({
+      title: c.title,
+      categoryName: cat ?? null,
+      type: c.type,
+      isAdult: !!c.is_adult,
+    });
     const img = c.image_url || `${baseUrl}/og-default.png`;
     const meta: Array<Record<string, string>> = [
       { title },
@@ -77,6 +91,10 @@ export const Route = createFileRoute("/canal/$slug")({
             url,
             image: img,
           }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(faqJsonLd(faqs)),
         },
       ],
     };
@@ -272,6 +290,8 @@ function RelatedAndSEO({ slug, type, title, categoryName, categorySlug, isAdult 
           <Link to="/canais" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">Todos os canais</Link>
         </div>
       </section>
+
+      <ArticleFAQ faqs={buildChannelFaqs({ title, categoryName, type, isAdult })} />
 
       {related && related.length > 0 && (
         <section className="mt-10">
