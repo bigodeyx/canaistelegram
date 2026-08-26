@@ -45,7 +45,19 @@ export const Route = createFileRoute("/canal/$slug")({
     const typeLabel = c.type === "group" ? "Grupo" : "Canal";
     const cat = (c.category as { name: string } | null)?.name;
     const title = `${c.title} — ${typeLabel} Telegram${cat ? ` de ${cat}` : ""} | CanaisTelegram`;
-    const desc = (c.description || "").replace(/\s+/g, " ").trim().slice(0, 160);
+    const desc = buildChannelMetaDescription({
+      title: c.title,
+      description: c.description,
+      categoryName: cat ?? null,
+      type: c.type,
+      isAdult: !!c.is_adult,
+    });
+    const faqs = buildChannelFaqs({
+      title: c.title,
+      categoryName: cat ?? null,
+      type: c.type,
+      isAdult: !!c.is_adult,
+    });
     const img = c.image_url || `${baseUrl}/og-default.png`;
     const meta: Array<Record<string, string>> = [
       { title },
