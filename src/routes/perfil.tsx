@@ -1,16 +1,19 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { User as UserIcon, Plus, ExternalLink, Clock, CheckCircle2, XCircle, LogOut, Eye, Pencil, Trash2, Copy } from "lucide-react";
+import { createBoostCheckout, checkBoostStatus } from "@/lib/boost.functions";
+import { User as UserIcon, Plus, ExternalLink, Clock, CheckCircle2, XCircle, LogOut, Eye, Pencil, Trash2, Copy, Rocket, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+
 
 const editSchema = z.object({
   title: z.string().trim().min(3, "Título muito curto").max(100, "Título muito longo"),
