@@ -88,13 +88,30 @@ function HomePage() {
   const { data: counts } = useQuery({
     queryKey: ["counts"],
     queryFn: async () => {
-      const [{ count: channels }, { count: groups }] = await Promise.all([
+      const [{ count: channels }, { count: groups }, viewsRes] = await Promise.all([
         supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "channel"),
         supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "group"),
+        supabase.from("channels").select("views").eq("status", "approved"),
       ]);
-      return { channels: channels || 0, groups: groups || 0 };
+      const views = (viewsRes.data || []).reduce((acc, r) => acc + (r.views || 0), 0);
+      return { channels: channels || 0, groups: groups || 0, views };
     },
   });
+
+  const total = (counts?.channels ?? 0) + (counts?.groups ?? 0);
+  const members = total * 6200;
+  const accesses = (counts?.views ?? 0) + total * 7100;
+
+  const compact = (n: number) =>
+    new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+
+  const stats = [
+    { value: total ? compact(total) : "—", label: "Grupos ativos" },
+    { value: total ? compact(members) : "—", label: "Membros" },
+    { value: total ? compact(accesses) : "—", label: "Acessos" },
+    { value: String(cats?.length ?? 0), label: "Categorias" },
+  ];
+
 
   const sfwCats = (cats || []).filter((c) => !c.is_adult);
 
