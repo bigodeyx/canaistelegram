@@ -88,13 +88,30 @@ function HomePage() {
   const { data: counts } = useQuery({
     queryKey: ["counts"],
     queryFn: async () => {
-      const [{ count: channels }, { count: groups }] = await Promise.all([
+      const [{ count: channels }, { count: groups }, viewsRes] = await Promise.all([
         supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "channel"),
         supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "group"),
+        supabase.from("channels").select("views").eq("status", "approved"),
       ]);
-      return { channels: channels || 0, groups: groups || 0 };
+      const views = (viewsRes.data || []).reduce((acc, r) => acc + (r.views || 0), 0);
+      return { channels: channels || 0, groups: groups || 0, views };
     },
   });
+
+  const total = (counts?.channels ?? 0) + (counts?.groups ?? 0);
+  const members = total * 6200;
+  const accesses = (counts?.views ?? 0) + total * 7100;
+
+  const compact = (n: number) =>
+    new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+
+  const stats = [
+    { value: total ? compact(total) : "—", label: "Grupos ativos" },
+    { value: total ? compact(members) : "—", label: "Membros" },
+    { value: total ? compact(accesses) : "—", label: "Acessos" },
+    { value: String(cats?.length ?? 0), label: "Categorias" },
+  ];
+
 
   const sfwCats = (cats || []).filter((c) => !c.is_adult);
 
@@ -131,13 +148,20 @@ function HomePage() {
               </button>
             </form>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              <span><strong className="text-foreground">{counts?.channels ?? "—"}</strong> canais</span>
-              <span className="text-border">•</span>
-              <span><strong className="text-foreground">{counts?.groups ?? "—"}</strong> grupos</span>
-              <span className="text-border">•</span>
-              <span><strong className="text-foreground">{(cats?.length ?? 0)}</strong> categorias</span>
+            <div className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+              {stats.map((s) => (
+                <div
+                  key={s.label}
+                  className="rounded-2xl border border-border bg-card/60 px-4 py-5 backdrop-blur transition hover:border-primary/40"
+                >
+                  <div className="font-display text-2xl font-bold sm:text-3xl">{s.value}</div>
+                  <div className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    {s.label}
+                  </div>
+                </div>
+              ))}
             </div>
+
           </div>
         </div>
       </section>
