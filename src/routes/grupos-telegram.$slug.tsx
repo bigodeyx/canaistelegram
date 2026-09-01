@@ -98,7 +98,12 @@ export const Route = createFileRoute("/grupos-telegram/$slug")({
             ],
           }),
         },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(faqJsonLd(buildGroupGuideFaqs(name))),
+        },
       ],
+
     };
   },
   component: GruposTemaPage,
