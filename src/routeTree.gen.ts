@@ -31,6 +31,7 @@ import { Route as CanalSlugRouteImport } from './routes/canal.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
+import { Route as ApiPublicWebhooksWolfpayRouteImport } from './routes/api/public/webhooks/wolfpay'
 
 const TelegramVazadosRoute = TelegramVazadosRouteImport.update({
   id: '/telegram-vazados',
@@ -142,6 +143,12 @@ const AdminHistoricoRoute = AdminHistoricoRouteImport.update({
   path: '/historico',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiPublicWebhooksWolfpayRoute =
+  ApiPublicWebhooksWolfpayRouteImport.update({
+    id: '/api/public/webhooks/wolfpay',
+    path: '/api/public/webhooks/wolfpay',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -189,6 +197,7 @@ export interface FileRoutesByTo {
   '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -214,6 +223,7 @@ export interface FileRoutesById {
   '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -240,6 +250,7 @@ export interface FileRouteTypes {
     | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin/'
+    | '/api/public/webhooks/wolfpay'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -263,6 +274,7 @@ export interface FileRouteTypes {
     | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin'
+    | '/api/public/webhooks/wolfpay'
   id:
     | '__root__'
     | '/'
@@ -287,6 +299,7 @@ export interface FileRouteTypes {
     | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin/'
+    | '/api/public/webhooks/wolfpay'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -308,6 +321,7 @@ export interface RootRouteChildren {
   CategoriaSlugRoute: typeof CategoriaSlugRoute
   GruposTelegramSlugRoute: typeof GruposTelegramSlugRoute
   MelhoresCanaisSlugRoute: typeof MelhoresCanaisSlugRoute
+  ApiPublicWebhooksWolfpayRoute: typeof ApiPublicWebhooksWolfpayRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -466,6 +480,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminHistoricoRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/public/webhooks/wolfpay': {
+      id: '/api/public/webhooks/wolfpay'
+      path: '/api/public/webhooks/wolfpay'
+      fullPath: '/api/public/webhooks/wolfpay'
+      preLoaderRoute: typeof ApiPublicWebhooksWolfpayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -512,6 +533,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoriaSlugRoute: CategoriaSlugRoute,
   GruposTelegramSlugRoute: GruposTelegramSlugRoute,
   MelhoresCanaisSlugRoute: MelhoresCanaisSlugRoute,
+  ApiPublicWebhooksWolfpayRoute: ApiPublicWebhooksWolfpayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
