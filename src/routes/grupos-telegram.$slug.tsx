@@ -252,6 +252,10 @@ function GruposTemaPage() {
         </ul>
       </section>
 
+      <ArticleFAQ faqs={buildGroupGuideFaqs(name)} />
+
+
+
       {otherCategories && otherCategories.length > 0 && (
         <section className="mt-12">
           <h2 className="font-display text-xl font-bold">Grupos de outros temas</h2>
