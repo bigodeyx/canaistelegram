@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { ARTICLES } from "@/lib/articles";
+import { LANDINGS } from "@/lib/landings";
 
 const BASE = "https://www.canaistelegram.online";
 
@@ -31,6 +32,9 @@ export const Route = createFileRoute("/sitemap.xml")({
         ]);
 
         const urls: string[] = [];
+        for (const l of LANDINGS) {
+          urls.push(`<url><loc>${BASE}/${l.slug}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`);
+        }
         for (const s of staticUrls) {
           urls.push(`<url><loc>${BASE}${s.path}</loc><changefreq>${s.changefreq}</changefreq><priority>${s.priority}</priority></url>`);
         }

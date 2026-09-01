@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { CategoryCard } from "@/components/CategoryCard";
+import { LANDINGS } from "@/lib/landings";
 import { Search, Sparkles, TrendingUp, Clock, ArrowRight, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -223,6 +224,26 @@ function HomePage() {
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {(recent || []).map((c) => (
             <ChannelCard key={c.id} c={c as never} />
+          ))}
+        </div>
+      </section>
+
+      {/* BUSCAS POPULARES */}
+      <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+        <h2 className="font-display text-2xl font-bold sm:text-3xl">Buscas populares</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          As listas mais procuradas do diretório
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          {LANDINGS.map((l) => (
+            <Link
+              key={l.slug}
+              to="/$landing"
+              params={{ landing: l.slug }}
+              className="rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground/90 transition hover:border-primary/50 hover:text-primary"
+            >
+              {l.keyword}
+            </Link>
           ))}
         </div>
       </section>
