@@ -148,13 +148,20 @@ function HomePage() {
               </button>
             </form>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              <span><strong className="text-foreground">{counts?.channels ?? "—"}</strong> canais</span>
-              <span className="text-border">•</span>
-              <span><strong className="text-foreground">{counts?.groups ?? "—"}</strong> grupos</span>
-              <span className="text-border">•</span>
-              <span><strong className="text-foreground">{(cats?.length ?? 0)}</strong> categorias</span>
+            <div className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+              {stats.map((s) => (
+                <div
+                  key={s.label}
+                  className="rounded-2xl border border-border bg-card/60 px-4 py-5 backdrop-blur transition hover:border-primary/40"
+                >
+                  <div className="font-display text-2xl font-bold sm:text-3xl">{s.value}</div>
+                  <div className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    {s.label}
+                  </div>
+                </div>
+              ))}
             </div>
+
           </div>
         </div>
       </section>
