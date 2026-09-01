@@ -1,0 +1,132 @@
+// Server-only helpers for the WolfPay Pix integration.
+const API_BASE = "https://api.wolfpayment.com.br/api/public/v1";
+
+export const BOOST_PRICE_CENTS = 2990;
+export const BOOST_DAYS = 30;
+
+function token() {
+  const t = process.env["WOLFPAY_API_TOKEN"];
+  if (!t) throw new Error("WOLFPAY_API_TOKEN não configurado");
+  return t;
+}
+
+function onlyDigits(v: string) {
+  return (v || "").replace(/\D/g, "");
+}
+
+export type PixResult = {
+  transactionHash: string;
+  pixCode: string | null;
+  pixQrCode: string | null;
+  status: string;
+  raw: unknown;
+};
+
+function pick(obj: any, paths: string[]): string | null {
+  for (const p of paths) {
+    const value = p.split(".").reduce<any>((acc, k) => (acc == null ? acc : acc[k]), obj);
+    if (typeof value === "string" && value.length > 0) return value;
+  }
+  return null;
+}
+
+export function extractPix(raw: any): PixResult {
+  const data = raw?.data ?? raw;
+  return {
+    transactionHash:
+      pick(data, ["hash", "transaction_hash", "id", "transaction.hash"]) ?? "",
+    pixCode: pick(data, [
+      "pix.pix_qr_code",
+      "pix.qr_code",
+      "pix.emv",
+      "pix_qr_code",
+      "qr_code",
+      "pix.copy_paste",
+      "pix_code",
+    ]),
+    pixQrCode: pick(data, [
+      "pix.pix_qr_code_image",
+      "pix.qr_code_image",
+      "pix_qr_code_image",
+      "qr_code_image",
+      "pix.image",
+    ]),
+    status: pick(data, ["status", "payment_status"]) ?? "pending",
+    raw: data,
+  };
+}
+
+export async function createPixTransaction(input: {
+  amountCents: number;
+  title: string;
+  postbackUrl: string;
+  customer: { name: string; email: string; document: string; phone: string };
+}): Promise<PixResult> {
+  const body: Record<string, unknown> = {
+    amount: input.amountCents,
+    payment_method: "pix",
+    customer: {
+      name: input.customer.name,
+      email: input.customer.email,
+      phone_number: onlyDigits(input.customer.phone),
+      document: onlyDigits(input.customer.document),
+    },
+    cart: [
+      {
+        title: input.title,
+        cover: null,
+        price: input.amountCents,
+        quantity: 1,
+        operation_type: 1,
+        tangible: false,
+        ...(process.env["WOLFPAY_PRODUCT_HASH"]
+          ? { product_hash: process.env["WOLFPAY_PRODUCT_HASH"] }
+          : {}),
+      },
+    ],
+    expire_in_days: 1,
+    transaction_origin: "api",
+    postback_url: input.postbackUrl,
+  };
+  if (process.env["WOLFPAY_OFFER_HASH"]) body["offer_hash"] = process.env["WOLFPAY_OFFER_HASH"];
+
+  const res = await fetch(`${API_BASE}/transactions?api_token=${encodeURIComponent(token())}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  const text = await res.text();
+  let json: any = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    /* keep raw text */
+  }
+
+  if (!res.ok) {
+    console.error("WolfPay create transaction failed", res.status, text.slice(0, 500));
+    throw new Error(
+      json?.message || "Não foi possível gerar o Pix agora. Tente novamente em instantes.",
+    );
+  }
+
+  const parsed = extractPix(json);
+  if (!parsed.transactionHash) {
+    console.error("WolfPay response sem hash", text.slice(0, 500));
+    throw new Error("Resposta inesperada do gateway de pagamento.");
+  }
+  return parsed;
+}
+
+export async function getTransaction(hash: string): Promise<PixResult | null> {
+  const res = await fetch(
+    `${API_BASE}/transactions/${encodeURIComponent(hash)}?api_token=${encodeURIComponent(token())}`,
+    { headers: { Accept: "application/json" } },
+  );
+  if (!res.ok) {
+    console.error("WolfPay get transaction failed", res.status);
+    return null;
+  }
+  return extractPix(await res.json());
+}
