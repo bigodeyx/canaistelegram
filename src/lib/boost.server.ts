@@ -130,3 +130,28 @@ export async function getTransaction(hash: string): Promise<PixResult | null> {
   }
   return extractPix(await res.json());
 }
+
+export async function activateBoostByHash(hash: string): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: boost } = await supabaseAdmin
+    .from("boosts")
+    .select("id, channel_id, days, status")
+    .eq("transaction_hash", hash)
+    .maybeSingle();
+  if (!boost) return false;
+  if (boost.status === "paid") return true;
+
+  const tx = await getTransaction(hash);
+  if (!tx || tx.status !== "paid") return false;
+
+  const until = new Date(Date.now() + (boost.days || BOOST_DAYS) * 24 * 60 * 60 * 1000);
+  await supabaseAdmin
+    .from("boosts")
+    .update({ status: "paid", paid_at: new Date().toISOString(), expires_at: until.toISOString() })
+    .eq("id", boost.id);
+  await supabaseAdmin
+    .from("channels")
+    .update({ is_featured: true, featured_until: until.toISOString() })
+    .eq("id", boost.channel_id);
+  return true;
+}
