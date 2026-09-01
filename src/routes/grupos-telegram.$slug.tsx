@@ -3,6 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { AgeGate } from "@/components/AgeGate";
+import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
+import { faqJsonLd } from "@/lib/channel-seo";
+import type { FAQ } from "@/lib/article-faqs";
 import { ArrowLeft } from "lucide-react";
 
 const BASE = "https://www.canaistelegram.online";
@@ -13,6 +16,37 @@ function humanize(slug: string) {
     .map((w) => (w.length > 2 ? w[0].toUpperCase() + w.slice(1) : w))
     .join(" ");
 }
+
+/** Auto-generated FAQ for each theme guide page. */
+function buildGroupGuideFaqs(name: string): FAQ[] {
+  return [
+    {
+      question: `Como entrar em grupos de ${name} no Telegram?`,
+      answer: `Escolha um grupo de ${name} nesta página, abra a página dele e toque em “Entrar no grupo”. Você é levado direto ao aplicativo do Telegram e confirma a entrada em um clique, sem cadastro no CanaisTelegram.`,
+    },
+    {
+      question: `Os grupos de ${name} são gratuitos?`,
+      answer: `Sim. Entrar em qualquer grupo público de ${name} listado aqui é gratuito. Nenhum grupo legítimo pede pagamento para liberar o acesso — desconfie de quem cobrar.`,
+    },
+    {
+      question: `Os links de grupos de ${name} estão ativos?`,
+      answer: `Todos os links passam por moderação manual e são revisados periodicamente. Se encontrar um convite expirado, avise pela página do grupo para que a listagem seja corrigida.`,
+    },
+    {
+      question: `Quantos grupos de ${name} posso entrar?`,
+      answer: `O Telegram permite participar de centenas de grupos e canais na mesma conta. Você pode entrar em quantos grupos de ${name} quiser e sair a qualquer momento.`,
+    },
+    {
+      question: `Como saber se um grupo de ${name} está ativo?`,
+      answer: `Prefira os grupos com mais votos positivos e mais visualizações nesta lista — são os indicadores mais confiáveis de comunidade ativa. Grupos sem movimento tendem a cair na ordenação automaticamente.`,
+    },
+    {
+      question: `É seguro entrar em grupos de ${name} no Telegram?`,
+      answer: `Sim, com cuidados básicos: nunca envie dados bancários ou códigos de verificação, oculte seu número nas configurações de privacidade do Telegram e prefira grupos listados em diretórios moderados como o CanaisTelegram.`,
+    },
+  ];
+}
+
 
 export const Route = createFileRoute("/grupos-telegram/$slug")({
   head: ({ params }) => {
@@ -64,7 +98,12 @@ export const Route = createFileRoute("/grupos-telegram/$slug")({
             ],
           }),
         },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(faqJsonLd(buildGroupGuideFaqs(name))),
+        },
       ],
+
     };
   },
   component: GruposTemaPage,
@@ -212,6 +251,10 @@ function GruposTemaPage() {
           <li>• Se um link estiver fora do ar, avise pela página do canal para que a moderação remova.</li>
         </ul>
       </section>
+
+      <ArticleFAQ faqs={buildGroupGuideFaqs(name)} />
+
+
 
       {otherCategories && otherCategories.length > 0 && (
         <section className="mt-12">

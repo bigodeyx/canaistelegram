@@ -324,7 +324,7 @@ function PerfilPage() {
                 <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center"><CheckCircle2 className="mx-auto h-10 w-10 text-success" /><h3 className="mt-3 font-semibold">Pagamento confirmado</h3><p className="mt-1 text-sm text-muted-foreground">O destaque de {boosting?.title} já está ativo.</p></div>
               ) : (
                 <>
-                  <div className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-center"><p className="font-semibold">Aguardando pagamento Pix</p><p className="mt-1 text-sm text-muted-foreground">O status é atualizado automaticamente.</p></div>
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-center"><p className="font-semibold">Aguardando pagamento Pix</p><p className="mt-1 text-sm text-muted-foreground">O status é atualizado automaticamente.</p></div>
                   {qrImage && <div className="flex justify-center"><img src={qrImage} alt="QR Code para pagamento Pix" className="h-56 w-56 rounded-lg border border-border p-2" /></div>}
                   {payment.pixCode && <div className="space-y-2"><Label htmlFor="pix-code">Pix copia e cola</Label><div className="flex gap-2"><Input id="pix-code" readOnly value={payment.pixCode} /><Button type="button" variant="outline" size="icon" aria-label="Copiar código Pix" onClick={() => { navigator.clipboard.writeText(payment.pixCode ?? ""); toast.success("Código Pix copiado"); }}><Copy /></Button></div></div>}
                   {!payment.pixCode && !qrImage && <p className="text-sm text-destructive">O gateway não retornou os dados visuais do Pix. Tente gerar uma nova cobrança.</p>}
