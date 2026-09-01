@@ -32,6 +32,10 @@ function pick(obj: any, paths: string[]): string | null {
 
 export function extractPix(raw: any): PixResult {
   const data = raw?.data ?? raw;
+  const rawStatus =
+    pick(data, ["payment_status", "status", "transaction_status"]) ?? "pending";
+  const status = ["paid", "approved", "completed"].includes(rawStatus) ? "paid" : rawStatus;
+  const qrBase64 = pick(data, ["pix.qr_code_base64", "qr_code_base64"]);
   return {
     transactionHash:
       pick(data, ["hash", "transaction_hash", "id", "transaction.hash"]) ?? "",
@@ -44,17 +48,20 @@ export function extractPix(raw: any): PixResult {
       "pix.copy_paste",
       "pix_code",
     ]),
-    pixQrCode: pick(data, [
-      "pix.pix_qr_code_image",
-      "pix.qr_code_image",
-      "pix_qr_code_image",
-      "qr_code_image",
-      "pix.image",
-    ]),
-    status: pick(data, ["status", "payment_status"]) ?? "pending",
+    pixQrCode:
+      pick(data, [
+        "pix.pix_qr_code_image",
+        "pix.qr_code_image",
+        "pix_qr_code_image",
+        "qr_code_image",
+        "pix.pix_url",
+        "pix.image",
+      ]) ?? (qrBase64 ? (qrBase64.startsWith("data:") ? qrBase64 : `data:image/png;base64,${qrBase64}`) : null),
+    status,
     raw: data,
   };
 }
+
 
 export async function createPixTransaction(input: {
   amountCents: number;
