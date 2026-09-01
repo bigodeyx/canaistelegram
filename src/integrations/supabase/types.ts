@@ -14,6 +14,62 @@ export type Database = {
   }
   public: {
     Tables: {
+      boosts: {
+        Row: {
+          amount_cents: number
+          channel_id: string
+          created_at: string
+          days: number
+          expires_at: string | null
+          id: string
+          paid_at: string | null
+          pix_code: string | null
+          pix_qr_code: string | null
+          status: string
+          transaction_hash: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          channel_id: string
+          created_at?: string
+          days?: number
+          expires_at?: string | null
+          id?: string
+          paid_at?: string | null
+          pix_code?: string | null
+          pix_qr_code?: string | null
+          status?: string
+          transaction_hash?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          channel_id?: string
+          created_at?: string
+          days?: number
+          expires_at?: string | null
+          id?: string
+          paid_at?: string | null
+          pix_code?: string | null
+          pix_qr_code?: string | null
+          status?: string
+          transaction_hash?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boosts_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           created_at: string
@@ -53,6 +109,7 @@ export type Database = {
           clicks: number
           created_at: string
           description: string
+          featured_until: string | null
           id: string
           image_url: string | null
           is_adult: boolean
@@ -75,6 +132,7 @@ export type Database = {
           clicks?: number
           created_at?: string
           description: string
+          featured_until?: string | null
           id?: string
           image_url?: string | null
           is_adult?: boolean
@@ -97,6 +155,7 @@ export type Database = {
           clicks?: number
           created_at?: string
           description?: string
+          featured_until?: string | null
           id?: string
           image_url?: string | null
           is_adult?: boolean
