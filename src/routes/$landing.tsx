@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
-import { LANDINGS, LANDINGS_BY_SLUG } from "@/lib/landings";
+import { LANDINGS, LANDINGS_BY_SLUG, landingTerms } from "@/lib/landings";
 import { faqJsonLd } from "@/lib/channel-seo";
 import { Search, Plus, ShieldAlert } from "lucide-react";
 import { useState } from "react";
@@ -56,30 +56,74 @@ export const Route = createFileRoute("/$landing")({
   component: LandingPage,
 });
 
+type Chan = {
+  id: string;
+  title: string;
+  description: string | null;
+  category?: { name: string; slug: string } | null;
+  votes_up?: number | null;
+};
+
+function normalize(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 function LandingPage() {
   const { landing } = Route.useLoaderData();
   const [q, setQ] = useState("");
 
-  const { data: items, isLoading } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["landing", landing.slug],
     queryFn: async () => {
-      let query = supabase
-        .from("channels")
-        .select("*, category:categories(name,slug)")
-        .eq("status", "approved")
-        .order("votes_up", { ascending: false })
-        .limit(60);
-      if (landing.filter.adult !== undefined) query = query.eq("is_adult", landing.filter.adult);
-      if (landing.filter.type) query = query.eq("type", landing.filter.type);
-      const { data, error } = await query;
-      if (error) throw error;
-      return data;
+      const select = "*, category:categories(name,slug)";
+      const run = async (apply: boolean) => {
+        let query = supabase
+          .from("channels")
+          .select(select)
+          .eq("status", "approved")
+          .order("votes_up", { ascending: false })
+          .limit(200);
+        if (apply) {
+          if (landing.filter.adult !== undefined)
+            query = query.eq("is_adult", landing.filter.adult);
+          if (landing.filter.type) query = query.eq("type", landing.filter.type);
+        }
+        const { data, error } = await query;
+        if (error) throw error;
+        return (data ?? []) as unknown as Chan[];
+      };
+
+      let pool = await run(true);
+      // Nunca deixar a lista vazia: se o filtro não retornar nada, usa o geral.
+      if (pool.length === 0) pool = await run(false);
+
+      const terms = landingTerms(landing);
+      const scored = pool
+        .map((c) => {
+          const hay = normalize(
+            `${c.title} ${c.description ?? ""} ${c.category?.name ?? ""}`,
+          );
+          const score = terms.reduce((n, t) => (hay.includes(normalize(t)) ? n + 1 : n), 0);
+          return { c, score };
+        })
+        .sort((a, b) => b.score - a.score);
+
+      const matched = scored.filter((s) => s.score > 0).map((s) => s.c);
+      const rest = scored.filter((s) => s.score === 0).map((s) => s.c);
+      // Garante um mínimo de resultados mesmo quando o tema é muito específico.
+      const items = matched.length >= 24 ? matched.slice(0, 60) : [...matched, ...rest].slice(0, 60);
+      return { items, matchedCount: matched.length };
     },
   });
 
-  const filtered = (items || []).filter((c: { title: string; description: string | null }) =>
-    q ? `${c.title} ${c.description ?? ""}`.toLowerCase().includes(q.toLowerCase()) : true
+  const items = data?.items ?? [];
+  const filtered = items.filter((c) =>
+    q ? `${c.title} ${c.description ?? ""}`.toLowerCase().includes(q.toLowerCase()) : true,
   );
+
 
   const isAdult = landing.filter.adult === true;
 
@@ -111,11 +155,17 @@ function LandingPage() {
         <h2 className="font-display text-2xl font-bold">
           Lista atualizada ({filtered.length})
         </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {(data?.matchedCount ?? 0) > 0
+            ? `${data?.matchedCount} resultado(s) diretamente relacionados a “${landing.keyword}”, seguidos de outras comunidades em alta.`
+            : `Ainda não há resultado exato para “${landing.keyword}” — veja abaixo as comunidades mais votadas do mesmo perfil.`}
+        </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((c) => (
-            <ChannelCard key={(c as { id: string }).id} c={c as never} />
+            <ChannelCard key={c.id} c={c as never} />
           ))}
         </div>
+
         {!isLoading && filtered.length === 0 && (
           <div className="mt-12 rounded-2xl border border-border bg-secondary/30 p-10 text-center">
             <p className="text-muted-foreground">Nada encontrado para esse termo no momento.</p>
