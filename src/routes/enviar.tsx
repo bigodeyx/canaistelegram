@@ -223,8 +223,8 @@ function EnviarPage() {
           )}
         </Field>
 
-        <Field label="Link do Telegram" required hint="Cole o link público (t.me/...)">
-          <input value={form.telegram_url} onChange={(e) => setForm({ ...form, telegram_url: e.target.value })} className="input" placeholder="https://t.me/seucanal" />
+        <Field label="Link" required hint="Link do Telegram (t.me/...) ou qualquer outro link https://">
+          <input value={form.telegram_url} onChange={(e) => setForm({ ...form, telegram_url: e.target.value })} className="input" placeholder="https://t.me/seucanal ou https://seusite.com/pagina" />
         </Field>
 
         <Field label="Categoria" required htmlFor="category">
