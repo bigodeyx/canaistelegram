@@ -18,6 +18,8 @@ export type Landing = {
   /** Parágrafos de conteúdo editorial abaixo da lista. */
   body: { heading: string; text: string }[];
   filter: LandingFilter;
+  /** Termos extras para casar canais com o tema (além da keyword). */
+  terms?: string[];
   faqs: FAQ[];
 };
 
