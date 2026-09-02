@@ -36,30 +36,128 @@ const moderation = {
   text: "Cada link passa por moderação manual antes de ser publicado e é reverificado periodicamente. A ordem da lista segue os votos e as visualizações reais dos visitantes, e não pagamento — grupos impulsionados aparecem sinalizados. Convites expirados, grupos derrubados pelo Telegram e comunidades inativas são removidos do diretório. Se encontrar um link quebrado, avise pela página de contato para que a correção entre na próxima revisão.",
 };
 
+function seedOf(s: string) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+/** Gera FAQs variadas por termo, evitando blocos idênticos entre landings. */
 function baseFaqs(termo: string, label: string): FAQ[] {
+  const seed = seedOf(termo);
+  const pick = <T,>(arr: T[], off: number) => arr[(seed + off) % arr.length];
+
+  const q1 = pick(
+    [
+      `Como encontrar ${termo} que realmente funcionam?`,
+      `Por que é tão difícil achar ${termo} pela busca do app?`,
+      `Onde ficam os melhores ${termo} hoje?`,
+      `Qual a forma mais rápida de achar ${termo}?`,
+    ],
+    0,
+  );
+  const a1 = pick(
+    [
+      `A busca do Telegram só devolve ${label}s públicos cujo nome de usuário (@) você já conhece — comunidades privadas simplesmente não aparecem. Nesta página reunimos convites já verificados de ${termo}, ordenados pelos votos reais de quem entrou antes de você.`,
+      `Quase todo mundo tenta digitar o nome na lupa do Telegram e não encontra nada: o app não indexa grupos privados. Por isso montamos esta lista de ${termo} a partir de convites enviados pela comunidade e revisados manualmente, um a um.`,
+      `Em vez de adivinhar nomes na busca do aplicativo, use a lista acima: ela mostra ${termo} ativos agora, com contagem de votos, categoria e descrição, para você entrar direto no que interessa.`,
+    ],
+    1,
+  );
+
+  const q2 = pick(
+    [
+      `Entrar nesses ${label}s custa alguma coisa?`,
+      `Preciso pagar para acessar ${termo}?`,
+      `A entrada é mesmo gratuita?`,
+    ],
+    2,
+  );
+  const a2 = pick(
+    [
+      `Não. Todos os convites de ${termo} desta página são gratuitos, sem cadastro no site e sem assinatura. Você entra com um clique e pode sair do ${label} quando quiser.`,
+      `Zero custo. O CanaisTelegram não cobra pela entrada nem intermedia pagamentos — se alguém pedir PIX dentro de um ${label} para "liberar acesso", é golpe.`,
+      `É gratuito. Basta ter o Telegram instalado; nada é cobrado para abrir os links de ${termo} listados aqui.`,
+    ],
+    3,
+  );
+
+  const q3 = pick(
+    [
+      `Com que frequência a lista de ${termo} é atualizada?`,
+      `Os links de ${termo} estão ativos?`,
+      `O que acontece quando um convite cai?`,
+    ],
+    4,
+  );
+  const a3 = pick(
+    [
+      `A lista é reordenada continuamente pelos votos e visualizações dos visitantes, e convites derrubados saem do diretório na revisão seguinte.`,
+      `Revisamos os links periodicamente e removemos comunidades inativas. Como administradores podem revogar um convite a qualquer momento, se encontrar um link quebrado avise pela página de contato.`,
+      `Novos ${label}s entram todos os dias, vindos de cadastros da comunidade, e passam por moderação manual antes de aparecer nesta página.`,
+    ],
+    5,
+  );
+
+  const q4 = pick(
+    [
+      `Preciso de conta no Telegram para abrir esses links?`,
+      `Funciona no computador também?`,
+      `Dá para entrar sem mostrar meu número de telefone?`,
+    ],
+    6,
+  );
+  const a4 = pick(
+    [
+      `Sim, é preciso ter uma conta gratuita no Telegram. O app funciona em Android, iPhone, Windows, macOS, Linux e pelo navegador em web.telegram.org.`,
+      `Sim: além do celular, você pode abrir os links no Telegram Desktop ou direto no navegador, em web.telegram.org, com a mesma conta.`,
+      `Dá. Em Configurações → Privacidade, defina "Número de telefone: ninguém" e crie um nome de usuário (@) — assim você participa de ${termo} sem expor seu contato.`,
+    ],
+    7,
+  );
+
+  const q5 = pick(
+    [
+      `Posso divulgar meu ${label} nesta lista?`,
+      `Como cadastro meu ${label} aqui?`,
+      `Existe custo para aparecer nesta página?`,
+    ],
+    8,
+  );
+  const a5 = pick(
+    [
+      `Pode, gratuitamente. Envie o link na página "Cadastrar"; após a moderação ele ganha uma página própria e passa a aparecer nas listas relacionadas a ${termo}.`,
+      `O cadastro leva menos de um minuto e é grátis. Depois de aprovado, seu ${label} entra nas categorias correspondentes e pode subir na lista conforme recebe votos.`,
+      `Sim, é grátis cadastrar. Também existe um impulsionamento opcional para destacar o ${label} no topo, mas ele não é necessário para aparecer.`,
+    ],
+    9,
+  );
+
   return [
-    {
-      question: `Como encontrar ${termo} de verdade?`,
-      answer: `A busca dentro do próprio Telegram só mostra ${label}s cujo nome exato você já conhece — por isso a maioria das pessoas não encontra nada. Diretórios como o CanaisTelegram resolvem isso: reunimos convites públicos organizados por categoria, com votação da comunidade e moderação manual, para que você veja o que está ativo hoje em vez de tentar adivinhar nomes.`,
-    },
-    {
-      question: `Entrar nesses ${label}s é gratuito?`,
-      answer: `Sim, 100% gratuito. Todos os convites listados são de ${label}s públicos do Telegram, sem cobrança, sem cadastro no site e sem instalação de nada além do próprio Telegram. Você pode sair de qualquer ${label} quando quiser.`,
-    },
-    {
-      question: `Os links de ${termo} estão atualizados?`,
-      answer: `A lista é revisada continuamente e reordenada pelos votos reais dos visitantes. Convites expirados e comunidades derrubadas saem do diretório. Como o Telegram permite que administradores revoguem convites a qualquer momento, sempre pode haver um link que caiu entre uma revisão e outra — nesses casos, avise pela página de contato.`,
-    },
-    {
-      question: `Preciso de conta no Telegram para acessar?`,
-      answer: `Sim. É necessário ter o aplicativo instalado e uma conta ativa, criada gratuitamente com um número de telefone. O Telegram funciona em Android, iPhone, Windows, macOS, Linux e também pelo navegador em web.telegram.org.`,
-    },
-    {
-      question: `Posso divulgar meu ${label} nesta lista?`,
-      answer: `Pode. O cadastro é gratuito e leva menos de um minuto na página “Cadastrar”. Depois da moderação manual, seu ${label} passa a aparecer nas listas e categorias correspondentes e recebe uma página própria, com link de convite e descrição.`,
-    },
+    { question: q1, answer: a1 },
+    { question: q2, answer: a2 },
+    { question: q3, answer: a3 },
+    { question: q4, answer: a4 },
+    { question: q5, answer: a5 },
   ];
 }
+
+const STOPWORDS = new Set([
+  "de","do","da","dos","das","no","na","nos","nas","em","para","por","com","e","o","a","os","as","um","uma","como","telegram","links","link","lista","melhores","grupos","grupo","canais","canal",
+]);
+
+/** Termos usados para casar canais com o tema da landing. */
+export function landingTerms(l: Landing): string[] {
+  const extra = l.terms ?? [];
+  const fromKeyword = l.keyword
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split(/[^a-z0-9+]+/)
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w));
+  return Array.from(new Set([...extra.map((t) => t.toLowerCase()), ...fromKeyword]));
+}
+
 
 export const LANDINGS: Landing[] = [
   {
