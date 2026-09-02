@@ -28,7 +28,11 @@ export const Route = createFileRoute("/enviar")({
 const schema = z.object({
   title: z.string().trim().min(3, "Título deve ter pelo menos 3 caracteres").max(80),
   description: z.string().trim().min(20, "Descrição muito curta (mín. 20)").max(300),
-  telegram_url: z.string().trim().url("URL inválida").regex(/^https?:\/\/(t\.me|telegram\.me)\//i, "Use um link t.me/..."),
+  telegram_url: z
+    .string()
+    .trim()
+    .url("URL inválida")
+    .regex(/^https?:\/\//i, "O link deve começar com https://"),
   type: z.enum(["channel", "group"]),
   category_id: z.string().uuid("Selecione uma categoria"),
   is_adult: z.boolean(),
