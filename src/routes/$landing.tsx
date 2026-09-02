@@ -155,11 +155,17 @@ function LandingPage() {
         <h2 className="font-display text-2xl font-bold">
           Lista atualizada ({filtered.length})
         </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {(data?.matchedCount ?? 0) > 0
+            ? `${data?.matchedCount} resultado(s) diretamente relacionados a “${landing.keyword}”, seguidos de outras comunidades em alta.`
+            : `Ainda não há resultado exato para “${landing.keyword}” — veja abaixo as comunidades mais votadas do mesmo perfil.`}
+        </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((c) => (
-            <ChannelCard key={(c as { id: string }).id} c={c as never} />
+            <ChannelCard key={c.id} c={c as never} />
           ))}
         </div>
+
         {!isLoading && filtered.length === 0 && (
           <div className="mt-12 rounded-2xl border border-border bg-secondary/30 p-10 text-center">
             <p className="text-muted-foreground">Nada encontrado para esse termo no momento.</p>
