@@ -194,6 +194,149 @@ export const LANDINGS: Landing[] = [
     filter: {},
     faqs: baseFaqs("grupos no Telegram", "grupo"),
   },
+  {
+    slug: "grupos-de-telegram-de-figurinhas",
+    keyword: "grupos de telegram de figurinhas",
+    title: "Grupos de Figurinhas no Telegram — Packs Grátis 2026",
+    description:
+      "Grupos e canais do Telegram para baixar packs de figurinhas grátis: memes, animes, engraçadas e personalizadas. Links públicos, moderados e atualizados.",
+    h1: "Grupos de figurinhas no Telegram",
+    intro:
+      "Comunidades que compartilham packs de stickers todos os dias — memes, animes, frases e figurinhas animadas. Basta abrir o link e adicionar o pack ao seu Telegram.",
+    body: [howToJoin, moderation],
+    filter: {},
+    faqs: baseFaqs("grupos de figurinhas no Telegram", "grupo"),
+  },
+  {
+    slug: "canais-de-filmes-e-series-telegram",
+    keyword: "canais de filmes e series telegram",
+    title: "Canais de Filmes e Séries no Telegram — Lista 2026",
+    description:
+      "Lista de canais do Telegram sobre filmes e séries: lançamentos, indicações, trailers e comunidades de discussão. Links públicos gratuitos e verificados.",
+    h1: "Canais de filmes e séries no Telegram",
+    intro:
+      "Acompanhe lançamentos, críticas e recomendações de cinema e streaming direto no Telegram, sem depender do feed de redes sociais.",
+    body: [howToJoin, moderation],
+    filter: { type: "channel" },
+    faqs: baseFaqs("canais de filmes e séries no Telegram", "canal"),
+  },
+  {
+    slug: "grupos-de-ofertas-e-promocoes-telegram",
+    keyword: "grupos de promoções telegram",
+    title: "Grupos de Promoções no Telegram — Ofertas em Tempo Real",
+    description:
+      "Grupos e canais de promoções do Telegram com ofertas de Amazon, Mercado Livre, Shopee e cupons em tempo real. Entrada gratuita e links verificados.",
+    h1: "Grupos de promoções e ofertas no Telegram",
+    intro:
+      "Alertas de descontos, cupons e erros de preço enviados em tempo real pelas maiores comunidades de ofertas do Brasil.",
+    body: [howToJoin, moderation],
+    filter: {},
+    faqs: baseFaqs("grupos de promoções no Telegram", "grupo"),
+  },
+  {
+    slug: "grupos-de-namoro-e-amizade-telegram",
+    keyword: "grupos de namoro telegram",
+    title: "Grupos de Namoro e Amizade no Telegram — Brasil 2026",
+    description:
+      "Grupos do Telegram para fazer amizades, conversar e paquerar no Brasil. Comunidades ativas, entrada gratuita em 1 clique e links moderados.",
+    h1: "Grupos de namoro e amizade no Telegram",
+    intro:
+      "Comunidades brasileiras para conhecer gente nova, conversar e fazer amizades. Todos os convites são públicos e revisados manualmente.",
+    body: [howToJoin, moderation],
+    filter: { type: "group" },
+    faqs: baseFaqs("grupos de namoro no Telegram", "grupo"),
+  },
+  {
+    slug: "canais-de-cripto-telegram",
+    keyword: "canais de cripto telegram",
+    title: "Canais de Cripto no Telegram — Bitcoin, Altcoins e Sinais",
+    description:
+      "Canais do Telegram sobre criptomoedas: análises de Bitcoin, altcoins, airdrops e notícias do mercado. Lista gratuita, moderada e atualizada.",
+    h1: "Canais de criptomoedas no Telegram",
+    intro:
+      "Notícias, análises e alertas do mercado cripto em tempo real. Avalie sempre com cuidado: nenhum canal listado é recomendação de investimento.",
+    body: [howToJoin, moderation],
+    filter: { type: "channel" },
+    faqs: baseFaqs("canais de cripto no Telegram", "canal"),
+  },
+  {
+    slug: "grupos-de-memes-telegram",
+    keyword: "grupos de memes telegram",
+    title: "Grupos de Memes no Telegram — Os Mais Ativos do Brasil",
+    description:
+      "Grupos e canais de memes do Telegram brasileiros: humor, zoeira, vídeos e figurinhas o dia inteiro. Entrada grátis, links públicos verificados.",
+    h1: "Grupos de memes no Telegram",
+    intro:
+      "As comunidades de humor mais movimentadas do Telegram brasileiro, ordenadas pelos votos reais dos visitantes.",
+    body: [howToJoin, moderation],
+    filter: {},
+    faqs: baseFaqs("grupos de memes no Telegram", "grupo"),
+  },
+  {
+    slug: "grupos-de-telegram-de-vazados",
+    keyword: "grupos de vazados telegram",
+    title: "Grupos de Vazados no Telegram — Lista +18 Atualizada",
+    description:
+      "Grupos e canais +18 do Telegram com conteúdo adulto brasileiro. Lista moderada, gratuita e ordenada pelos mais votados. Somente maiores de 18 anos.",
+    h1: "Grupos de vazados no Telegram",
+    intro:
+      "Seção adulta do diretório com comunidades ativas e convites verificados. Todo o conteúdo listado envolve apenas maiores de 18 anos com divulgação autorizada.",
+    body: [adultSafety, moderation],
+    filter: { adult: true },
+    faqs: baseFaqs("grupos de vazados no Telegram", "grupo"),
+  },
+  {
+    slug: "melhores-grupos-do-telegram",
+    keyword: "melhores grupos do telegram",
+    title: "Melhores Grupos do Telegram em 2026 — Ranking Brasil",
+    description:
+      "Ranking dos melhores grupos do Telegram no Brasil, ordenado pelos votos da comunidade. Todas as categorias, links públicos e entrada gratuita.",
+    h1: "Melhores grupos do Telegram",
+    intro:
+      "O ranking geral do diretório: os grupos mais votados pelos visitantes, revisados manualmente e atualizados continuamente.",
+    body: [howToJoin, moderation],
+    filter: { type: "group" },
+    faqs: baseFaqs("os melhores grupos do Telegram", "grupo"),
+  },
+  {
+    slug: "grupos-de-estudos-e-concursos-telegram",
+    keyword: "grupos de concursos telegram",
+    title: "Grupos de Estudos e Concursos no Telegram — Brasil",
+    description:
+      "Grupos e canais do Telegram para estudos, concursos públicos, ENEM e vestibulares: materiais, editais e dúvidas. Lista gratuita e moderada.",
+    h1: "Grupos de estudos e concursos no Telegram",
+    intro:
+      "Comunidades de estudo para concursos, ENEM e vestibulares, com troca de materiais, editais e resolução de dúvidas.",
+    body: [howToJoin, moderation],
+    filter: {},
+    faqs: baseFaqs("grupos de concursos no Telegram", "grupo"),
+  },
+  {
+    slug: "canais-de-jogos-telegram",
+    keyword: "canais de jogos telegram",
+    title: "Canais de Jogos no Telegram — Games, Free Fire e Mobile",
+    description:
+      "Canais e grupos de jogos do Telegram: Free Fire, mobile, PC, códigos, torneios e comunidades. Links públicos gratuitos e revisados.",
+    h1: "Canais e grupos de jogos no Telegram",
+    intro:
+      "Comunidades gamer brasileiras para acompanhar novidades, códigos, torneios e encontrar time.",
+    body: [howToJoin, moderation],
+    filter: {},
+    faqs: baseFaqs("canais de jogos no Telegram", "canal"),
+  },
+  {
+    slug: "grupos-de-futebol-telegram",
+    keyword: "grupos de futebol telegram",
+    title: "Grupos de Futebol no Telegram — Jogos, Times e Notícias",
+    description:
+      "Grupos e canais de futebol no Telegram: notícias dos times, transmissões, palpites e torcidas organizadas. Entrada gratuita e links moderados.",
+    h1: "Grupos de futebol no Telegram",
+    intro:
+      "Acompanhe seu time, discuta rodadas e receba notícias do futebol brasileiro direto no Telegram.",
+    body: [howToJoin, moderation],
+    filter: {},
+    faqs: baseFaqs("grupos de futebol no Telegram", "grupo"),
+  },
 ];
 
 export const LANDINGS_BY_SLUG = new Map(LANDINGS.map((l) => [l.slug, l]));
