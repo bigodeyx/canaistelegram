@@ -22,7 +22,7 @@ const editSchema = z.object({
     .string()
     .trim()
     .max(300)
-    .regex(/^https:\/\/(t\.me|telegram\.me|telegram\.dog)\/[A-Za-z0-9_+/-]+$/, "Link inválido do Telegram"),
+    .regex(/^https?:\/\/\S+$/i, "Link inválido — use uma URL completa (https://...)"),
 });
 
 const boostSchema = z.object({

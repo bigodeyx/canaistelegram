@@ -28,7 +28,11 @@ export const Route = createFileRoute("/enviar")({
 const schema = z.object({
   title: z.string().trim().min(3, "Título deve ter pelo menos 3 caracteres").max(80),
   description: z.string().trim().min(20, "Descrição muito curta (mín. 20)").max(300),
-  telegram_url: z.string().trim().url("URL inválida").regex(/^https?:\/\/(t\.me|telegram\.me)\//i, "Use um link t.me/..."),
+  telegram_url: z
+    .string()
+    .trim()
+    .url("URL inválida")
+    .regex(/^https?:\/\//i, "O link deve começar com https://"),
   type: z.enum(["channel", "group"]),
   category_id: z.string().uuid("Selecione uma categoria"),
   is_adult: z.boolean(),
@@ -219,8 +223,8 @@ function EnviarPage() {
           )}
         </Field>
 
-        <Field label="Link do Telegram" required hint="Cole o link público (t.me/...)">
-          <input value={form.telegram_url} onChange={(e) => setForm({ ...form, telegram_url: e.target.value })} className="input" placeholder="https://t.me/seucanal" />
+        <Field label="Link" required hint="Link do Telegram (t.me/...) ou qualquer outro link https://">
+          <input value={form.telegram_url} onChange={(e) => setForm({ ...form, telegram_url: e.target.value })} className="input" placeholder="https://t.me/seucanal ou https://seusite.com/pagina" />
         </Field>
 
         <Field label="Categoria" required htmlFor="category">
