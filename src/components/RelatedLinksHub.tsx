@@ -152,6 +152,9 @@ export function RelatedLinksHub({
         <Link to="/canais" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">
           Todos os canais
         </Link>
+        <Link to="/todos-os-canais" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">
+          Índice A-Z completo
+        </Link>
         <Link to="/grupos" className="rounded-full border border-border bg-background px-3 py-1 hover:border-primary/40">
           Grupos populares
         </Link>

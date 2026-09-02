@@ -24,6 +24,7 @@ import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as LandingRouteImport } from './routes/$landing'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TodosOsCanaisIndexRouteImport } from './routes/todos-os-canais.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as MelhoresCanaisSlugRouteImport } from './routes/melhores-canais.$slug'
 import { Route as GruposTelegramSlugRouteImport } from './routes/grupos-telegram.$slug'
@@ -32,6 +33,7 @@ import { Route as CanalSlugRouteImport } from './routes/canal.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
+import { Route as TodosOsCanaisPaginaPageRouteImport } from './routes/todos-os-canais.pagina.$page'
 import { Route as ApiPublicWebhooksWolfpayRouteImport } from './routes/api/public/webhooks/wolfpay'
 
 const TelegramVazadosRoute = TelegramVazadosRouteImport.update({
@@ -109,6 +111,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TodosOsCanaisIndexRoute = TodosOsCanaisIndexRouteImport.update({
+  id: '/todos-os-canais/',
+  path: '/todos-os-canais/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -149,6 +156,11 @@ const AdminHistoricoRoute = AdminHistoricoRouteImport.update({
   path: '/historico',
   getParentRoute: () => AdminRoute,
 } as any)
+const TodosOsCanaisPaginaPageRoute = TodosOsCanaisPaginaPageRouteImport.update({
+  id: '/todos-os-canais/pagina/$page',
+  path: '/todos-os-canais/pagina/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWebhooksWolfpayRoute =
   ApiPublicWebhooksWolfpayRouteImport.update({
     id: '/api/public/webhooks/wolfpay',
@@ -180,6 +192,8 @@ export interface FileRoutesByFullPath {
   '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/todos-os-canais/': typeof TodosOsCanaisIndexRoute
+  '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
 export interface FileRoutesByTo {
@@ -205,6 +219,8 @@ export interface FileRoutesByTo {
   '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/todos-os-canais': typeof TodosOsCanaisIndexRoute
+  '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
 export interface FileRoutesById {
@@ -232,6 +248,8 @@ export interface FileRoutesById {
   '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/todos-os-canais/': typeof TodosOsCanaisIndexRoute
+  '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
 export interface FileRouteTypes {
@@ -260,6 +278,8 @@ export interface FileRouteTypes {
     | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin/'
+    | '/todos-os-canais/'
+    | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -285,6 +305,8 @@ export interface FileRouteTypes {
     | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin'
+    | '/todos-os-canais'
+    | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
   id:
     | '__root__'
@@ -311,6 +333,8 @@ export interface FileRouteTypes {
     | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin/'
+    | '/todos-os-canais/'
+    | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
   fileRoutesById: FileRoutesById
 }
@@ -334,6 +358,8 @@ export interface RootRouteChildren {
   CategoriaSlugRoute: typeof CategoriaSlugRoute
   GruposTelegramSlugRoute: typeof GruposTelegramSlugRoute
   MelhoresCanaisSlugRoute: typeof MelhoresCanaisSlugRoute
+  TodosOsCanaisIndexRoute: typeof TodosOsCanaisIndexRoute
+  TodosOsCanaisPaginaPageRoute: typeof TodosOsCanaisPaginaPageRoute
   ApiPublicWebhooksWolfpayRoute: typeof ApiPublicWebhooksWolfpayRoute
 }
 
@@ -444,6 +470,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/todos-os-canais/': {
+      id: '/todos-os-canais/'
+      path: '/todos-os-canais'
+      fullPath: '/todos-os-canais/'
+      preLoaderRoute: typeof TodosOsCanaisIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -500,6 +533,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminHistoricoRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/todos-os-canais/pagina/$page': {
+      id: '/todos-os-canais/pagina/$page'
+      path: '/todos-os-canais/pagina/$page'
+      fullPath: '/todos-os-canais/pagina/$page'
+      preLoaderRoute: typeof TodosOsCanaisPaginaPageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/wolfpay': {
       id: '/api/public/webhooks/wolfpay'
       path: '/api/public/webhooks/wolfpay'
@@ -554,6 +594,8 @@ const rootRouteChildren: RootRouteChildren = {
   CategoriaSlugRoute: CategoriaSlugRoute,
   GruposTelegramSlugRoute: GruposTelegramSlugRoute,
   MelhoresCanaisSlugRoute: MelhoresCanaisSlugRoute,
+  TodosOsCanaisIndexRoute: TodosOsCanaisIndexRoute,
+  TodosOsCanaisPaginaPageRoute: TodosOsCanaisPaginaPageRoute,
   ApiPublicWebhooksWolfpayRoute: ApiPublicWebhooksWolfpayRoute,
 }
 export const routeTree = rootRouteImport
