@@ -38,6 +38,7 @@ function AdminLayout() {
   const tabs = [
     { to: "/admin", label: "Moderação", icon: ListChecks, exact: true },
     { to: "/admin/importar", label: "Importar", icon: Upload, exact: false },
+    { to: "/admin/impulsionamentos", label: "Impulsionamentos", icon: Rocket, exact: false },
     { to: "/admin/historico", label: "Histórico", icon: History, exact: false },
   ];
 
