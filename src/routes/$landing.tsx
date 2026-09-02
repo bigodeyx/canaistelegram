@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
-import { LANDINGS, LANDINGS_BY_SLUG } from "@/lib/landings";
+import { LANDINGS, LANDINGS_BY_SLUG, landingTerms } from "@/lib/landings";
 import { faqJsonLd } from "@/lib/channel-seo";
 import { Search, Plus, ShieldAlert } from "lucide-react";
 import { useState } from "react";
