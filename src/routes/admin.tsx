@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { ShieldCheck, ListChecks, History, LogOut, Upload } from "lucide-react";
+import { ShieldCheck, ListChecks, History, LogOut, Upload, Rocket } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Painel Admin — CanaisTelegram" }, { name: "robots", content: "noindex" }] }),
@@ -38,6 +38,7 @@ function AdminLayout() {
   const tabs = [
     { to: "/admin", label: "Moderação", icon: ListChecks, exact: true },
     { to: "/admin/importar", label: "Importar", icon: Upload, exact: false },
+    { to: "/admin/impulsionamentos", label: "Impulsionamentos", icon: Rocket, exact: false },
     { to: "/admin/historico", label: "Histórico", icon: History, exact: false },
   ];
 
