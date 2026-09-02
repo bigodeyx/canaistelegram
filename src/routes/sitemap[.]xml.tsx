@@ -21,10 +21,10 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/sobre", priority: "0.4", changefreq: "monthly" },
         ];
 
-        const [{ data: channels }, { data: cats }] = await Promise.all([
+        const [{ data: channels, count }, { data: cats }] = await Promise.all([
           supabase
             .from("channels")
-          .select("slug,updated_at")
+            .select("slug,updated_at", { count: "exact" })
             .eq("status", "approved")
             .order("updated_at", { ascending: false })
             .limit(5000),
@@ -32,6 +32,12 @@ export const Route = createFileRoute("/sitemap.xml")({
         ]);
 
         const urls: string[] = [];
+
+        const totalPages = Math.max(1, Math.ceil((count ?? (channels?.length ?? 0)) / 100));
+        urls.push(`<url><loc>${BASE}/todos-os-canais</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`);
+        for (let p = 2; p <= totalPages; p++) {
+          urls.push(`<url><loc>${BASE}/todos-os-canais/pagina/${p}</loc><changefreq>daily</changefreq><priority>0.6</priority></url>`);
+        }
         for (const l of LANDINGS) {
           urls.push(`<url><loc>${BASE}/${l.slug}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`);
         }

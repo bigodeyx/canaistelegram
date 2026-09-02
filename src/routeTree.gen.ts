@@ -33,6 +33,7 @@ import { Route as CanalSlugRouteImport } from './routes/canal.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
+import { Route as TodosOsCanaisPaginaPageRouteImport } from './routes/todos-os-canais.pagina.$page'
 import { Route as ApiPublicWebhooksWolfpayRouteImport } from './routes/api/public/webhooks/wolfpay'
 
 const TelegramVazadosRoute = TelegramVazadosRouteImport.update({
@@ -155,6 +156,11 @@ const AdminHistoricoRoute = AdminHistoricoRouteImport.update({
   path: '/historico',
   getParentRoute: () => AdminRoute,
 } as any)
+const TodosOsCanaisPaginaPageRoute = TodosOsCanaisPaginaPageRouteImport.update({
+  id: '/todos-os-canais/pagina/$page',
+  path: '/todos-os-canais/pagina/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWebhooksWolfpayRoute =
   ApiPublicWebhooksWolfpayRouteImport.update({
     id: '/api/public/webhooks/wolfpay',
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/todos-os-canais/': typeof TodosOsCanaisIndexRoute
+  '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
 export interface FileRoutesByTo {
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin': typeof AdminIndexRoute
   '/todos-os-canais': typeof TodosOsCanaisIndexRoute
+  '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
 export interface FileRoutesById {
@@ -241,6 +249,7 @@ export interface FileRoutesById {
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/todos-os-canais/': typeof TodosOsCanaisIndexRoute
+  '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
 export interface FileRouteTypes {
@@ -270,6 +279,7 @@ export interface FileRouteTypes {
     | '/melhores-canais/$slug'
     | '/admin/'
     | '/todos-os-canais/'
+    | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -296,6 +306,7 @@ export interface FileRouteTypes {
     | '/melhores-canais/$slug'
     | '/admin'
     | '/todos-os-canais'
+    | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
   id:
     | '__root__'
@@ -323,6 +334,7 @@ export interface FileRouteTypes {
     | '/melhores-canais/$slug'
     | '/admin/'
     | '/todos-os-canais/'
+    | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
   fileRoutesById: FileRoutesById
 }
@@ -347,6 +359,7 @@ export interface RootRouteChildren {
   GruposTelegramSlugRoute: typeof GruposTelegramSlugRoute
   MelhoresCanaisSlugRoute: typeof MelhoresCanaisSlugRoute
   TodosOsCanaisIndexRoute: typeof TodosOsCanaisIndexRoute
+  TodosOsCanaisPaginaPageRoute: typeof TodosOsCanaisPaginaPageRoute
   ApiPublicWebhooksWolfpayRoute: typeof ApiPublicWebhooksWolfpayRoute
 }
 
@@ -520,6 +533,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminHistoricoRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/todos-os-canais/pagina/$page': {
+      id: '/todos-os-canais/pagina/$page'
+      path: '/todos-os-canais/pagina/$page'
+      fullPath: '/todos-os-canais/pagina/$page'
+      preLoaderRoute: typeof TodosOsCanaisPaginaPageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/wolfpay': {
       id: '/api/public/webhooks/wolfpay'
       path: '/api/public/webhooks/wolfpay'
@@ -575,6 +595,7 @@ const rootRouteChildren: RootRouteChildren = {
   GruposTelegramSlugRoute: GruposTelegramSlugRoute,
   MelhoresCanaisSlugRoute: MelhoresCanaisSlugRoute,
   TodosOsCanaisIndexRoute: TodosOsCanaisIndexRoute,
+  TodosOsCanaisPaginaPageRoute: TodosOsCanaisPaginaPageRoute,
   ApiPublicWebhooksWolfpayRoute: ApiPublicWebhooksWolfpayRoute,
 }
 export const routeTree = rootRouteImport
