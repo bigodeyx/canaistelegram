@@ -49,6 +49,8 @@ function HomePage() {
         .eq("status", "approved")
         .eq("is_featured", true)
         .eq("is_adult", false)
+        .or(`featured_until.is.null,featured_until.gt.${new Date().toISOString()}`)
+        .order("featured_until", { ascending: false, nullsFirst: false })
         .order("votes_up", { ascending: false })
         .limit(6);
       if (error) throw error;
