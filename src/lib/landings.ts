@@ -337,6 +337,125 @@ export const LANDINGS: Landing[] = [
     filter: {},
     faqs: baseFaqs("grupos de futebol no Telegram", "grupo"),
   },
+  // ===== Palavras-chave adultas (cauda longa) =====
+  {
+    slug: "canais-onlyfans-telegram",
+    keyword: "canais onlyfans telegram",
+    title: "Canais de OnlyFans no Telegram — Lista +18 Brasil",
+    description:
+      "Canais do Telegram de criadoras do OnlyFans: divulgação oficial, conteúdo promocional autorizado e entrada gratuita. Lista moderada e atualizada. Somente +18.",
+    h1: "Canais de OnlyFans no Telegram",
+    intro:
+      "Canais onde criadoras brasileiras do OnlyFans divulgam seus perfis e conteúdo promocional autorizado. Listamos apenas divulgação oficial ou autorizada pela criadora — nunca material vazado sem consentimento.",
+    body: [
+      {
+        heading: "Divulgação oficial vs. conteúdo vazado",
+        text: "As próprias criadoras mantêm canais de divulgação no Telegram para atrair assinantes: previews, avisos de live e links oficiais. É esse tipo de canal que o CanaisTelegram lista. Canais que prometem 'pack vazado' de alguém sem autorização cometem crime previsto na Lei 13.718/2018 — quando identificados, são removidos do diretório e denunciados.",
+      },
+      adultSafety,
+      moderation,
+    ],
+    filter: { adult: true, type: "channel" },
+    faqs: baseFaqs("canais de OnlyFans no Telegram", "canal"),
+  },
+  {
+    slug: "canais-privacy-telegram",
+    keyword: "canais privacy telegram",
+    title: "Canais de Privacy no Telegram — Divulgação +18 Grátis",
+    description:
+      "Canais do Telegram das criadoras do Privacy: links oficiais, conteúdo promocional autorizado e entrada gratuita. Lista moderada e verificada. Somente maiores de 18.",
+    h1: "Canais de Privacy no Telegram",
+    intro:
+      "O Privacy é a principal plataforma de assinatura adulta do Brasil, e a maioria das criadoras mantém um canal no Telegram para divulgação. Aqui você encontra esses canais oficiais e autorizados, verificados manualmente.",
+    body: [adultSafety, moderation],
+    filter: { adult: true, type: "channel" },
+    faqs: baseFaqs("canais de Privacy no Telegram", "canal"),
+  },
+  {
+    slug: "grupos-adultos-telegram",
+    keyword: "grupos adultos telegram",
+    title: "Grupos Adultos no Telegram — Lista +18 Atualizada",
+    description:
+      "Grupos adultos do Telegram brasileiros: entrada gratuita, links moderados e ordenação pelos votos da comunidade. Acesso exclusivo para maiores de 18 anos.",
+    h1: "Grupos adultos no Telegram",
+    intro:
+      "Comunidades adultas ativas do Telegram no Brasil, com convites públicos verificados. Conteúdo apenas com pessoas maiores de idade e divulgação consentida.",
+    body: [adultSafety, moderation],
+    filter: { adult: true, type: "group" },
+    faqs: baseFaqs("grupos adultos no Telegram", "grupo"),
+  },
+  {
+    slug: "canais-hot-telegram",
+    keyword: "canais hot telegram",
+    title: "Canais Hot no Telegram — Lista +18 Brasil",
+    description:
+      "Os canais hot mais votados do Telegram brasileiro: conteúdo adulto legal, divulgação autorizada e entrada gratuita. Lista moderada e atualizada. Somente +18.",
+    h1: "Canais hot no Telegram",
+    intro:
+      "A seleção dos canais hot mais acompanhados do Brasil, ordenada pelos votos reais dos visitantes e revisada manualmente. Somente conteúdo legal e consensual entre adultos.",
+    body: [adultSafety, moderation],
+    filter: { adult: true },
+    faqs: baseFaqs("canais hot no Telegram", "canal"),
+  },
+  {
+    slug: "grupos-de-nudes-telegram",
+    keyword: "grupos de nudes telegram",
+    title: "Grupos de Nudes no Telegram — Lista +18 Atualizada",
+    description:
+      "Grupos e canais +18 do Telegram com conteúdo adulto legal: divulgação autorizada por criadoras, entrada gratuita e links moderados. Somente maiores de 18.",
+    h1: "Grupos de nudes no Telegram",
+    intro:
+      "Seção +18 do diretório com comunidades ativas e verificadas. Todo o conteúdo listado envolve apenas adultos que autorizaram a divulgação — material íntimo sem consentimento é crime (Lei 13.718/2018) e não tem espaço aqui.",
+    body: [adultSafety, moderation],
+    filter: { adult: true },
+    faqs: baseFaqs("grupos de nudes no Telegram", "grupo"),
+  },
+  {
+    slug: "grupos-de-telegram-amador",
+    keyword: "grupos de telegram amador",
+    title: "Grupos Amadores +18 no Telegram — Lista Atualizada",
+    description:
+      "Grupos e canais de conteúdo adulto amador no Telegram: divulgação autorizada por criadoras e casais, entrada gratuita e moderação manual. Somente +18.",
+    h1: "Grupos de conteúdo amador +18 no Telegram",
+    intro:
+      "Comunidades de conteúdo amador produzido por criadores e casais que divulgam o próprio material de forma autorizada. Não listamos nada compartilhado sem consentimento.",
+    body: [adultSafety, moderation],
+    filter: { adult: true },
+    faqs: baseFaqs("grupos amadores +18 no Telegram", "grupo"),
+  },
+  {
+    slug: "links-de-canais-adultos-telegram",
+    keyword: "links de canais adultos telegram",
+    title: "Links de Canais Adultos no Telegram — Grátis e Moderados",
+    description:
+      "Todos os links de canais adultos do Telegram em um só lugar: convites públicos verificados, entrada gratuita em 1 clique e ordenação pelos mais votados. Somente +18.",
+    h1: "Links de canais adultos do Telegram",
+    intro:
+      "Todos os convites +18 do diretório reunidos em uma página: clique, confirme no aplicativo e entre. Sem cadastro, sem custo — e com moderação manual antes de cada link entrar no ar.",
+    body: [adultSafety, howToJoin, moderation],
+    filter: { adult: true, type: "channel" },
+    faqs: baseFaqs("links de canais adultos no Telegram", "canal"),
+  },
+  {
+    slug: "telegram-famosas-18",
+    keyword: "telegram famosas 18",
+    title: "Canais de Famosas +18 no Telegram — Divulgação Oficial",
+    description:
+      "Canais do Telegram de famosas e influenciadoras com conteúdo adulto: apenas divulgação oficial e autorizada das próprias criadoras. Lista moderada. Somente +18.",
+    h1: "Canais de famosas +18 no Telegram",
+    intro:
+      "Influenciadoras e famosas que mantêm canais oficiais de divulgação no Telegram. Deixamos claro: não listamos canais com material vazado de famosas sem autorização — isso é crime e quem divulga responde judicialmente.",
+    body: [
+      {
+        heading: "Por que só listamos divulgação oficial",
+        text: "Quando uma famosa lança um perfil em plataformas de assinatura, ela mesma cria um canal no Telegram para divulgar — é marketing legítimo e consensual. Já os canais que prometem 'nudes vazados de famosas' distribuem conteúdo sem consentimento, o que é crime no Brasil (Lei 13.718/2018) com pena de até 5 anos. O CanaisTelegram remove e denuncia esse tipo de canal sempre que identificado.",
+      },
+      adultSafety,
+      moderation,
+    ],
+    filter: { adult: true },
+    faqs: baseFaqs("canais de famosas +18 no Telegram", "canal"),
+  },
 ];
 
 export const LANDINGS_BY_SLUG = new Map(LANDINGS.map((l) => [l.slug, l]));
