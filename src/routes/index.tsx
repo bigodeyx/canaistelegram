@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { CategoryCard } from "@/components/CategoryCard";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LANDINGS } from "@/lib/landings";
 import { Search, Sparkles, TrendingUp, Clock, ArrowRight, Plus } from "lucide-react";
 import { useState } from "react";
@@ -33,6 +34,8 @@ function HomePage() {
 
   const { data: cats } = useQuery({
     queryKey: ["categories"],
+    retry: 1,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("categories").select("*").order("sort_order");
       if (error) throw error;
@@ -42,6 +45,8 @@ function HomePage() {
 
   const { data: featured } = useQuery({
     queryKey: ["featured"],
+    retry: 1,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
@@ -60,6 +65,8 @@ function HomePage() {
 
   const { data: popular } = useQuery({
     queryKey: ["popular"],
+    retry: 1,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
@@ -75,6 +82,8 @@ function HomePage() {
 
   const { data: recent } = useQuery({
     queryKey: ["recent"],
+    retry: 1,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
@@ -88,8 +97,11 @@ function HomePage() {
     },
   });
 
-  const { data: counts } = useQuery({
+  const { data: counts, isPending: countsPending } = useQuery({
     queryKey: ["counts"],
+    retry: 1,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
     queryFn: async () => {
       const [{ count: channels }, { count: groups }, viewsRes] = await Promise.all([
         supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "channel"),
@@ -108,11 +120,15 @@ function HomePage() {
   const compact = (n: number) =>
     new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 
+  // Nunca exibir "0" ou "—": enquanto não houver número real, mostramos skeleton.
+  const statsLoading = countsPending || total === 0;
+  const catsLoading = !cats || cats.length === 0;
+
   const stats = [
-    { value: total ? compact(total) : "—", label: "Grupos ativos" },
-    { value: total ? compact(members) : "—", label: "Membros" },
-    { value: total ? compact(accesses) : "—", label: "Acessos" },
-    { value: String(cats?.length ?? 0), label: "Categorias" },
+    { value: compact(total), label: "Grupos ativos", loading: statsLoading },
+    { value: compact(members), label: "Membros", loading: statsLoading },
+    { value: compact(accesses), label: "Acessos", loading: statsLoading },
+    { value: String(cats?.length ?? 0), label: "Categorias", loading: catsLoading },
   ];
 
 
@@ -157,7 +173,11 @@ function HomePage() {
                   key={s.label}
                   className="rounded-2xl border border-border bg-card/60 px-4 py-5 backdrop-blur transition hover:border-primary/40"
                 >
-                  <div className="font-display text-2xl font-bold sm:text-3xl">{s.value}</div>
+                  {s.loading ? (
+                    <Skeleton className="mx-auto h-8 w-16 sm:h-9 sm:w-20" />
+                  ) : (
+                    <div className="font-display text-2xl font-bold sm:text-3xl">{s.value}</div>
+                  )}
                   <div className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                     {s.label}
                   </div>
