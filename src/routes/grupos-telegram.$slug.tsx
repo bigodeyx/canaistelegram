@@ -48,7 +48,47 @@ function buildGroupGuideFaqs(name: string): FAQ[] {
 }
 
 
+async function loadGroupsForTheme(slug: string) {
+  const { data: cat } = await supabase
+    .from("categories")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  let channels: any[] = [];
+  if (cat?.id) {
+    const { data } = await supabase
+      .from("channels")
+      .select("*, category:categories(name,slug)")
+      .eq("status", "approved")
+      .eq("category_id", cat.id)
+      .order("votes_up", { ascending: false })
+      .limit(12);
+    channels = data ?? [];
+  }
+  if (channels.length === 0) {
+    const { data } = await supabase
+      .from("channels")
+      .select("*, category:categories(name,slug)")
+      .eq("status", "approved")
+      .order("votes_up", { ascending: false })
+      .limit(12);
+    channels = data ?? [];
+  }
+
+  const { data: otherCategories } = await supabase
+    .from("categories")
+    .select("name,slug")
+    .neq("slug", slug)
+    .order("sort_order", { ascending: true })
+    .limit(14);
+
+  return { cat: cat ?? null, channels, otherCategories: otherCategories ?? [] };
+}
+
 export const Route = createFileRoute("/grupos-telegram/$slug")({
+  loader: ({ params }) => loadGroupsForTheme(params.slug),
+
   head: ({ params }) => {
     const name = humanize(params.slug);
     const title = `Grupos de ${name} no Telegram — Como Entrar Grátis`;
