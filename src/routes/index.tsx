@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { CategoryCard } from "@/components/CategoryCard";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LANDINGS } from "@/lib/landings";
 import { Search, Sparkles, TrendingUp, Clock, ArrowRight, Plus } from "lucide-react";
 import { useState } from "react";
@@ -33,6 +34,8 @@ function HomePage() {
 
   const { data: cats } = useQuery({
     queryKey: ["categories"],
+    retry: 1,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("categories").select("*").order("sort_order");
       if (error) throw error;
@@ -42,6 +45,8 @@ function HomePage() {
 
   const { data: featured } = useQuery({
     queryKey: ["featured"],
+    retry: 1,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
@@ -60,6 +65,8 @@ function HomePage() {
 
   const { data: popular } = useQuery({
     queryKey: ["popular"],
+    retry: 1,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
@@ -75,6 +82,8 @@ function HomePage() {
 
   const { data: recent } = useQuery({
     queryKey: ["recent"],
+    retry: 1,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")

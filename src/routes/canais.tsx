@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
+import { ChannelGridSkeleton } from "@/components/ChannelGridSkeleton";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Search, Radio, Plus } from "lucide-react";
 import { useState } from "react";
@@ -102,6 +103,8 @@ function CanaisPage() {
 
   const { data: channels, isLoading } = useQuery({
     queryKey: ["canais-all"],
+    retry: 1,
+    staleTime: 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
@@ -147,12 +150,14 @@ function CanaisPage() {
 
       <section className="mt-12">
         <h2 className="font-display text-2xl font-bold">
-          Top canais em alta agora ({filtered.length})
+          Top canais em alta agora {isLoading ? "" : `(${filtered.length})`}
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((c) => (
-            <ChannelCard key={c.id} c={c as never} />
-          ))}
+          {isLoading ? (
+            <ChannelGridSkeleton count={6} />
+          ) : (
+            filtered.map((c) => <ChannelCard key={c.id} c={c as never} />)
+          )}
         </div>
         {!isLoading && filtered.length === 0 && (
           <div className="mt-12 rounded-2xl border border-border bg-secondary/30 p-10 text-center">
