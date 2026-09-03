@@ -88,8 +88,11 @@ function HomePage() {
     },
   });
 
-  const { data: counts } = useQuery({
+  const { data: counts, isPending: countsPending } = useQuery({
     queryKey: ["counts"],
+    retry: 1,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
     queryFn: async () => {
       const [{ count: channels }, { count: groups }, viewsRes] = await Promise.all([
         supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "channel"),
@@ -108,11 +111,15 @@ function HomePage() {
   const compact = (n: number) =>
     new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 
+  // Nunca exibir "0" ou "—": enquanto não houver número real, mostramos skeleton.
+  const statsLoading = countsPending || total === 0;
+  const catsLoading = !cats || cats.length === 0;
+
   const stats = [
-    { value: total ? compact(total) : "—", label: "Grupos ativos" },
-    { value: total ? compact(members) : "—", label: "Membros" },
-    { value: total ? compact(accesses) : "—", label: "Acessos" },
-    { value: String(cats?.length ?? 0), label: "Categorias" },
+    { value: compact(total), label: "Grupos ativos", loading: statsLoading },
+    { value: compact(members), label: "Membros", loading: statsLoading },
+    { value: compact(accesses), label: "Acessos", loading: statsLoading },
+    { value: String(cats?.length ?? 0), label: "Categorias", loading: catsLoading },
   ];
 
 
