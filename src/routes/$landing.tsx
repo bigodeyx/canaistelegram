@@ -1,21 +1,80 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
-import { ChannelGridSkeleton } from "@/components/ChannelGridSkeleton";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
-import { LANDINGS, LANDINGS_BY_SLUG, landingTerms } from "@/lib/landings";
+import { LANDINGS, LANDINGS_BY_SLUG, landingTerms, type Landing } from "@/lib/landings";
 import { faqJsonLd } from "@/lib/channel-seo";
 import { Search, Plus, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 
 const BASE = "https://www.canaistelegram.online";
 
+type Chan = {
+  id: string;
+  title: string;
+  description: string | null;
+  category?: { name: string; slug: string } | null;
+  votes_up?: number | null;
+};
+
+function normalize(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+async function loadLandingItems(landing: Landing) {
+  const select = "*, category:categories(name,slug)";
+  const run = async (apply: boolean) => {
+    let query = supabase
+      .from("channels")
+      .select(select)
+      .eq("status", "approved")
+      .order("votes_up", { ascending: false })
+      .limit(200);
+    if (apply) {
+      if (landing.filter.adult !== undefined) query = query.eq("is_adult", landing.filter.adult);
+      if (landing.filter.type) query = query.eq("type", landing.filter.type);
+    }
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data ?? []) as unknown as Chan[];
+  };
+
+  let pool: Chan[] = [];
+  try {
+    pool = await run(true);
+    if (pool.length === 0) pool = await run(false);
+  } catch {
+    try {
+      pool = await run(false);
+    } catch {
+      pool = [];
+    }
+  }
+
+  const terms = landingTerms(landing);
+  const scored = pool
+    .map((c) => {
+      const hay = normalize(`${c.title} ${c.description ?? ""} ${c.category?.name ?? ""}`);
+      const score = terms.reduce((n, t) => (hay.includes(normalize(t)) ? n + 1 : n), 0);
+      return { c, score };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  const matched = scored.filter((s) => s.score > 0).map((s) => s.c);
+  const rest = scored.filter((s) => s.score === 0).map((s) => s.c);
+  const items = matched.length >= 24 ? matched.slice(0, 60) : [...matched, ...rest].slice(0, 60);
+  return { items, matchedCount: matched.length };
+}
+
 export const Route = createFileRoute("/$landing")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const landing = LANDINGS_BY_SLUG.get(params.landing);
     if (!landing) throw notFound();
-    return { landing };
+    const { items, matchedCount } = await loadLandingItems(landing);
+    return { landing, items, matchedCount };
   },
   head: ({ loaderData }) => {
     const l = loaderData?.landing;
@@ -56,6 +115,7 @@ export const Route = createFileRoute("/$landing")({
   },
   component: LandingPage,
 });
+
 
 type Chan = {
   id: string;
