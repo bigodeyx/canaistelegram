@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AgeGate } from "@/components/AgeGate";
 import { ArrowLeft, Send, TrendingUp } from "lucide-react";
@@ -13,7 +12,49 @@ function humanize(slug: string) {
     .join(" ");
 }
 
+async function loadTopChannels(slug: string) {
+  const { data: cat } = await supabase
+    .from("categories")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  let channels: any[] = [];
+  if (cat?.id) {
+    const { data } = await supabase
+      .from("channels")
+      .select("*, category:categories(name,slug)")
+      .eq("status", "approved")
+      .eq("category_id", cat.id)
+      .order("votes_up", { ascending: false })
+      .limit(10);
+    channels = data ?? [];
+  }
+
+  // Fallback: nunca deixar a lista vazia no HTML inicial.
+  if (channels.length === 0) {
+    const { data } = await supabase
+      .from("channels")
+      .select("*, category:categories(name,slug)")
+      .eq("status", "approved")
+      .order("votes_up", { ascending: false })
+      .limit(10);
+    channels = data ?? [];
+  }
+
+  const { data: otherCategories } = await supabase
+    .from("categories")
+    .select("name,slug")
+    .neq("slug", slug)
+    .order("sort_order", { ascending: true })
+    .limit(14);
+
+  return { cat: cat ?? null, channels, otherCategories: otherCategories ?? [] };
+}
+
 export const Route = createFileRoute("/melhores-canais/$slug")({
+  loader: ({ params }) => loadTopChannels(params.slug),
+
   head: ({ params }) => {
     const name = humanize(params.slug);
     const title = `Melhores Canais de ${name} no Telegram — Top 10 Mais Votados`;
@@ -57,48 +98,11 @@ export const Route = createFileRoute("/melhores-canais/$slug")({
 
 function MelhoresCanaisPage() {
   const { slug } = Route.useParams();
+  const { cat, channels, otherCategories } = Route.useLoaderData();
   const fallbackName = humanize(slug);
 
-  const { data: cat } = useQuery({
-    queryKey: ["category", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("categories").select("*").eq("slug", slug).maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  const { data: channels } = useQuery({
-    queryKey: ["top-channels-by-category", slug],
-    enabled: !!cat?.id,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("channels")
-        .select("*, category:categories(name,slug)")
-        .eq("status", "approved")
-        .eq("category_id", cat!.id)
-        .order("votes_up", { ascending: false })
-        .limit(10);
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  const { data: otherCategories } = useQuery({
-    queryKey: ["other-categories-top", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("categories")
-        .select("name,slug")
-        .neq("slug", slug)
-        .order("sort_order", { ascending: true })
-        .limit(14);
-      if (error) throw error;
-      return data;
-    },
-  });
-
   const name = cat?.name || fallbackName;
+
 
   if (cat === null) {
     return (
