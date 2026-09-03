@@ -98,48 +98,11 @@ export const Route = createFileRoute("/melhores-canais/$slug")({
 
 function MelhoresCanaisPage() {
   const { slug } = Route.useParams();
+  const { cat, channels, otherCategories } = Route.useLoaderData();
   const fallbackName = humanize(slug);
 
-  const { data: cat } = useQuery({
-    queryKey: ["category", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("categories").select("*").eq("slug", slug).maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  const { data: channels } = useQuery({
-    queryKey: ["top-channels-by-category", slug],
-    enabled: !!cat?.id,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("channels")
-        .select("*, category:categories(name,slug)")
-        .eq("status", "approved")
-        .eq("category_id", cat!.id)
-        .order("votes_up", { ascending: false })
-        .limit(10);
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  const { data: otherCategories } = useQuery({
-    queryKey: ["other-categories-top", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("categories")
-        .select("name,slug")
-        .neq("slug", slug)
-        .order("sort_order", { ascending: true })
-        .limit(14);
-      if (error) throw error;
-      return data;
-    },
-  });
-
   const name = cat?.name || fallbackName;
+
 
   if (cat === null) {
     return (
