@@ -164,7 +164,11 @@ function HomePage() {
                   key={s.label}
                   className="rounded-2xl border border-border bg-card/60 px-4 py-5 backdrop-blur transition hover:border-primary/40"
                 >
-                  <div className="font-display text-2xl font-bold sm:text-3xl">{s.value}</div>
+                  {s.loading ? (
+                    <Skeleton className="mx-auto h-8 w-16 sm:h-9 sm:w-20" />
+                  ) : (
+                    <div className="font-display text-2xl font-bold sm:text-3xl">{s.value}</div>
+                  )}
                   <div className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                     {s.label}
                   </div>
