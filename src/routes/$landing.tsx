@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
+import { ChannelGridSkeleton } from "@/components/ChannelGridSkeleton";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { LANDINGS, LANDINGS_BY_SLUG, landingTerms } from "@/lib/landings";
 import { faqJsonLd } from "@/lib/channel-seo";
@@ -77,6 +78,8 @@ function LandingPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["landing", landing.slug],
+    retry: 1,
+    staleTime: 60_000,
     queryFn: async () => {
       const select = "*, category:categories(name,slug)";
       const run = async (apply: boolean) => {
@@ -153,17 +156,21 @@ function LandingPage() {
 
       <section className="mt-12">
         <h2 className="font-display text-2xl font-bold">
-          Lista atualizada ({filtered.length})
+          Lista atualizada {isLoading ? "" : `(${filtered.length})`}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {(data?.matchedCount ?? 0) > 0
+          {isLoading
+            ? "Carregando as comunidades mais votadas..."
+            : (data?.matchedCount ?? 0) > 0
             ? `${data?.matchedCount} resultado(s) diretamente relacionados a “${landing.keyword}”, seguidos de outras comunidades em alta.`
             : `Ainda não há resultado exato para “${landing.keyword}” — veja abaixo as comunidades mais votadas do mesmo perfil.`}
         </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((c) => (
-            <ChannelCard key={c.id} c={c as never} />
-          ))}
+          {isLoading ? (
+            <ChannelGridSkeleton count={6} />
+          ) : (
+            filtered.map((c) => <ChannelCard key={c.id} c={c as never} />)
+          )}
         </div>
 
         {!isLoading && filtered.length === 0 && (
