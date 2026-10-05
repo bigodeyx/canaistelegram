@@ -9,97 +9,37 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TelegramVazadosRouteImport } from './routes/telegram-vazados'
-import { Route as SobreRouteImport } from './routes/sobre'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as PerfilRouteImport } from './routes/perfil'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as GruposTelegramBrasilRouteImport } from './routes/grupos-telegram-brasil'
-import { Route as GruposRouteImport } from './routes/grupos'
-import { Route as EnviarRouteImport } from './routes/enviar'
-import { Route as CategoriasRouteImport } from './routes/categorias'
-import { Route as CanaisRouteImport } from './routes/canais'
-import { Route as BlogRouteImport } from './routes/blog'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as LandingRouteImport } from './routes/$landing'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as TodosOsCanaisIndexRouteImport } from './routes/todos-os-canais.index'
+import { Route as LandingRouteImport } from './routes/$landing'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as CanaisRouteImport } from './routes/canais'
+import { Route as CategoriasRouteImport } from './routes/categorias'
+import { Route as EnviarRouteImport } from './routes/enviar'
+import { Route as GruposRouteImport } from './routes/grupos'
+import { Route as GruposTelegramBrasilRouteImport } from './routes/grupos-telegram-brasil'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as TelegramVazadosRouteImport } from './routes/telegram-vazados'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as MelhoresCanaisSlugRouteImport } from './routes/melhores-canais.$slug'
-import { Route as GruposTelegramSlugRouteImport } from './routes/grupos-telegram.$slug'
-import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
-import { Route as CanalSlugRouteImport } from './routes/canal.$slug'
-import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
-import { Route as AdminImpulsionamentosRouteImport } from './routes/admin.impulsionamentos'
-import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
+import { Route as AdminImportarRouteImport } from './routes/admin.importar'
+import { Route as AdminImpulsionamentosRouteImport } from './routes/admin.impulsionamentos'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as CanalSlugRouteImport } from './routes/canal.$slug'
+import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
+import { Route as GruposTelegramSlugRouteImport } from './routes/grupos-telegram.$slug'
+import { Route as MelhoresCanaisSlugRouteImport } from './routes/melhores-canais.$slug'
+import { Route as TodosOsCanaisIndexRouteImport } from './routes/todos-os-canais.index'
 import { Route as TodosOsCanaisPaginaPageRouteImport } from './routes/todos-os-canais.pagina.$page'
 import { Route as ApiPublicWebhooksWolfpayRouteImport } from './routes/api/public/webhooks/wolfpay'
 
-const TelegramVazadosRoute = TelegramVazadosRouteImport.update({
-  id: '/telegram-vazados',
-  path: '/telegram-vazados',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SobreRoute = SobreRouteImport.update({
-  id: '/sobre',
-  path: '/sobre',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
-  id: '/robots.txt',
-  path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PerfilRoute = PerfilRouteImport.update({
-  id: '/perfil',
-  path: '/perfil',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GruposTelegramBrasilRoute = GruposTelegramBrasilRouteImport.update({
-  id: '/grupos-telegram-brasil',
-  path: '/grupos-telegram-brasil',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GruposRoute = GruposRouteImport.update({
-  id: '/grupos',
-  path: '/grupos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EnviarRoute = EnviarRouteImport.update({
-  id: '/enviar',
-  path: '/enviar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CategoriasRoute = CategoriasRouteImport.update({
-  id: '/categorias',
-  path: '/categorias',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CanaisRoute = CanaisRouteImport.update({
-  id: '/canais',
-  path: '/canais',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LandingRoute = LandingRouteImport.update({
@@ -107,14 +47,69 @@ const LandingRoute = LandingRouteImport.update({
   path: '/$landing',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TodosOsCanaisIndexRoute = TodosOsCanaisIndexRouteImport.update({
-  id: '/todos-os-canais/',
-  path: '/todos-os-canais/',
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CanaisRoute = CanaisRouteImport.update({
+  id: '/canais',
+  path: '/canais',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriasRoute = CategoriasRouteImport.update({
+  id: '/categorias',
+  path: '/categorias',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnviarRoute = EnviarRouteImport.update({
+  id: '/enviar',
+  path: '/enviar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GruposRoute = GruposRouteImport.update({
+  id: '/grupos',
+  path: '/grupos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GruposTelegramBrasilRoute = GruposTelegramBrasilRouteImport.update({
+  id: '/grupos-telegram-brasil',
+  path: '/grupos-telegram-brasil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TelegramVazadosRoute = TelegramVazadosRouteImport.update({
+  id: '/telegram-vazados',
+  path: '/telegram-vazados',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -122,34 +117,9 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const MelhoresCanaisSlugRoute = MelhoresCanaisSlugRouteImport.update({
-  id: '/melhores-canais/$slug',
-  path: '/melhores-canais/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GruposTelegramSlugRoute = GruposTelegramSlugRouteImport.update({
-  id: '/grupos-telegram/$slug',
-  path: '/grupos-telegram/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CategoriaSlugRoute = CategoriaSlugRouteImport.update({
-  id: '/categoria/$slug',
-  path: '/categoria/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CanalSlugRoute = CanalSlugRouteImport.update({
-  id: '/canal/$slug',
-  path: '/canal/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogSlugRoute = BlogSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => BlogRoute,
-} as any)
-const AdminImpulsionamentosRoute = AdminImpulsionamentosRouteImport.update({
-  id: '/impulsionamentos',
-  path: '/impulsionamentos',
+const AdminHistoricoRoute = AdminHistoricoRouteImport.update({
+  id: '/historico',
+  path: '/historico',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminImportarRoute = AdminImportarRouteImport.update({
@@ -157,10 +127,40 @@ const AdminImportarRoute = AdminImportarRouteImport.update({
   path: '/importar',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminHistoricoRoute = AdminHistoricoRouteImport.update({
-  id: '/historico',
-  path: '/historico',
+const AdminImpulsionamentosRoute = AdminImpulsionamentosRouteImport.update({
+  id: '/impulsionamentos',
+  path: '/impulsionamentos',
   getParentRoute: () => AdminRoute,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BlogRoute,
+} as any)
+const CanalSlugRoute = CanalSlugRouteImport.update({
+  id: '/canal/$slug',
+  path: '/canal/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriaSlugRoute = CategoriaSlugRouteImport.update({
+  id: '/categoria/$slug',
+  path: '/categoria/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GruposTelegramSlugRoute = GruposTelegramSlugRouteImport.update({
+  id: '/grupos-telegram/$slug',
+  path: '/grupos-telegram/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MelhoresCanaisSlugRoute = MelhoresCanaisSlugRouteImport.update({
+  id: '/melhores-canais/$slug',
+  path: '/melhores-canais/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TodosOsCanaisIndexRoute = TodosOsCanaisIndexRouteImport.update({
+  id: '/todos-os-canais/',
+  path: '/todos-os-canais/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const TodosOsCanaisPaginaPageRoute = TodosOsCanaisPaginaPageRouteImport.update({
   id: '/todos-os-canais/pagina/$page',
@@ -377,95 +377,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/telegram-vazados': {
-      id: '/telegram-vazados'
-      path: '/telegram-vazados'
-      fullPath: '/telegram-vazados'
-      preLoaderRoute: typeof TelegramVazadosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sobre': {
-      id: '/sobre'
-      path: '/sobre'
-      fullPath: '/sobre'
-      preLoaderRoute: typeof SobreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/perfil': {
-      id: '/perfil'
-      path: '/perfil'
-      fullPath: '/perfil'
-      preLoaderRoute: typeof PerfilRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/grupos-telegram-brasil': {
-      id: '/grupos-telegram-brasil'
-      path: '/grupos-telegram-brasil'
-      fullPath: '/grupos-telegram-brasil'
-      preLoaderRoute: typeof GruposTelegramBrasilRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/grupos': {
-      id: '/grupos'
-      path: '/grupos'
-      fullPath: '/grupos'
-      preLoaderRoute: typeof GruposRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/enviar': {
-      id: '/enviar'
-      path: '/enviar'
-      fullPath: '/enviar'
-      preLoaderRoute: typeof EnviarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/categorias': {
-      id: '/categorias'
-      path: '/categorias'
-      fullPath: '/categorias'
-      preLoaderRoute: typeof CategoriasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/canais': {
-      id: '/canais'
-      path: '/canais'
-      fullPath: '/canais'
-      preLoaderRoute: typeof CanaisRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$landing': {
@@ -475,18 +391,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LandingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/todos-os-canais/': {
-      id: '/todos-os-canais/'
-      path: '/todos-os-canais'
-      fullPath: '/todos-os-canais/'
-      preLoaderRoute: typeof TodosOsCanaisIndexRouteImport
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/canais': {
+      id: '/canais'
+      path: '/canais'
+      fullPath: '/canais'
+      preLoaderRoute: typeof CanaisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categorias': {
+      id: '/categorias'
+      path: '/categorias'
+      fullPath: '/categorias'
+      preLoaderRoute: typeof CategoriasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/enviar': {
+      id: '/enviar'
+      path: '/enviar'
+      fullPath: '/enviar'
+      preLoaderRoute: typeof EnviarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grupos': {
+      id: '/grupos'
+      path: '/grupos'
+      fullPath: '/grupos'
+      preLoaderRoute: typeof GruposRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grupos-telegram-brasil': {
+      id: '/grupos-telegram-brasil'
+      path: '/grupos-telegram-brasil'
+      fullPath: '/grupos-telegram-brasil'
+      preLoaderRoute: typeof GruposTelegramBrasilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/telegram-vazados': {
+      id: '/telegram-vazados'
+      path: '/telegram-vazados'
+      fullPath: '/telegram-vazados'
+      preLoaderRoute: typeof TelegramVazadosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -496,46 +489,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/melhores-canais/$slug': {
-      id: '/melhores-canais/$slug'
-      path: '/melhores-canais/$slug'
-      fullPath: '/melhores-canais/$slug'
-      preLoaderRoute: typeof MelhoresCanaisSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/grupos-telegram/$slug': {
-      id: '/grupos-telegram/$slug'
-      path: '/grupos-telegram/$slug'
-      fullPath: '/grupos-telegram/$slug'
-      preLoaderRoute: typeof GruposTelegramSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/categoria/$slug': {
-      id: '/categoria/$slug'
-      path: '/categoria/$slug'
-      fullPath: '/categoria/$slug'
-      preLoaderRoute: typeof CategoriaSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/canal/$slug': {
-      id: '/canal/$slug'
-      path: '/canal/$slug'
-      fullPath: '/canal/$slug'
-      preLoaderRoute: typeof CanalSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog/$slug': {
-      id: '/blog/$slug'
-      path: '/$slug'
-      fullPath: '/blog/$slug'
-      preLoaderRoute: typeof BlogSlugRouteImport
-      parentRoute: typeof BlogRoute
-    }
-    '/admin/impulsionamentos': {
-      id: '/admin/impulsionamentos'
-      path: '/impulsionamentos'
-      fullPath: '/admin/impulsionamentos'
-      preLoaderRoute: typeof AdminImpulsionamentosRouteImport
+    '/admin/historico': {
+      id: '/admin/historico'
+      path: '/historico'
+      fullPath: '/admin/historico'
+      preLoaderRoute: typeof AdminHistoricoRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/importar': {
@@ -545,12 +503,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminImportarRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/historico': {
-      id: '/admin/historico'
-      path: '/historico'
-      fullPath: '/admin/historico'
-      preLoaderRoute: typeof AdminHistoricoRouteImport
+    '/admin/impulsionamentos': {
+      id: '/admin/impulsionamentos'
+      path: '/impulsionamentos'
+      fullPath: '/admin/impulsionamentos'
+      preLoaderRoute: typeof AdminImpulsionamentosRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof BlogRoute
+    }
+    '/canal/$slug': {
+      id: '/canal/$slug'
+      path: '/canal/$slug'
+      fullPath: '/canal/$slug'
+      preLoaderRoute: typeof CanalSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categoria/$slug': {
+      id: '/categoria/$slug'
+      path: '/categoria/$slug'
+      fullPath: '/categoria/$slug'
+      preLoaderRoute: typeof CategoriaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grupos-telegram/$slug': {
+      id: '/grupos-telegram/$slug'
+      path: '/grupos-telegram/$slug'
+      fullPath: '/grupos-telegram/$slug'
+      preLoaderRoute: typeof GruposTelegramSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/melhores-canais/$slug': {
+      id: '/melhores-canais/$slug'
+      path: '/melhores-canais/$slug'
+      fullPath: '/melhores-canais/$slug'
+      preLoaderRoute: typeof MelhoresCanaisSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/todos-os-canais/': {
+      id: '/todos-os-canais/'
+      path: '/todos-os-canais'
+      fullPath: '/todos-os-canais/'
+      preLoaderRoute: typeof TodosOsCanaisIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/todos-os-canais/pagina/$page': {
       id: '/todos-os-canais/pagina/$page'
