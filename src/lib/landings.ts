@@ -437,6 +437,91 @@ export const LANDINGS: Landing[] = [
     filter: {},
     faqs: baseFaqs("grupos de futebol no Telegram", "grupo"),
   },
+  // ===== Temas amplos de alto volume =====
+  {
+    slug: "grupos-de-empregos-telegram",
+    keyword: "grupos de empregos telegram",
+    title: "Grupos de Empregos no Telegram — Vagas Diárias no Brasil",
+    description:
+      "Grupos e canais do Telegram com vagas de emprego atualizadas todos os dias: CLT, home office, freelancer e primeiro emprego. Entrada gratuita e links verificados.",
+    h1: "Grupos de empregos no Telegram",
+    intro:
+      "Comunidades que publicam vagas novas todos os dias — de operacional a home office. Entre, ative as notificações e candidate-se antes de todo mundo.",
+    body: [
+      {
+        heading: "Como usar o Telegram para conseguir emprego mais rápido",
+        text: "As vagas publicadas em grupos do Telegram costumam aparecer horas antes de chegarem aos grandes portais, porque recrutadores e funcionários compartilham direto nas comunidades. Entre em grupos da sua área e da sua cidade, ative as notificações e responda rápido: em vagas operacionais, as primeiras candidaturas levam vantagem. Desconfie de qualquer vaga que peça pagamento de taxa, curso obrigatório ou depósito antecipado — isso é golpe, e nenhum empregador sério cobra para contratar.",
+      },
+      howToJoin,
+      moderation,
+    ],
+    filter: {},
+    terms: ["emprego", "vaga", "vagas", "trabalho", "freelancer", "home office"],
+    faqs: baseFaqs("grupos de empregos no Telegram", "grupo"),
+  },
+  {
+    slug: "canais-de-tecnologia-telegram",
+    keyword: "canais de tecnologia telegram",
+    title: "Canais de Tecnologia no Telegram — Notícias, Apps e Dicas",
+    description:
+      "Canais do Telegram sobre tecnologia: notícias de apps, celulares, inteligência artificial, programação e dicas de produtos. Lista gratuita e moderada.",
+    h1: "Canais de tecnologia no Telegram",
+    intro:
+      "Acompanhe lançamentos, dicas de aplicativos, inteligência artificial e programação direto no Telegram, sem depender de algoritmo de rede social.",
+    body: [howToJoin, moderation],
+    filter: { type: "channel" },
+    terms: ["tecnologia", "tech", "programação", "programacao", "apps", "android", "ia", "inteligência artificial"],
+    faqs: baseFaqs("canais de tecnologia no Telegram", "canal"),
+  },
+  {
+    slug: "grupos-de-renda-extra-telegram",
+    keyword: "grupos de renda extra telegram",
+    title: "Grupos de Renda Extra no Telegram — Ganhe Dinheiro Online",
+    description:
+      "Grupos e canais do Telegram sobre renda extra: afiliados, vendas online, freelas e bicos. Lista gratuita, moderada e ordenada pelos mais votados.",
+    h1: "Grupos de renda extra no Telegram",
+    intro:
+      "Comunidades brasileiras sobre formas de ganhar dinheiro por fora: afiliados, vendas, serviços e oportunidades compartilhadas pelos próprios membros.",
+    body: [
+      {
+        heading: "Cuidado com promessas de dinheiro fácil",
+        text: "Renda extra de verdade envolve trabalho: vender produtos, prestar serviços ou divulgar como afiliado. Desconfie de grupos que prometem lucro garantido, rendimento fixo por dia ou pedem investimento inicial para 'liberar ganhos' — esse é o padrão dos golpes de pirâmide e dos falsos investimentos. Nunca envie dinheiro para administradores de grupo e pesquise o nome de qualquer plataforma antes de depositar qualquer valor.",
+      },
+      howToJoin,
+      moderation,
+    ],
+    filter: {},
+    terms: ["renda extra", "dinheiro", "afiliado", "afiliados", "vendas", "ganhar"],
+    faqs: baseFaqs("grupos de renda extra no Telegram", "grupo"),
+  },
+  {
+    slug: "grupos-de-receitas-telegram",
+    keyword: "grupos de receitas telegram",
+    title: "Grupos de Receitas no Telegram — Culinária e Doces",
+    description:
+      "Grupos e canais do Telegram com receitas grátis: doces para vender, marmitas, bolos e comida caseira. Links públicos, moderados e atualizados.",
+    h1: "Grupos de receitas no Telegram",
+    intro:
+      "Comunidades de culinária que compartilham receitas todos os dias — de doces para vender a pratos caseiros completos, com passo a passo e fotos.",
+    body: [howToJoin, moderation],
+    filter: {},
+    terms: ["receita", "receitas", "culinária", "culinaria", "doces", "bolo", "cozinha"],
+    faqs: baseFaqs("grupos de receitas no Telegram", "grupo"),
+  },
+  {
+    slug: "grupos-de-fitness-telegram",
+    keyword: "grupos de fitness telegram",
+    title: "Grupos de Fitness no Telegram — Treino, Dieta e Saúde",
+    description:
+      "Grupos e canais do Telegram sobre academia, treino, dieta e emagrecimento: dicas, planilhas e motivação diária. Entrada gratuita e links verificados.",
+    h1: "Grupos de fitness no Telegram",
+    intro:
+      "Comunidades de treino e alimentação para trocar dicas, planilhas de treino e acompanhar a evolução junto com outras pessoas.",
+    body: [howToJoin, moderation],
+    filter: {},
+    terms: ["fitness", "academia", "treino", "dieta", "emagrecimento", "saúde", "saude"],
+    faqs: baseFaqs("grupos de fitness no Telegram", "grupo"),
+  },
   // ===== Palavras-chave adultas (cauda longa) =====
   {
     slug: "canais-onlyfans-telegram",
