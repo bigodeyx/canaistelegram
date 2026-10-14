@@ -97,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               "@id": "https://www.canaistelegram.online/#organization",
               name: "CanaisTelegram",
               url: "https://www.canaistelegram.online/",
-              logo: "https://www.canaistelegram.online/favicon.ico",
+              logo: "https://www.canaistelegram.online/favicon.png",
             },
             {
               "@type": "WebSite",
