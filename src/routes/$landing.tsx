@@ -2,7 +2,8 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
-import { LANDINGS, LANDINGS_BY_SLUG, landingTerms, type Landing } from "@/lib/landings";
+import { LANDINGS, LANDINGS_BY_SLUG, type Landing } from "@/lib/landings";
+import { selectLandingEntries, normalizeLandingText } from "@/lib/landing-selection";
 import { faqJsonLd } from "@/lib/channel-seo";
 import { Search, Plus, ShieldAlert } from "lucide-react";
 import { useState } from "react";
@@ -15,58 +16,32 @@ type Chan = {
   description: string | null;
   category?: { name: string; slug: string } | null;
   votes_up?: number | null;
+  type: string;
+  is_adult: boolean;
 };
-
-function normalize(s: string) {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
 
 async function loadLandingItems(landing: Landing) {
   const select = "*, category:categories(name,slug)";
-  const run = async (apply: boolean) => {
+  const pool: Chan[] = [];
+  // Search the approved catalogue, not only its first most-voted entries.
+  for (let from = 0; ; from += 500) {
     let query = supabase
       .from("channels")
       .select(select)
       .eq("status", "approved")
       .order("votes_up", { ascending: false })
-      .limit(200);
-    if (apply) {
-      if (landing.filter.adult !== undefined) query = query.eq("is_adult", landing.filter.adult);
-      if (landing.filter.type) query = query.eq("type", landing.filter.type);
-    }
+      .order("id", { ascending: true })
+      .range(from, from + 499);
+    if (landing.filter.adult !== undefined) query = query.eq("is_adult", landing.filter.adult);
+    if (landing.filter.type) query = query.eq("type", landing.filter.type);
     const { data, error } = await query;
     if (error) throw error;
-    return (data ?? []) as unknown as Chan[];
-  };
-
-  let pool: Chan[] = [];
-  try {
-    pool = await run(true);
-    if (pool.length === 0) pool = await run(false);
-  } catch {
-    try {
-      pool = await run(false);
-    } catch {
-      pool = [];
-    }
+    const rows = (data ?? []) as unknown as Chan[];
+    pool.push(...rows);
+    if (rows.length < 500) break;
   }
-
-  const terms = landingTerms(landing);
-  const scored = pool
-    .map((c) => {
-      const hay = normalize(`${c.title} ${c.description ?? ""} ${c.category?.name ?? ""}`);
-      const score = terms.reduce((n, t) => (hay.includes(normalize(t)) ? n + 1 : n), 0);
-      return { c, score };
-    })
-    .sort((a, b) => b.score - a.score);
-
-  const matched = scored.filter((s) => s.score > 0).map((s) => s.c);
-  const rest = scored.filter((s) => s.score === 0).map((s) => s.c);
-  const items = matched.length >= 24 ? matched.slice(0, 60) : [...matched, ...rest].slice(0, 60);
-  return { items, matchedCount: matched.length };
+  const matched = selectLandingEntries(pool, landing);
+  return { items: matched.slice(0, 60), matchedCount: matched.length };
 }
 
 export const Route = createFileRoute("/$landing")({
@@ -121,7 +96,7 @@ function LandingPage() {
   const [q, setQ] = useState("");
 
   const filtered = items.filter((c) =>
-    q ? `${c.title} ${c.description ?? ""}`.toLowerCase().includes(q.toLowerCase()) : true,
+    normalizeLandingText(`${c.title} ${c.description ?? ""} ${c.category?.name ?? ""}`).includes(normalizeLandingText(q)),
   );
 
   const isAdult = landing.filter.adult === true;
@@ -146,6 +121,7 @@ function LandingPage() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar pelo nome..."
+            aria-label="Buscar comunidades nesta lista"
             className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
         </div>
@@ -153,12 +129,12 @@ function LandingPage() {
 
       <section className="mt-12">
         <h2 className="font-display text-2xl font-bold">
-          Lista atualizada ({filtered.length})
+          Comunidades sobre este tema ({filtered.length})
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {matchedCount > 0
-            ? `${matchedCount} resultado(s) diretamente relacionados a “${landing.keyword}”, seguidos de outras comunidades em alta.`
-            : `Ainda não há resultado exato para “${landing.keyword}” — veja abaixo as comunidades mais votadas do mesmo perfil.`}
+            ? `${matchedCount} cadastro(s) relacionado(s) ao tema no diretório${matchedCount > items.length ? `; exibindo ${items.length}` : ""}. Confira a descrição de cada comunidade antes de entrar.`
+            : "Ainda não há comunidades cadastradas para este tema. Explore as categorias ou envie uma comunidade relacionada."}
         </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((c) => (
@@ -177,7 +153,7 @@ function LandingPage() {
       {landing.body.map((b) => (
         <section
           key={b.heading}
-          className="mt-12 rounded-2xl border border-border bg-gradient-card p-6 sm:p-8"
+          className="mt-12 border-t border-border pt-8"
         >
           <h2 className="font-display text-2xl font-bold">{b.heading}</h2>
           <p className="mt-3 leading-relaxed text-muted-foreground">{b.text}</p>
@@ -204,7 +180,7 @@ function LandingPage() {
       <section className="mt-16">
         <h2 className="font-display text-2xl font-bold">Buscas relacionadas</h2>
         <div className="mt-4 flex flex-wrap gap-2">
-          {LANDINGS.filter((l) => l.slug !== landing.slug).map((l) => (
+          {LANDINGS.filter((l) => l.slug !== landing.slug && (l.filter.adult === true) === isAdult).map((l) => (
             <Link
               key={l.slug}
               to="/$landing"

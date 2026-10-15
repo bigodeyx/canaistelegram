@@ -14,6 +14,7 @@ export const Route = createFileRoute("/categorias")({
       { property: "og:description", content: "Explore canais e grupos do Telegram por categoria." },
       { property: "og:url", content: "https://www.canaistelegram.online/categorias" },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       { rel: "canonical", href: "https://www.canaistelegram.online/categorias" },

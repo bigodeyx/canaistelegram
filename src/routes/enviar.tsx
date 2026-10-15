@@ -17,6 +17,7 @@ export const Route = createFileRoute("/enviar")({
       { property: "og:description", content: "Cadastre gratuitamente seu canal ou grupo do Telegram." },
       { property: "og:url", content: "https://www.canaistelegram.online/enviar" },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       { rel: "canonical", href: "https://www.canaistelegram.online/enviar" },

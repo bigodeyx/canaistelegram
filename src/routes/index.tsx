@@ -18,6 +18,7 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Descubra grupos e canais do Telegram por categoria — entre em 1 clique. Atualizado todos os dias." },
       { property: "og:url", content: "https://www.canaistelegram.online/" },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Grupos e Canais do Telegram 2026 — Lista Brasil Atualizada" },
       { name: "twitter:description", content: "Descubra grupos e canais do Telegram por categoria — entre em 1 clique. Atualizado todos os dias." },
     ],

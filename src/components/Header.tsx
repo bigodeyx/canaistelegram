@@ -52,10 +52,9 @@ export function Header() {
               <LogIn className="h-4 w-4" /> Entrar
             </Link>
           )}
-          <Link to="/enviar" className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-hero px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 sm:px-4">
+          <Link to="/enviar" aria-label="Cadastrar canal" title="Cadastrar canal" className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-hero text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 sm:h-auto sm:w-auto sm:px-4 sm:py-2">
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">Cadastrar canal</span>
-            <span className="sm:hidden">Cadastrar</span>
           </Link>
         </div>
       </div>
