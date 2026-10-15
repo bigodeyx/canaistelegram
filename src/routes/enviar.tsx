@@ -281,6 +281,185 @@ function EnviarPage() {
   );
 }
 
+type PixState = {
+  boostId: string;
+  pixCode: string | null;
+  pixQrCode: string | null;
+  amountCents: number;
+};
+
+function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; onFree: () => void; onPaid: () => void }) {
+  const [step, setStep] = useState<"choice" | "form" | "pix">("choice");
+  const [customer, setCustomer] = useState({ name: "", email: "", document: "", phone: "" });
+  const [pix, setPix] = useState<PixState | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [paid, setPaid] = useState(false);
+
+  async function startCheckout(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const result = await createBoostCheckout({
+        data: { channelId, ...customer },
+      });
+      setPix({
+        boostId: result.boostId,
+        pixCode: result.pixCode,
+        pixQrCode: result.pixQrCode,
+        amountCents: result.amountCents,
+      });
+      setStep("pix");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível gerar o Pix. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Poll payment status while the Pix screen is open.
+  useState(() => {
+    if (step !== "pix" || !pix || paid) return;
+    const timer = setInterval(async () => {
+      try {
+        const res = await checkBoostStatus({ data: { boostId: pix.boostId } });
+        if (res.status === "paid") {
+          clearInterval(timer);
+          setPaid(true);
+          toast.success("Pagamento confirmado! Seu canal já está no ar e em destaque.");
+          setTimeout(onPaid, 1500);
+        }
+      } catch {
+        /* tenta de novo no próximo ciclo */
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  });
+
+  if (step === "pix" && pix) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center">
+        <h1 className="font-display text-3xl font-bold">Pague com Pix para ativar</h1>
+        <p className="mt-2 text-muted-foreground">
+          Assim que o pagamento for confirmado, seu canal entra no ar automaticamente e fica 30 dias em destaque.
+        </p>
+        <div className="mt-8 rounded-3xl border border-border bg-card p-6">
+          <p className="text-2xl font-bold text-primary">R$ {(pix.amountCents / 100).toFixed(2).replace(".", ",")}</p>
+          {pix.pixQrCode && (
+            <img src={pix.pixQrCode} alt="QR Code Pix" className="mx-auto mt-4 h-56 w-56 rounded-xl border border-border" />
+          )}
+          {pix.pixCode && (
+            <button
+              type="button"
+              onClick={() => { navigator.clipboard.writeText(pix.pixCode!); toast.success("Código Pix copiado!"); }}
+              className="mt-4 inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium hover:bg-secondary"
+            >
+              <Copy className="h-4 w-4" /> Copiar código Pix
+            </button>
+          )}
+          <p className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" /> Aguardando confirmação do pagamento...
+          </p>
+        </div>
+        <button onClick={onFree} className="mt-6 text-sm text-muted-foreground underline underline-offset-4">
+          Prefiro esperar a moderação gratuita
+        </button>
+      </div>
+    );
+  }
+
+  if (step === "form") {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16">
+        <div className="text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <Zap className="h-7 w-7" />
+          </div>
+          <h1 className="mt-4 font-display text-3xl font-bold">Ativação imediata + destaque</h1>
+          <p className="mt-2 text-muted-foreground">Preencha seus dados para gerar o Pix de R$ 29,90.</p>
+        </div>
+        <form onSubmit={startCheckout} className="mt-8 space-y-4 rounded-3xl border border-border bg-card p-6 sm:p-8">
+          <Field label="Nome completo" required>
+            <input value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} required minLength={3} maxLength={120} className="input" placeholder="Seu nome" />
+          </Field>
+          <Field label="Email" required>
+            <input type="email" value={customer.email} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} required maxLength={200} className="input" placeholder="seu@email.com" />
+          </Field>
+          <Field label="CPF" required hint="Somente números">
+            <input value={customer.document} onChange={(e) => setCustomer({ ...customer, document: e.target.value })} required minLength={11} maxLength={20} className="input" placeholder="00000000000" />
+          </Field>
+          <Field label="Telefone / WhatsApp" required hint="Com DDD">
+            <input value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} required minLength={10} maxLength={20} className="input" placeholder="11999999999" />
+          </Field>
+          <button disabled={loading} type="submit" className="w-full rounded-xl bg-gradient-hero px-6 py-4 text-base font-semibold text-primary-foreground shadow-glow transition hover:opacity-95 disabled:opacity-50">
+            {loading ? "Gerando Pix..." : "Gerar Pix de R$ 29,90"}
+          </button>
+          <button type="button" onClick={() => setStep("choice")} className="w-full text-sm text-muted-foreground underline underline-offset-4">
+            Voltar
+          </button>
+        </form>
+        <style>{`
+          .input { width: 100%; border-radius: 0.75rem; border: 1px solid var(--color-border); background: var(--color-background); padding: 0.75rem 0.875rem; font-size: 0.875rem; outline: none; transition: border-color .15s, box-shadow .15s; }
+          .input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 20%, transparent); }
+        `}</style>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-16">
+      <div className="text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success text-success-foreground">
+          <CheckCircle2 className="h-8 w-8" />
+        </div>
+        <h1 className="mt-6 font-display text-3xl font-bold sm:text-4xl">Cadastro enviado!</h1>
+        <p className="mx-auto mt-3 max-w-md text-muted-foreground">
+          Como você quer colocar seu canal no ar?
+        </p>
+      </div>
+
+      <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        <button
+          onClick={() => setStep("form")}
+          className="group rounded-3xl border-2 border-primary bg-primary/5 p-6 text-left transition hover:bg-primary/10"
+        >
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <Zap className="h-5 w-5" />
+          </div>
+          <p className="mt-4 font-display text-lg font-bold">Ativar agora</p>
+          <p className="mt-1 text-3xl font-bold text-primary">R$ 29,90</p>
+          <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+            <li>✓ No ar imediatamente, sem fila</li>
+            <li>✓ 30 dias em destaque na home</li>
+            <li>✓ Pagamento via Pix</li>
+          </ul>
+          <span className="mt-5 block rounded-xl bg-gradient-hero px-4 py-3 text-center text-sm font-semibold text-primary-foreground">
+            Ativar com Pix
+          </span>
+        </button>
+
+        <button
+          onClick={onFree}
+          className="rounded-3xl border border-border bg-card p-6 text-left transition hover:bg-secondary"
+        >
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-foreground">
+            <Clock className="h-5 w-5" />
+          </div>
+          <p className="mt-4 font-display text-lg font-bold">Aguardar moderação</p>
+          <p className="mt-1 text-3xl font-bold">Grátis</p>
+          <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+            <li>✓ Revisão em até 24 horas</li>
+            <li>✓ Sem custo nenhum</li>
+            <li>· Entra na fila de aprovação</li>
+          </ul>
+          <span className="mt-5 block rounded-xl border border-border px-4 py-3 text-center text-sm font-semibold">
+            Continuar grátis
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Field({ label, hint, required, htmlFor, children }: { label: string; hint?: string; required?: boolean; htmlFor?: string; children: React.ReactNode }) {
   return (
     <div>
