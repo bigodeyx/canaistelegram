@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Send, CheckCircle2, AlertTriangle, LogIn, Upload, X, Zap, Clock, Copy, Loader2 } from "lucide-react";
@@ -317,7 +317,7 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
   }
 
   // Poll payment status while the Pix screen is open.
-  useState(() => {
+  useEffect(() => {
     if (step !== "pix" || !pix || paid) return;
     const timer = setInterval(async () => {
       try {
