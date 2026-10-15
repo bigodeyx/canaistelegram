@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LandingRouteImport } from './routes/$landing'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CanaisRouteImport } from './routes/canais'
 import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as EnviarRouteImport } from './routes/enviar'
@@ -50,6 +51,11 @@ const LandingRoute = LandingRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CanaisRoute = CanaisRouteImport.update({
@@ -128,14 +134,14 @@ const AdminImpulsionamentosRoute = AdminImpulsionamentosRouteImport.update({
   getParentRoute: () => AdminRoute,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
-  id: '/blog/',
-  path: '/blog/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => BlogRoute,
 } as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
-  id: '/blog/$slug',
-  path: '/blog/$slug',
-  getParentRoute: () => rootRouteImport,
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BlogRoute,
 } as any)
 const CanalSlugRoute = CanalSlugRouteImport.update({
   id: '/canal/$slug',
@@ -178,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$landing': typeof LandingRoute
   '/admin': typeof AdminRouteWithChildren
+  '/blog': typeof BlogRouteWithChildren
   '/canais': typeof CanaisRoute
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
@@ -236,6 +243,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$landing': typeof LandingRoute
   '/admin': typeof AdminRouteWithChildren
+  '/blog': typeof BlogRouteWithChildren
   '/canais': typeof CanaisRoute
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
@@ -267,6 +275,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$landing'
     | '/admin'
+    | '/blog'
     | '/canais'
     | '/categorias'
     | '/enviar'
@@ -324,6 +333,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$landing'
     | '/admin'
+    | '/blog'
     | '/canais'
     | '/categorias'
     | '/enviar'
@@ -354,6 +364,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LandingRoute: typeof LandingRoute
   AdminRoute: typeof AdminRouteWithChildren
+  BlogRoute: typeof BlogRouteWithChildren
   CanaisRoute: typeof CanaisRoute
   CategoriasRoute: typeof CategoriasRoute
   EnviarRoute: typeof EnviarRoute
@@ -365,12 +376,10 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreRoute: typeof SobreRoute
   TelegramVazadosRoute: typeof TelegramVazadosRoute
-  BlogSlugRoute: typeof BlogSlugRoute
   CanalSlugRoute: typeof CanalSlugRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
   GruposTelegramSlugRoute: typeof GruposTelegramSlugRoute
   MelhoresCanaisSlugRoute: typeof MelhoresCanaisSlugRoute
-  BlogIndexRoute: typeof BlogIndexRoute
   TodosOsCanaisIndexRoute: typeof TodosOsCanaisIndexRoute
   TodosOsCanaisPaginaPageRoute: typeof TodosOsCanaisPaginaPageRoute
   ApiPublicWebhooksWolfpayRoute: typeof ApiPublicWebhooksWolfpayRoute
@@ -397,6 +406,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/canais': {
@@ -506,17 +522,17 @@ declare module '@tanstack/react-router' {
     }
     '/blog/': {
       id: '/blog/'
-      path: '/blog'
+      path: '/'
       fullPath: '/blog/'
       preLoaderRoute: typeof BlogIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof BlogRoute
     }
     '/blog/$slug': {
       id: '/blog/$slug'
-      path: '/blog/$slug'
+      path: '/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof BlogRoute
     }
     '/canal/$slug': {
       id: '/canal/$slug'
@@ -586,10 +602,23 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface BlogRouteChildren {
+  BlogSlugRoute: typeof BlogSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
+}
+
+const BlogRouteChildren: BlogRouteChildren = {
+  BlogSlugRoute: BlogSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
+}
+
+const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LandingRoute: LandingRoute,
   AdminRoute: AdminRouteWithChildren,
+  BlogRoute: BlogRouteWithChildren,
   CanaisRoute: CanaisRoute,
   CategoriasRoute: CategoriasRoute,
   EnviarRoute: EnviarRoute,
@@ -601,12 +630,10 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreRoute: SobreRoute,
   TelegramVazadosRoute: TelegramVazadosRoute,
-  BlogSlugRoute: BlogSlugRoute,
   CanalSlugRoute: CanalSlugRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
   GruposTelegramSlugRoute: GruposTelegramSlugRoute,
   MelhoresCanaisSlugRoute: MelhoresCanaisSlugRoute,
-  BlogIndexRoute: BlogIndexRoute,
   TodosOsCanaisIndexRoute: TodosOsCanaisIndexRoute,
   TodosOsCanaisPaginaPageRoute: TodosOsCanaisPaginaPageRoute,
   ApiPublicWebhooksWolfpayRoute: ApiPublicWebhooksWolfpayRoute,
