@@ -17,6 +17,7 @@ export const Route = createFileRoute("/blog")({
       { property: "og:title", content: "Blog CanaisTelegram — Guias e Tutoriais do Telegram" },
       { property: "og:description", content: "Tutoriais, guias e listas dos melhores canais e grupos do Telegram em 2026." },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: `${BASE}/blog` },
     ],
     links: [{ rel: "canonical", href: `${BASE}/blog` }],
