@@ -148,7 +148,7 @@ function HomePage() {
               Descubra os melhores <span className="bg-gradient-hero bg-clip-text text-transparent">canais e grupos</span> do Telegram
             </h1>
             <p className="mt-5 text-base text-muted-foreground sm:text-lg">
-              Milhares de comunidades brasileiras organizadas por categoria. Encontre o que te interessa ou cadastre seu canal grátis em 1 minuto.
+              O maior diretório de grupos e canais do Telegram do Brasil: notícias, ofertas, memes, futebol, cripto, jogos e muito mais, organizados por categoria e atualizados todos os dias. Encontre a comunidade certa, entre com 1 clique ou cadastre seu canal grátis em 1 minuto.
             </p>
 
             <form
