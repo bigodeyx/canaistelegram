@@ -333,7 +333,7 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
       }
     }, 5000);
     return () => clearInterval(timer);
-  });
+  }, [step, pix, paid, onPaid]);
 
   if (step === "pix" && pix) {
     return (
