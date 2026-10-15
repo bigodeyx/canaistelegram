@@ -158,7 +158,7 @@ export async function activateBoostByHash(hash: string): Promise<boolean> {
     .eq("id", boost.id);
   await supabaseAdmin
     .from("channels")
-    .update({ is_featured: true, featured_until: until.toISOString() })
+    .update({ is_featured: true, featured_until: until.toISOString(), status: "approved" })
     .eq("id", boost.channel_id);
   return true;
 }
