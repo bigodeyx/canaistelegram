@@ -115,7 +115,7 @@ function EnviarPage() {
       imageUrl = pub.publicUrl;
     }
 
-    const { error } = await supabase.from("channels").insert({
+    const { data: inserted, error } = await supabase.from("channels").insert({
       slug,
       title: parsed.data.title,
       description: parsed.data.description,
@@ -127,13 +127,13 @@ function EnviarPage() {
       user_id: user.id,
       image_url: imageUrl,
       status: "pending",
-    });
+    }).select("id").single();
     setSubmitting(false);
     if (error) {
       toast.error("Erro ao enviar. Tente novamente.");
       return;
     }
-    setSubmitted(true);
+    setNewChannelId(inserted?.id ?? null);
   }
 
   if (!authLoading && !user) {
