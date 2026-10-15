@@ -10,6 +10,7 @@ export const Route = createFileRoute("/sobre")({
       { property: "og:description", content: "O maior diretório brasileiro de canais e grupos do Telegram." },
       { property: "og:url", content: "https://www.canaistelegram.online/sobre" },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       { rel: "canonical", href: "https://www.canaistelegram.online/sobre" },
