@@ -30,12 +30,12 @@ const adultSafety = {
 
 const howToJoin = {
   heading: "Como entrar em um grupo do Telegram pelo link",
-  text: "Instale o Telegram (Android, iPhone, Windows, macOS ou navegador) e crie sua conta gratuita. Escolha um grupo desta lista, abra a página dele e toque no botão de entrada — o aplicativo abre automaticamente na tela do grupo, mostrando nome, quantidade de membros e uma prévia das mensagens. Toque em “Entrar” para confirmar. Não é preciso cadastro no CanaisTelegram, nem pagamento: todos os links são convites públicos oficiais, revisados manualmente antes de entrar no ar.",
+  text: "Instale o Telegram (Android, iPhone, Windows, macOS ou navegador) e crie sua conta gratuita. Escolha um grupo desta lista, abra a página dele e toque no botão de entrada — o aplicativo abre automaticamente na tela do grupo, mostrando nome, quantidade de membros e uma prévia das mensagens. Toque em “Entrar” para confirmar. Não é preciso cadastro no CanaisTelegram para consultar as páginas. Confira as condições de entrada no aplicativo: o administrador pode exigir aprovação ou alterar o convite.",
 };
 
 const moderation = {
   heading: "Como esta lista é montada e atualizada",
-  text: "Cada link passa por moderação manual antes de ser publicado e é reverificado periodicamente. A ordem da lista segue os votos e as visualizações reais dos visitantes, e não pagamento — grupos impulsionados aparecem sinalizados. Convites expirados, grupos derrubados pelo Telegram e comunidades inativas são removidos do diretório. Se encontrar um link quebrado, avise pela página de contato para que a correção entre na próxima revisão.",
+  text: "Esta página reúne cadastros aprovados no diretório, selecionados por termos presentes no nome, na descrição e na categoria. A relevância do tema e os votos orientam a seleção; itens em destaque recebem o selo Plus. A aprovação no diretório não garante atividade, segurança ou disponibilidade permanente: administradores podem alterar as regras e revogar convites.",
 };
 
 function seedOf(s: string) {
@@ -296,41 +296,53 @@ export const LANDINGS: Landing[] = [
   },
   {
     slug: "grupos-de-telegram-de-figurinhas",
-    keyword: "grupos de telegram de figurinhas",
-    title: "Grupos de Figurinhas no Telegram — Packs Grátis 2026",
-    description:
-      "Grupos e canais do Telegram para baixar packs de figurinhas grátis: memes, animes, engraçadas e personalizadas. Links públicos, moderados e atualizados.",
+    keyword: "grupos de figurinhas telegram",
+    title: "Grupos de Figurinhas no Telegram — Stickers e Packs",
+    description: "Encontre grupos e canais de figurinhas no Telegram: stickers, memes e packs. Compare as comunidades cadastradas e veja como adicionar um pacote.",
     h1: "Grupos de figurinhas no Telegram",
-    intro:
-      "Comunidades que compartilham packs de stickers todos os dias — memes, animes, frases e figurinhas animadas. Basta abrir o link e adicionar o pack ao seu Telegram.",
-    body: [howToJoin, moderation],
-    filter: {},
+    intro: "Encontre comunidades sobre figurinhas e stickers no Telegram. Abra a página de cada grupo ou canal para conhecer o conteúdo antes de entrar pelo convite.",
+    body: [
+      { heading: "Como escolher um grupo de figurinhas", text: "Confira na descrição se a comunidade reúne memes, reações, desenhos ou figurinhas animadas. Um grupo permite conversar e trocar sugestões; um canal costuma concentrar publicações dos administradores. Escolha pelo tema que você quer acompanhar, não apenas pelo nome." },
+      { heading: "Como adicionar um pacote de stickers", text: "No Telegram, toque em uma figurinha e abra o pacote para ver os outros desenhos. Se o aplicativo oferecer a opção de adicionar, confirme para usá-los nas conversas. Abrir um convite de grupo não adiciona automaticamente os pacotes. A disponibilidade de um pacote em outros aplicativos depende de sua compatibilidade." },
+      howToJoin,
+      moderation,
+    ],
+    filter: { adult: false },
+    terms: ["figurinha", "figurinhas", "sticker", "stickers", "packs"],
     faqs: baseFaqs("grupos de figurinhas no Telegram", "grupo"),
   },
   {
     slug: "canais-de-filmes-e-series-telegram",
-    keyword: "canais de filmes e series telegram",
-    title: "Canais de Filmes e Séries no Telegram — Lista 2026",
-    description:
-      "Lista de canais do Telegram sobre filmes e séries: lançamentos, indicações, trailers e comunidades de discussão. Links públicos gratuitos e verificados.",
+    keyword: "canais de filmes telegram",
+    title: "Canais de Filmes e Séries no Telegram — Cinema e Indicações",
+    description: "Descubra canais de filmes e séries no Telegram para acompanhar cinema, críticas e recomendações. Consulte as descrições e escolha o tema que interessa.",
     h1: "Canais de filmes e séries no Telegram",
-    intro:
-      "Acompanhe lançamentos, críticas e recomendações de cinema e streaming direto no Telegram, sem depender do feed de redes sociais.",
-    body: [howToJoin, moderation],
-    filter: { type: "channel" },
+    intro: "Procura canais de filmes no Telegram? Veja comunidades cadastradas sobre cinema e séries, consulte suas descrições e escolha onde acompanhar recomendações e conversas sobre lançamentos.",
+    body: [
+      { heading: "O que procurar em um canal de cinema", text: "Observe se o canal publica críticas, trailers, notícias ou recomendações, e se a descrição informa os gêneros abordados. Quem busca indicações de séries pode preferir um canal sobre streaming; quem quer conversar deve procurar também grupos de discussão na categoria de entretenimento." },
+      { heading: "Onde assistir e como evitar links suspeitos", text: "Uma indicação de filme não significa que ele esteja disponível dentro do Telegram. Consulte os serviços oficiais para saber onde assistir e respeite os direitos dos criadores. Evite links que peçam instalação de arquivos desconhecidos ou dados de cartão para liberar uma suposta sessão gratuita." },
+      howToJoin,
+      moderation,
+    ],
+    filter: { adult: false, type: "channel" },
+    terms: ["filme", "filmes", "serie", "series", "cinema", "streaming", "trailer", "trailers"],
     faqs: baseFaqs("canais de filmes e séries no Telegram", "canal"),
   },
   {
     slug: "grupos-de-ofertas-e-promocoes-telegram",
     keyword: "grupos de promoções telegram",
-    title: "Grupos de Promoções no Telegram — Ofertas em Tempo Real",
-    description:
-      "Grupos e canais de promoções do Telegram com ofertas de Amazon, Mercado Livre, Shopee e cupons em tempo real. Entrada gratuita e links verificados.",
+    title: "Grupos de Promoções no Telegram — Ofertas e Cupons",
+    description: "Encontre grupos e canais de promoções no Telegram. Compare comunidades de ofertas e cupons e confira cuidados antes de comprar por um link compartilhado.",
     h1: "Grupos de promoções e ofertas no Telegram",
-    intro:
-      "Alertas de descontos, cupons e erros de preço enviados em tempo real pelas maiores comunidades de ofertas do Brasil.",
-    body: [howToJoin, moderation],
-    filter: {},
+    intro: "Compare grupos e canais de promoções no Telegram para acompanhar ofertas e cupons. Confira a descrição de cada comunidade e avalie a loja e o preço antes de comprar.",
+    body: [
+      { heading: "Grupo ou canal de ofertas: qual escolher?", text: "Canais concentram alertas publicados pelos administradores; grupos podem permitir dúvidas e comentários de participantes. Leia a descrição para saber se as ofertas são gerais ou de uma categoria específica, como eletrônicos, roupas ou itens para casa. Um desconto publicado não é garantia de menor preço." },
+      { heading: "Confira o custo final antes de usar um cupom", text: "Compare o preço com outras lojas e considere frete, prazo de entrega e condições do cupom. Se houver cashback, consulte as regras do serviço responsável. Confira o endereço da loja antes de informar dados pessoais ou pagar: o diretório não vende os produtos nem garante ofertas publicadas por terceiros." },
+      howToJoin,
+      moderation,
+    ],
+    filter: { adult: false },
+    terms: ["oferta", "ofertas", "promocao", "promocoes", "cupom", "cupons", "desconto", "descontos", "cashback"],
     faqs: baseFaqs("grupos de promoções no Telegram", "grupo"),
   },
   {
@@ -401,14 +413,18 @@ export const LANDINGS: Landing[] = [
   {
     slug: "grupos-de-estudos-e-concursos-telegram",
     keyword: "grupos de concursos telegram",
-    title: "Grupos de Estudos e Concursos no Telegram — Brasil",
-    description:
-      "Grupos e canais do Telegram para estudos, concursos públicos, ENEM e vestibulares: materiais, editais e dúvidas. Lista gratuita e moderada.",
+    title: "Grupos de Concursos no Telegram — Estudos, ENEM e Editais",
+    description: "Encontre grupos e canais de concursos e estudos no Telegram. Compare temas como ENEM e vestibulares e confira como verificar editais nas fontes oficiais.",
     h1: "Grupos de estudos e concursos no Telegram",
-    intro:
-      "Comunidades de estudo para concursos, ENEM e vestibulares, com troca de materiais, editais e resolução de dúvidas.",
-    body: [howToJoin, moderation],
-    filter: {},
+    intro: "Encontre grupos de concursos no Telegram e comunidades de estudos para ENEM e vestibulares. Escolha pelo objetivo informado na descrição e confirme editais e prazos nos sites oficiais.",
+    body: [
+      { heading: "Escolha uma comunidade alinhada ao seu objetivo", text: "Veja se a descrição menciona seu concurso, matéria ou etapa de preparação. Grupos são úteis para discutir exercícios e organizar estudos; canais podem concentrar avisos e materiais publicados pelos administradores. Não confunda quantidade de mensagens com qualidade do conteúdo." },
+      { heading: "Editais, inscrições e materiais: verifique a origem", text: "Use mensagens do Telegram como ponto de partida, não como confirmação de datas. Consulte o edital no site do órgão ou da banca e confira retificações antes de se inscrever. Priorize materiais disponibilizados pelos autores e desconfie de pessoas que prometam aprovação garantida ou cobrem por supostas vagas." },
+      howToJoin,
+      moderation,
+    ],
+    filter: { adult: false },
+    terms: ["concurso", "concursos", "estudo", "estudos", "enem", "vestibular", "vestibulares", "edital", "editais", "oab"],
     faqs: baseFaqs("grupos de concursos no Telegram", "grupo"),
   },
   {
@@ -441,22 +457,18 @@ export const LANDINGS: Landing[] = [
   {
     slug: "grupos-de-empregos-telegram",
     keyword: "grupos de empregos telegram",
-    title: "Grupos de Empregos no Telegram — Vagas Diárias no Brasil",
-    description:
-      "Grupos e canais do Telegram com vagas de emprego atualizadas todos os dias: CLT, home office, freelancer e primeiro emprego. Entrada gratuita e links verificados.",
+    title: "Grupos de Empregos no Telegram — Vagas e Comunidades",
+    description: "Encontre grupos e canais de empregos no Telegram. Compare comunidades por área, vagas e trabalho remoto, com cuidados para verificar anúncios antes de se candidatar.",
     h1: "Grupos de empregos no Telegram",
-    intro:
-      "Comunidades que publicam vagas novas todos os dias — de operacional a home office. Entre, ative as notificações e candidate-se antes de todo mundo.",
+    intro: "Procura grupos de empregos no Telegram? Consulte comunidades cadastradas sobre vagas, trabalho remoto e oportunidades profissionais. Leia a descrição e confirme cada anúncio com a empresa responsável.",
     body: [
-      {
-        heading: "Como usar o Telegram para conseguir emprego mais rápido",
-        text: "As vagas publicadas em grupos do Telegram costumam aparecer horas antes de chegarem aos grandes portais, porque recrutadores e funcionários compartilham direto nas comunidades. Entre em grupos da sua área e da sua cidade, ative as notificações e responda rápido: em vagas operacionais, as primeiras candidaturas levam vantagem. Desconfie de qualquer vaga que peça pagamento de taxa, curso obrigatório ou depósito antecipado — isso é golpe, e nenhum empregador sério cobra para contratar.",
-      },
+      { heading: "Como escolher um grupo de vagas", text: "Procure na descrição a cidade, a área profissional e o tipo de oportunidade que interessa: presencial, remoto, estágio ou trabalho freelancer. Um grupo pode servir para networking, enquanto um canal costuma reunir anúncios. Confira a data de cada vaga e se existe uma forma de candidatura identificada." },
+      { heading: "Antes de enviar seu currículo", text: "Verifique a empresa e procure a oportunidade em seus canais oficiais quando possível. Envie somente os dados necessários para a candidatura e evite documentos ou informações bancárias em grupos públicos. Desconfie de pedidos de depósito para reservar uma vaga e de promessas de contratação sem um processo claro." },
       howToJoin,
       moderation,
     ],
-    filter: {},
-    terms: ["emprego", "vaga", "vagas", "trabalho", "freelancer", "home office"],
+    filter: { adult: false },
+    terms: ["emprego", "empregos", "vaga", "vagas", "trabalho", "freelancer", "home office", "remoto", "remotas"],
     faqs: baseFaqs("grupos de empregos no Telegram", "grupo"),
   },
   {
