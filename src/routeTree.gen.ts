@@ -28,6 +28,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as AdminImpulsionamentosRouteImport } from './routes/admin.impulsionamentos'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CanalSlugRouteImport } from './routes/canal.$slug'
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
@@ -132,6 +133,11 @@ const AdminImpulsionamentosRoute = AdminImpulsionamentosRouteImport.update({
   path: '/impulsionamentos',
   getParentRoute: () => AdminRoute,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BlogRoute,
+} as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/todos-os-canais/': typeof TodosOsCanaisIndexRoute
   '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
@@ -206,7 +213,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$landing': typeof LandingRoute
-  '/blog': typeof BlogRouteWithChildren
   '/canais': typeof CanaisRoute
   '/categorias': typeof CategoriasRoute
   '/enviar': typeof EnviarRoute
@@ -227,6 +233,7 @@ export interface FileRoutesByTo {
   '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/blog': typeof BlogIndexRoute
   '/todos-os-canais': typeof TodosOsCanaisIndexRoute
   '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
@@ -257,6 +264,7 @@ export interface FileRoutesById {
   '/grupos-telegram/$slug': typeof GruposTelegramSlugRoute
   '/melhores-canais/$slug': typeof MelhoresCanaisSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/todos-os-canais/': typeof TodosOsCanaisIndexRoute
   '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
@@ -288,6 +296,7 @@ export interface FileRouteTypes {
     | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin/'
+    | '/blog/'
     | '/todos-os-canais/'
     | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
@@ -295,7 +304,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$landing'
-    | '/blog'
     | '/canais'
     | '/categorias'
     | '/enviar'
@@ -316,6 +324,7 @@ export interface FileRouteTypes {
     | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin'
+    | '/blog'
     | '/todos-os-canais'
     | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
@@ -345,6 +354,7 @@ export interface FileRouteTypes {
     | '/grupos-telegram/$slug'
     | '/melhores-canais/$slug'
     | '/admin/'
+    | '/blog/'
     | '/todos-os-canais/'
     | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
@@ -510,6 +520,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminImpulsionamentosRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof BlogRoute
+    }
     '/blog/$slug': {
       id: '/blog/$slug'
       path: '/$slug'
@@ -587,10 +604,12 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface BlogRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
 }
 
 const BlogRouteChildren: BlogRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
 }
 
 const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)

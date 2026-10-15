@@ -8,12 +8,12 @@ export const Route = createFileRoute("/sobre")({
       { name: "description", content: "Conheça o CanaisTelegram, plataforma gratuita que conecta pessoas aos melhores canais e grupos do Telegram do Brasil." },
       { property: "og:title", content: "Sobre o CanaisTelegram" },
       { property: "og:description", content: "O maior diretório brasileiro de canais e grupos do Telegram." },
-      { property: "og:url", content: "https://www.canaistelegram.online/sobre" },
+      { property: "og:url", content: "https://canaistelegram.online/sobre" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [
-      { rel: "canonical", href: "https://www.canaistelegram.online/sobre" },
+      { rel: "canonical", href: "https://canaistelegram.online/sobre" },
     ],
   }),
 

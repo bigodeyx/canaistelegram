@@ -8,7 +8,7 @@ import { faqJsonLd } from "@/lib/channel-seo";
 import { Search, Plus, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 
-const BASE = "https://www.canaistelegram.online";
+const BASE = "https://canaistelegram.online";
 
 type Chan = {
   id: string;
