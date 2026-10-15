@@ -6,7 +6,7 @@ import { ChannelCard } from "@/components/ChannelCard";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { supabase } from "@/integrations/supabase/client";
 
-const URL = "https://www.canaistelegram.online/grupos-telegram-brasil";
+const URL = "https://canaistelegram.online/grupos-telegram-brasil";
 const TITLE = "Grupos Telegram Brasil — Lista Atualizada";
 const DESCRIPTION =
   "Lista organizada de canais e grupos do Telegram no Brasil. Encontre comunidades por tema e entre com um clique.";

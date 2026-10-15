@@ -10,7 +10,7 @@ export const Route = createFileRoute("/categoria/$slug")({
     const name = params.slug.replace(/-/g, " ");
     const title = `Canais e Grupos de ${name} no Telegram — Lista Atualizada`;
     const description = `Lista atualizada de canais e grupos do Telegram de ${name} no Brasil. Comunidades verificadas, ordenadas pelos votos da comunidade e com entrada gratuita em um clique.`;
-    const url = `https://www.canaistelegram.online/categoria/${params.slug}`;
+    const url = `https://canaistelegram.online/categoria/${params.slug}`;
     return {
       meta: [
         { title },
@@ -46,8 +46,8 @@ export const Route = createFileRoute("/categoria/$slug")({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Início", item: "https://www.canaistelegram.online/" },
-              { "@type": "ListItem", position: 2, name: "Categorias", item: "https://www.canaistelegram.online/categorias" },
+              { "@type": "ListItem", position: 1, name: "Início", item: "https://canaistelegram.online/" },
+              { "@type": "ListItem", position: 2, name: "Categorias", item: "https://canaistelegram.online/categorias" },
               { "@type": "ListItem", position: 3, name, item: url },
             ],
           }),

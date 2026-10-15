@@ -16,14 +16,14 @@ export const Route = createFileRoute("/")({
       { name: "keywords", content: "grupos telegram, grupo telegram, telegram grupos, canais telegram, canal telegram, como achar grupos no telegram, como encontrar grupos no telegram, como entrar em grupos no telegram, grupos telegram brasil, diretório telegram, telegram +18" },
       { property: "og:title", content: "Grupos e Canais do Telegram 2026 — Lista Brasil Atualizada" },
       { property: "og:description", content: "Descubra grupos e canais do Telegram por categoria — entre em 1 clique. Atualizado todos os dias." },
-      { property: "og:url", content: "https://www.canaistelegram.online/" },
+      { property: "og:url", content: "https://canaistelegram.online/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Grupos e Canais do Telegram 2026 — Lista Brasil Atualizada" },
       { name: "twitter:description", content: "Descubra grupos e canais do Telegram por categoria — entre em 1 clique. Atualizado todos os dias." },
     ],
     links: [
-      { rel: "canonical", href: "https://www.canaistelegram.online/" },
+      { rel: "canonical", href: "https://canaistelegram.online/" },
     ],
   }),
 

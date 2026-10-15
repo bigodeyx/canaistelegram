@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Send, ChevronLeft, ChevronRight } from "lucide-react";
 
 export const PAGE_SIZE = 100;
-export const ALL_BASE = "https://www.canaistelegram.online/todos-os-canais";
+export const ALL_BASE = "https://canaistelegram.online/todos-os-canais";
 
 export type IndexRow = {
   slug: string;

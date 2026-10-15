@@ -3,7 +3,7 @@ import { ARTICLES } from "@/lib/articles";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Calendar, Clock, ArrowRight } from "lucide-react";
 
-const BASE = "https://www.canaistelegram.online";
+const BASE = "https://canaistelegram.online";
 
 export const Route = createFileRoute("/blog")({
   head: () => ({
