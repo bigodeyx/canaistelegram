@@ -123,18 +123,18 @@ export function RelatedLinksHub({
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {intent === "adult" ? "Canais +18 em destaque" : "Canais em destaque"}
           </p>
-          <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+          <ul className="mt-2 grid min-w-0 grid-cols-1 gap-1.5 sm:grid-cols-2">
             {filteredChannels.map((ch) => (
-              <li key={ch.slug}>
+              <li key={ch.slug} className="min-w-0">
                 <Link
                   to="/canal/$slug"
                   params={{ slug: ch.slug }}
-                  className="group inline-flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-foreground/90 hover:bg-background hover:text-primary"
+                  className="group inline-flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-foreground/90 hover:bg-background hover:text-primary"
                 >
-                  <Send className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary" />
-                  <span className="truncate font-medium">{ch.title}</span>
+                  <Send className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-primary" />
+                  <span className="min-w-0 truncate font-medium">{ch.title}</span>
                   {ch.category && (
-                    <span className="ml-auto shrink-0 truncate text-xs text-muted-foreground">
+                    <span className="ml-auto max-w-[50%] shrink-0 truncate text-xs text-muted-foreground">
                       {ch.category.name}
                     </span>
                   )}
