@@ -5,7 +5,7 @@ import { Calendar, Clock, ArrowRight } from "lucide-react";
 
 const BASE = "https://canaistelegram.online";
 
-export const Route = createFileRoute("/blog")({
+export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
       { title: "Blog CanaisTelegram — Guias, Tutoriais e Dicas do Telegram" },
