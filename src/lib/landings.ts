@@ -309,7 +309,28 @@ export const LANDINGS: Landing[] = [
     ],
     filter: { adult: false },
     terms: ["figurinha", "figurinhas", "sticker", "stickers", "packs"],
-    faqs: baseFaqs("grupos de figurinhas no Telegram", "grupo"),
+    faqs: [
+      {
+            "question": "Entrar no grupo adiciona as figurinhas automaticamente?",
+            "answer": "Não. Abra uma figurinha no aplicativo, consulte o pacote e use a opção de adicionar quando disponível."
+      },
+      {
+            "question": "As figurinhas também funcionam no WhatsApp?",
+            "answer": "Não necessariamente. A compatibilidade e a transferência de pacotes dependem do formato e das ferramentas utilizadas."
+      },
+      {
+            "question": "Preciso de cadastro neste site para consultar os convites?",
+            "answer": "Não. As páginas são públicas. Para entrar na comunidade, siga as condições exibidas pelo Telegram e pelo administrador."
+      },
+      {
+            "question": "Os convites podem deixar de funcionar?",
+            "answer": "Sim. Administradores podem revogar convites, limitar vagas ou exigir aprovação. A presença na lista não garante disponibilidade permanente."
+      },
+      {
+            "question": "Como sugerir uma comunidade para esta lista?",
+            "answer": "Use a página Cadastrar e informe um nome, uma descrição e um link relacionados ao tema. O cadastro precisa estar aprovado para aparecer nas listas."
+      }
+],
   },
   {
     slug: "canais-de-filmes-e-series-telegram",
@@ -326,7 +347,28 @@ export const LANDINGS: Landing[] = [
     ],
     filter: { adult: false, type: "channel" },
     terms: ["filme", "filmes", "serie", "series", "cinema", "streaming", "trailer", "trailers"],
-    faqs: baseFaqs("canais de filmes e séries no Telegram", "canal"),
+    faqs: [
+      {
+            "question": "Esta página oferece filmes para baixar?",
+            "answer": "Não. Esta é uma lista de comunidades cadastradas sobre cinema e séries. Consulte serviços oficiais para assistir e respeite os direitos dos criadores."
+      },
+      {
+            "question": "Qual a diferença entre um canal e um grupo de cinema?",
+            "answer": "Um canal concentra publicações dos administradores. Um grupo pode permitir discussões entre participantes, conforme suas regras."
+      },
+      {
+            "question": "Preciso de cadastro neste site para consultar os convites?",
+            "answer": "Não. As páginas são públicas. Para entrar na comunidade, siga as condições exibidas pelo Telegram e pelo administrador."
+      },
+      {
+            "question": "Os convites podem deixar de funcionar?",
+            "answer": "Sim. Administradores podem revogar convites, limitar vagas ou exigir aprovação. A presença na lista não garante disponibilidade permanente."
+      },
+      {
+            "question": "Como sugerir uma comunidade para esta lista?",
+            "answer": "Use a página Cadastrar e informe um nome, uma descrição e um link relacionados ao tema. O cadastro precisa estar aprovado para aparecer nas listas."
+      }
+],
   },
   {
     slug: "grupos-de-ofertas-e-promocoes-telegram",
@@ -343,7 +385,28 @@ export const LANDINGS: Landing[] = [
     ],
     filter: { adult: false },
     terms: ["oferta", "ofertas", "promocao", "promocoes", "cupom", "cupons", "desconto", "descontos", "cashback"],
-    faqs: baseFaqs("grupos de promoções no Telegram", "grupo"),
+    faqs: [
+      {
+            "question": "Uma oferta publicada é garantia de menor preço?",
+            "answer": "Não. Compare lojas, frete e condições do cupom antes de comprar."
+      },
+      {
+            "question": "O CanaisTelegram vende os produtos anunciados?",
+            "answer": "Não. O diretório apresenta comunidades. Lojas e administradores externos são responsáveis por seus anúncios e condições."
+      },
+      {
+            "question": "Preciso de cadastro neste site para consultar os convites?",
+            "answer": "Não. As páginas são públicas. Para entrar na comunidade, siga as condições exibidas pelo Telegram e pelo administrador."
+      },
+      {
+            "question": "Os convites podem deixar de funcionar?",
+            "answer": "Sim. Administradores podem revogar convites, limitar vagas ou exigir aprovação. A presença na lista não garante disponibilidade permanente."
+      },
+      {
+            "question": "Como sugerir uma comunidade para esta lista?",
+            "answer": "Use a página Cadastrar e informe um nome, uma descrição e um link relacionados ao tema. O cadastro precisa estar aprovado para aparecer nas listas."
+      }
+],
   },
   {
     slug: "grupos-de-namoro-e-amizade-telegram",
@@ -425,7 +488,28 @@ export const LANDINGS: Landing[] = [
     ],
     filter: { adult: false },
     terms: ["concurso", "concursos", "estudo", "estudos", "enem", "vestibular", "vestibulares", "edital", "editais", "oab"],
-    faqs: baseFaqs("grupos de concursos no Telegram", "grupo"),
+    faqs: [
+      {
+            "question": "Posso confiar em datas de inscrição compartilhadas no grupo?",
+            "answer": "Confirme sempre no edital e nas retificações publicadas pelo órgão ou pela banca responsável."
+      },
+      {
+            "question": "O grupo garante aprovação em concurso?",
+            "answer": "Não. Uma comunidade pode apoiar a preparação, mas não garante resultados nem substitui as fontes oficiais."
+      },
+      {
+            "question": "Preciso de cadastro neste site para consultar os convites?",
+            "answer": "Não. As páginas são públicas. Para entrar na comunidade, siga as condições exibidas pelo Telegram e pelo administrador."
+      },
+      {
+            "question": "Os convites podem deixar de funcionar?",
+            "answer": "Sim. Administradores podem revogar convites, limitar vagas ou exigir aprovação. A presença na lista não garante disponibilidade permanente."
+      },
+      {
+            "question": "Como sugerir uma comunidade para esta lista?",
+            "answer": "Use a página Cadastrar e informe um nome, uma descrição e um link relacionados ao tema. O cadastro precisa estar aprovado para aparecer nas listas."
+      }
+],
   },
   {
     slug: "canais-de-jogos-telegram",
@@ -469,7 +553,28 @@ export const LANDINGS: Landing[] = [
     ],
     filter: { adult: false },
     terms: ["emprego", "empregos", "vaga", "vagas", "trabalho", "freelancer", "home office", "remoto", "remotas"],
-    faqs: baseFaqs("grupos de empregos no Telegram", "grupo"),
+    faqs: [
+      {
+            "question": "O diretório garante a contratação?",
+            "answer": "Não. O site lista comunidades, não contrata nem verifica cada vaga compartilhada por terceiros."
+      },
+      {
+            "question": "Como conferir se uma vaga é verdadeira?",
+            "answer": "Pesquise a empresa e os canais oficiais de candidatura. Confira a data do anúncio e desconfie de pedidos de pagamento para reservar uma vaga."
+      },
+      {
+            "question": "Preciso de cadastro neste site para consultar os convites?",
+            "answer": "Não. As páginas são públicas. Para entrar na comunidade, siga as condições exibidas pelo Telegram e pelo administrador."
+      },
+      {
+            "question": "Os convites podem deixar de funcionar?",
+            "answer": "Sim. Administradores podem revogar convites, limitar vagas ou exigir aprovação. A presença na lista não garante disponibilidade permanente."
+      },
+      {
+            "question": "Como sugerir uma comunidade para esta lista?",
+            "answer": "Use a página Cadastrar e informe um nome, uma descrição e um link relacionados ao tema. O cadastro precisa estar aprovado para aparecer nas listas."
+      }
+],
   },
   {
     slug: "canais-de-tecnologia-telegram",
