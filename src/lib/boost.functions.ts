@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const SITE_URL = "https://www.canaistelegram.online";
+const SITE_URL = "https://canaistelegram.online";
 
 const createSchema = z.object({
   channelId: z.string().uuid(),
