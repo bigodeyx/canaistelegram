@@ -34,7 +34,7 @@ export const Route = createFileRoute("/canal/$slug")({
   },
   head: ({ loaderData, params }) => {
     const c = loaderData?.channel;
-    const baseUrl = "https://canaistelegram.online";
+    const baseUrl = "https://telegruposbrasil.com";
     const url = `${baseUrl}/canal/${params.slug}`;
     if (!c) {
       return {
