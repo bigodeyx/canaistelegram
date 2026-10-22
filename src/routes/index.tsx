@@ -146,7 +146,7 @@ function HomePage() {
               <Sparkles className="h-3.5 w-3.5" /> O maior diretório de Telegram do Brasil
             </span>
             <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-balance sm:text-6xl">
-              <span className="bg-gradient-hero bg-clip-text text-transparent">Grupos Telegram</span> Brasil: links de grupos e canais
+              <span className="text-primary">Grupos Telegram</span> Brasil: links de grupos e canais
             </h1>
             <p className="mt-5 text-base text-muted-foreground sm:text-lg">
               O maior diretório de grupos e canais do Telegram do Brasil: notícias, ofertas, memes, futebol, cripto, jogos e muito mais, organizados por categoria e atualizados todos os dias. Encontre a comunidade certa, entre com 1 clique ou cadastre seu canal grátis em 1 minuto.
