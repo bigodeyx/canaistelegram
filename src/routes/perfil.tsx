@@ -21,7 +21,7 @@ const editSchema = z.object({
   telegram_url: z
     .string()
     .trim()
-    .max(300)
+    .max(2000, "O link é muito longo")
     .regex(/^https?:\/\/\S+$/i, "Link inválido — use uma URL completa (https://...)"),
 });
 
@@ -292,7 +292,7 @@ function PerfilPage() {
           <div className="space-y-4">
             <div className="space-y-1.5"><Label htmlFor="edit-title">Título</Label><Input id="edit-title" value={form.title} maxLength={100} onChange={(e) => setForm((current) => ({ ...current, title: e.target.value }))} /></div>
             <div className="space-y-1.5"><Label htmlFor="edit-desc">Descrição</Label><Textarea id="edit-desc" rows={5} value={form.description} maxLength={1000} onChange={(e) => setForm((current) => ({ ...current, description: e.target.value }))} /></div>
-            <div className="space-y-1.5"><Label htmlFor="edit-url">Link do Telegram</Label><Input id="edit-url" value={form.telegram_url} maxLength={300} placeholder="https://t.me/seucanal" onChange={(e) => setForm((current) => ({ ...current, telegram_url: e.target.value }))} /></div>
+            <div className="space-y-1.5"><Label htmlFor="edit-url">Link do Telegram</Label><Input id="edit-url" value={form.telegram_url} maxLength={2000} placeholder="https://t.me/seucanal" onChange={(e) => setForm((current) => ({ ...current, telegram_url: e.target.value }))} /></div>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>

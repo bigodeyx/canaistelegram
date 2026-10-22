@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-const httpUrl = z.string().trim().max(300).url("Informe uma URL completa válida").regex(/^https?:\/\/\S+$/i, "Use um link com https:// ou http://");
+const httpUrl = z.string().trim().max(2000, "O link é muito longo").url("Informe uma URL completa válida").regex(/^https?:\/\/\S+$/i, "Use um link com https:// ou http://");
 const editSchema = z.object({
   title: z.string().trim().min(3, "Título muito curto").max(100, "Título muito longo"),
   description: z.string().trim().min(20, "Descrição muito curta").max(1000, "Descrição muito longa"),
@@ -91,7 +91,7 @@ export function AdminChannelEditor({ channel, onClose }: { channel: EditableAdmi
           <fieldset disabled={saving} className="space-y-4">
             <div className="space-y-2"><Label htmlFor="admin-edit-title">Título</Label><Input id="admin-edit-title" required maxLength={100} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
             <div className="space-y-2"><Label htmlFor="admin-edit-description">Descrição</Label><Textarea id="admin-edit-description" required rows={5} maxLength={1000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-            <div className="space-y-2"><Label htmlFor="admin-edit-url">Link do Telegram</Label><Input id="admin-edit-url" required type="url" maxLength={300} value={form.telegram_url} onChange={(e) => setForm({ ...form, telegram_url: e.target.value })} /></div>
+            <div className="space-y-2"><Label htmlFor="admin-edit-url">Link do Telegram</Label><Input id="admin-edit-url" required type="url" maxLength={2000} value={form.telegram_url} onChange={(e) => setForm({ ...form, telegram_url: e.target.value })} /></div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="admin-edit-category">Categoria</Label>
@@ -109,7 +109,7 @@ export function AdminChannelEditor({ channel, onClose }: { channel: EditableAdmi
                 </Select>
               </div>
             </div>
-            <div className="space-y-2"><Label htmlFor="admin-edit-image">Link da imagem (opcional)</Label><Input id="admin-edit-image" type="url" maxLength={300} value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} /></div>
+            <div className="space-y-2"><Label htmlFor="admin-edit-image">Link da imagem (opcional)</Label><Input id="admin-edit-image" type="url" maxLength={2000} value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} /></div>
             <div className="flex items-center gap-2"><Checkbox id="admin-edit-adult" checked={form.is_adult} disabled={saving} onCheckedChange={(checked) => setForm({ ...form, is_adult: checked === true })} /><Label htmlFor="admin-edit-adult">Conteúdo adulto (+18)</Label></div>
           </fieldset>
           <DialogFooter className="gap-2">
