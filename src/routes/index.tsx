@@ -11,16 +11,16 @@ import { useState } from "react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Grupos e Canais do Telegram 2026 — Lista Brasil Atualizada" },
-      { name: "description", content: "Maior diretório de grupos e canais do Telegram do Brasil: notícias, ofertas, memes, futebol, cripto, jogos e +18. Encontre, entre em 1 clique e cadastre o seu grátis." },
+      { title: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram 2026" },
+      { name: "description", content: "Encontre os melhores grupos do Telegram e canais do Telegram do Brasil. Links de grupos por categoria: notícias, ofertas, memes, futebol, cripto e jogos. Entre em 1 clique." },
       { name: "keywords", content: "grupos telegram, grupo telegram, telegram grupos, canais telegram, canal telegram, como achar grupos no telegram, como encontrar grupos no telegram, como entrar em grupos no telegram, grupos telegram brasil, diretório telegram, telegram +18" },
-      { property: "og:title", content: "Grupos e Canais do Telegram 2026 — Lista Brasil Atualizada" },
-      { property: "og:description", content: "Descubra grupos e canais do Telegram por categoria — entre em 1 clique. Atualizado todos os dias." },
+      { property: "og:title", content: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram 2026" },
+      { property: "og:description", content: "Links de grupos e canais do Telegram do Brasil por categoria, atualizados todos os dias. Entre em 1 clique." },
       { property: "og:url", content: "https://telegruposbrasil.com/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Grupos e Canais do Telegram 2026 — Lista Brasil Atualizada" },
-      { name: "twitter:description", content: "Descubra grupos e canais do Telegram por categoria — entre em 1 clique. Atualizado todos os dias." },
+      { name: "twitter:title", content: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram 2026" },
+      { name: "twitter:description", content: "Links de grupos e canais do Telegram do Brasil por categoria, atualizados todos os dias. Entre em 1 clique." },
     ],
     links: [
       { rel: "canonical", href: "https://telegruposbrasil.com/" },
@@ -146,7 +146,7 @@ function HomePage() {
               <Sparkles className="h-3.5 w-3.5" /> O maior diretório de Telegram do Brasil
             </span>
             <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-balance sm:text-6xl">
-              Descubra os melhores <span className="bg-gradient-hero bg-clip-text text-transparent">canais e grupos</span> do Telegram
+              <span className="bg-gradient-hero bg-clip-text text-transparent">Grupos Telegram</span> Brasil: links de grupos e canais
             </h1>
             <p className="mt-5 text-base text-muted-foreground sm:text-lg">
               O maior diretório de grupos e canais do Telegram do Brasil: notícias, ofertas, memes, futebol, cripto, jogos e muito mais, organizados por categoria e atualizados todos os dias. Encontre a comunidade certa, entre com 1 clique ou cadastre seu canal grátis em 1 minuto.
