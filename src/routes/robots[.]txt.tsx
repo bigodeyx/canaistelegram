@@ -4,7 +4,7 @@ export const Route = createFileRoute("/robots.txt")({
   server: {
     handlers: {
       GET: async () => {
-        const body = `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /perfil\nDisallow: /login\n\nSitemap: https://canaistelegram.online/sitemap.xml\n`;
+        const body = `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /perfil\nDisallow: /login\n\nSitemap: https://telegruposbrasil.com/sitemap.xml\n`;
         return new Response(body, {
           headers: {
             "Content-Type": "text/plain; charset=utf-8",

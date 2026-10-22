@@ -11,11 +11,11 @@ test("public SEO addresses use the configured non-www primary domain", () => {
     const source = readFileSync(`${routes}/${file}`, "utf8");
     const addresses = source.match(/https:\/\/(?:www\.)?canaistelegram\.online/g) ?? [];
     for (const address of addresses) {
-      assert.equal(address, "https://canaistelegram.online", file);
+      assert.equal(address, "https://telegruposbrasil.com", file);
       addressCount++;
     }
   }
   assert.ok(addressCount > 0, "SEO routes must declare public addresses");
   const index = readFileSync(new URL("../components/AllChannelsIndex.tsx", import.meta.url), "utf8");
-  assert.ok(index.includes('"https://canaistelegram.online/todos-os-canais"'));
+  assert.ok(index.includes('"https://telegruposbrasil.com/todos-os-canais"'));
 });

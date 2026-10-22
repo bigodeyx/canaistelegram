@@ -48,7 +48,7 @@ function ComoEncontrarGrupos({ channels }: { channels: ArticleChannel[] }) {
         {grupos.map((c) => <ChannelCard key={c.slug} c={c} />)}
       </div>
       <p>
-        Veja a lista completa em <Link to="/grupos">canaistelegram.online/grupos</Link>.
+        Veja a lista completa em <Link to="/grupos">telegruposbrasil.com/grupos</Link>.
       </p>
 
       <h2>2. Pela busca interna do Telegram</h2>
