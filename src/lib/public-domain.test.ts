@@ -9,7 +9,7 @@ test("public SEO addresses use the configured non-www primary domain", () => {
   let addressCount = 0;
   for (const file of files) {
     const source = readFileSync(`${routes}/${file}`, "utf8");
-    const addresses = source.match(/https:\/\/(?:www\.)?canaistelegram\.online/g) ?? [];
+    const addresses = source.match(/https:\/\/(?:www\.)?(?:canaistelegram\.online|telegruposbrasil\.com)/g) ?? [];
     for (const address of addresses) {
       assert.equal(address, "https://telegruposbrasil.com", file);
       addressCount++;
