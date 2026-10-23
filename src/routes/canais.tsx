@@ -7,7 +7,7 @@ import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Search, Radio, Plus } from "lucide-react";
 import { useState } from "react";
 
-const URL = "https://telegruposbrasil.com/canais";
+const URL = "https://www.telegruposbrasil.com/canais";
 const TITLE = "Canais do Telegram 2026: Lista Atualizada por Categoria";
 const DESCRIPTION =
   "Encontre os melhores canais do Telegram do Brasil: notícias, ofertas, futebol, tecnologia, memes, filmes e +18. Lista grátis e atualizada todos os dias.";

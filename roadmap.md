@@ -9,4 +9,10 @@
 
 - [x] Conferir o domínio principal configurado e os redirecionamentos públicos.
 - [x] Alinhar endereços preferidos das páginas, dados estruturados, sitemap e robots ao domínio principal.
-- [x] Testar os endereços renderizados e registrar a necessidade de publicação: 16 páginas e 390 URLs do sitemap verificadas; publicar para atualizar o site público. O redirecionamento www → sem www é gerenciado pela plataforma e permanece 302.
+- [x] Testar os endereços renderizados; a revisão de 23/10 confirmou www como destino público atual e substitui a orientação anterior sem www.
+
+# Revisão SEO de 23/10/2026
+
+- [x] Conferir ícone publicado: PNG válido, acessível e declarado no endereço principal.
+- [x] Alinhar sitemap, robots e endereços SEO ao domínio principal confirmado com www.
+- [x] Verificar oito páginas e 397 URLs do sitemap; teste de domínio passou e site compilou sem erros. Correções precisam de publicação para chegar ao site público.
