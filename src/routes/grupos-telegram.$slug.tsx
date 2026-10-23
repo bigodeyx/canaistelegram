@@ -7,7 +7,7 @@ import { faqJsonLd } from "@/lib/channel-seo";
 import type { FAQ } from "@/lib/article-faqs";
 import { ArrowLeft } from "lucide-react";
 
-const BASE = "https://telegruposbrasil.com";
+const BASE = "https://www.telegruposbrasil.com";
 
 function humanize(slug: string) {
   return slug

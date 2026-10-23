@@ -12,12 +12,12 @@ export const Route = createFileRoute("/categorias")({
       { name: "description", content: "Veja todas as categorias de canais e grupos do Telegram organizadas. Notícias, tecnologia, memes, esportes e muito mais." },
       { property: "og:title", content: "Todas as Categorias — CanaisTelegram" },
       { property: "og:description", content: "Explore canais e grupos do Telegram por categoria." },
-      { property: "og:url", content: "https://telegruposbrasil.com/categorias" },
+      { property: "og:url", content: "https://www.telegruposbrasil.com/categorias" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [
-      { rel: "canonical", href: "https://telegruposbrasil.com/categorias" },
+      { rel: "canonical", href: "https://www.telegruposbrasil.com/categorias" },
     ],
     scripts: [
       {
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/categorias")({
           "@type": "CollectionPage",
           name: "Todas as categorias do Telegram",
           description: "Lista completa de categorias de canais e grupos do Telegram em português.",
-          url: "https://telegruposbrasil.com/categorias",
+          url: "https://www.telegruposbrasil.com/categorias",
           inLanguage: "pt-BR",
         }),
       },

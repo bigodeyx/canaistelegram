@@ -15,12 +15,12 @@ export const Route = createFileRoute("/enviar")({
       { name: "description", content: "Cadastre seu canal ou grupo do Telegram gratuitamente em menos de 1 minuto. Aprovação rápida e visibilidade garantida." },
       { property: "og:title", content: "Cadastrar Canal ou Grupo — CanaisTelegram" },
       { property: "og:description", content: "Cadastre gratuitamente seu canal ou grupo do Telegram." },
-      { property: "og:url", content: "https://telegruposbrasil.com/enviar" },
+      { property: "og:url", content: "https://www.telegruposbrasil.com/enviar" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [
-      { rel: "canonical", href: "https://telegruposbrasil.com/enviar" },
+      { rel: "canonical", href: "https://www.telegruposbrasil.com/enviar" },
     ],
   }),
 
