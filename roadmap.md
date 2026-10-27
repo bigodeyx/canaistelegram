@@ -9,10 +9,15 @@
 
 - [x] Conferir o domínio principal configurado e os redirecionamentos públicos.
 - [x] Alinhar endereços preferidos das páginas, dados estruturados, sitemap e robots ao domínio principal.
-- [x] Testar os endereços renderizados; a revisão de 23/10 confirmou www como destino público atual e substitui a orientação anterior sem www.
+- [x] Testar os endereços renderizados; Lucas pediu em 23/10 restaurar os endereços sem www.
 
 # Revisão SEO de 23/10/2026
 
 - [x] Conferir ícone publicado: PNG válido, acessível e declarado no endereço principal.
-- [x] Alinhar sitemap, robots e endereços SEO ao domínio principal confirmado com www.
+- [x] Alinhar sitemap, robots e endereços SEO ao endereço preferido sem www, conforme pedido de Lucas.
 - [x] Verificar oito páginas e 397 URLs do sitemap; teste de domínio passou e site compilou sem erros. Correções precisam de publicação para chegar ao site público.
+
+# Endereço sem www solicitado por Lucas
+
+- [x] Restaurar https://telegruposbrasil.com nas páginas, sitemap, robots e teste de domínio.
+- [ ] Conferir as respostas atualizadas na pré-visualização.
