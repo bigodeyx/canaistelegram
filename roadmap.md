@@ -20,4 +20,4 @@
 # Endereço sem www solicitado por Lucas
 
 - [x] Restaurar https://telegruposbrasil.com nas páginas, sitemap, robots e teste de domínio.
-- [ ] Conferir as respostas atualizadas na pré-visualização.
+- [x] Conferir seis páginas, robots e os endereços do sitemap na pré-visualização; teste de domínio passou.
