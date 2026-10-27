@@ -12,7 +12,7 @@ const searchSchema = z.object({
   sort: z.enum(["top", "new", "popular"]).optional().catch("top"),
 });
 
-const URL = "https://www.telegruposbrasil.com/grupos";
+const URL = "https://telegruposbrasil.com/grupos";
 
 const TOP_TITLE = "Melhores Grupos Adultos no Telegram — Grátis e Atualizados 2026";
 const TOP_DESCRIPTION =

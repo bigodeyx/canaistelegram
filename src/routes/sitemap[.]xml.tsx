@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ARTICLES } from "@/lib/articles";
 import { LANDINGS } from "@/lib/landings";
 
-const BASE = "https://www.telegruposbrasil.com";
+const BASE = "https://telegruposbrasil.com";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
