@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AgeGate } from "@/components/AgeGate";
 import { ArrowLeft, Send, TrendingUp } from "lucide-react";
 
-const BASE = "https://www.telegruposbrasil.com";
+const BASE = "https://telegruposbrasil.com";
 
 function humanize(slug: string) {
   return slug

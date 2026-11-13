@@ -19,5 +19,10 @@
 
 # Endereço sem www solicitado por Lucas
 
-- [x] Restaurar https://www.telegruposbrasil.com nas páginas, sitemap, robots e teste de domínio.
+- [x] Restaurar https://telegruposbrasil.com nas páginas, sitemap, robots e teste de domínio.
 - [x] Conferir seis páginas, robots e os endereços do sitemap na pré-visualização; teste de domínio passou.
+
+# Endereço preferido reafirmado em 13/11/2026
+
+- [x] Restaurar o endereço sem www em páginas, sitemap, robots e retorno de pagamentos.
+- [ ] Definir telegruposbrasil.com como Primary em Configurações → Domínios (depende de Lucas; não há ferramenta para alterar essa configuração).

@@ -6,7 +6,7 @@ import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Search, ShieldAlert, Plus, AlertTriangle } from "lucide-react";
 import { useState } from "react";
 
-const URL = "https://www.telegruposbrasil.com/telegram-vazados";
+const URL = "https://telegruposbrasil.com/telegram-vazados";
 const TITLE = "Telegram Vazados 2026: Canais +18 Adultos do Brasil (Lista)";
 const DESCRIPTION =
   "Lista atualizada de canais +18 do Telegram no Brasil em 2026. Conteúdo adulto legal, com criadoras maiores de idade, organizado por categoria e moderado.";
