@@ -25,7 +25,7 @@
 # Endereço preferido reafirmado em 13/11/2026
 
 - [x] Restaurar o endereço sem www em páginas, sitemap, robots e retorno de pagamentos.
-- [ ] Definir telegruposbrasil.com como Primary em Configurações → Domínios (depende de Lucas; não há ferramenta para alterar essa configuração).
+- [x] Definir telegruposbrasil.com como Principal; confirmado em 13/11: domínio principal sem www e ambos os endereços terminam nele com resposta 200.
 
 # Identidade consistente na página inicial
 
