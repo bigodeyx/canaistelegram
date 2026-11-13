@@ -30,3 +30,9 @@
 # Identidade consistente na página inicial
 
 - [x] Substituir CanaisTelegram por GruposTelegram no rodapé, copyright e identificação compartilhada do site.
+
+# Fortalecer inicial e diretório de grupos
+
+- [x] Remover números estimados e promessas sem comprovação da inicial.
+- [x] Melhorar /grupos com busca, categorias, ordenação e informações honestas, sem novas páginas.
+- [x] Conferir dados reais, busca, ordenação, telas pequenas e nove testes; abertura de uma comunidade levou ao login na prévia, sem confirmação do convite final.

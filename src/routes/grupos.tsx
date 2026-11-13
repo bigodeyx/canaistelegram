@@ -7,6 +7,7 @@ import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Search, Users, Plus } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
 
 const searchSchema = z.object({
   sort: z.enum(["top", "new", "popular"]).optional().catch("top"),
@@ -14,54 +15,25 @@ const searchSchema = z.object({
 
 const URL = "https://telegruposbrasil.com/grupos";
 
-const TOP_TITLE = "Melhores Grupos Adultos no Telegram — Grátis e Atualizados 2026";
+const TOP_TITLE = "Grupos de Telegram Brasil | Links por Categoria — GruposTelegram";
 const TOP_DESCRIPTION =
-  "Se você procura os melhores grupos adultos do telegram, chegou ao lugar certo. Reunimos abaixo o ranking atualizado dos grupos adultos do telegram e +18 telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.";
+  "Encontre grupos de Telegram por tema. Compare descrições, veja os mais votados e os mais recentes e escolha uma comunidade para entrar pelo link de convite.";
 
-const NEW_TITLE = "Grupos do Telegram Atualizados — Novos Canais Todos os Dias";
+const NEW_TITLE = "Grupos do Telegram Recentes — GruposTelegram";
 const NEW_DESCRIPTION =
-  "Descubra os grupos do Telegram mais recentes do Brasil. Lista atualizada diariamente com novas comunidades para você entrar.";
+  "Descubra os grupos do Telegram mais recentes do Brasil. Veja os cadastros mais recentes do diretório.";
 
 const POPULAR_TITLE = "Grupos do Telegram Populares — Os Mais Acessados em 2026";
 const POPULAR_DESCRIPTION =
-  "Veja os grupos do Telegram mais populares e acessados pela comunidade brasileira. Ranking atualizado todo dia.";
+  "Veja os grupos do Telegram mais populares e acessados pela comunidade brasileira. Ordenados pelas visualizações registradas no diretório.";
 
 const FAQS = [
-  {
-    question: "Como achar grupos no Telegram?",
-    answer:
-      "A forma mais rápida de achar grupos no Telegram é usando um diretório como o CanaisTelegram.online: navegue por categoria, abra o grupo e toque em 'Entrar no grupo' para ir direto ao aplicativo. Você também pode usar a busca interna do Telegram digitando o nome de um tema (ex: 'futebol brasil'), mas a busca nativa só mostra grupos públicos e ordena por relevância pouco transparente.",
-  },
-  {
-    question: "Como encontrar grupos no Telegram por interesse?",
-    answer:
-      "Use as categorias do CanaisTelegram (notícias, tecnologia, memes, esportes, criptomoedas, educação, saúde, filmes, jogos, ofertas e adultos) para filtrar grupos por tema. Cada grupo tem descrição, votos da comunidade e número de visualizações, ajudando a escolher o melhor antes de entrar.",
-  },
-  {
-    question: "Como entrar em um grupo do Telegram?",
-    answer:
-      "Para entrar em um grupo público, basta tocar no link de convite (t.me/...) ou no botão 'Entrar no grupo' na página do CanaisTelegram. Você será redirecionado para o app do Telegram e só precisa confirmar a entrada. Não é necessário pagar nem se cadastrar em lugar nenhum.",
-  },
-  {
-    question: "Como procurar grupos no Telegram dentro do próprio app?",
-    answer:
-      "Abra o Telegram, toque na lupa de busca e digite uma palavra-chave (ex: 'memes', 'concursos', 'ofertas'). O app mostra usuários, canais e grupos públicos que correspondem ao termo. A limitação é que só aparecem grupos com nome público — a maioria dos grupos brasileiros é privada e só pode ser encontrada por link de convite em diretórios.",
-  },
-  {
-    question: "Qual a diferença entre grupo e canal no Telegram?",
-    answer:
-      "Em um grupo, todos os membros podem enviar mensagens e interagir entre si — é uma comunidade. Em um canal, apenas administradores publicam e os membros consomem o conteúdo de forma passiva, como uma newsletter. Grupos suportam até 200 mil membros; canais não têm limite.",
-  },
-  {
-    question: "Grupos do Telegram são gratuitos e seguros?",
-    answer:
-      "Sim. Entrar em qualquer grupo público do Telegram é gratuito. Para sua segurança, prefira grupos listados em diretórios moderados como o CanaisTelegram, evite enviar dados pessoais ou financeiros em grupos abertos e use a configuração de privacidade do Telegram para ocultar seu número de telefone.",
-  },
-  {
-    question: "Quantos membros um grupo do Telegram pode ter?",
-    answer:
-      "Grupos do Telegram suportam até 200.000 membros — muito mais do que o WhatsApp. Acima disso, é recomendado converter para canal de transmissão ou criar um grupo com tópicos (mini-fóruns dentro do mesmo grupo).",
-  },
+  { question: "Como achar grupos no Telegram por tema?", answer: "No GruposTelegram, escolha uma categoria ou busque pelo nome e pela descrição na lista exibida. Abra a página da comunidade para consultar suas informações e o link de convite." },
+  { question: "Como entrar em um grupo do Telegram?", answer: "Abra a página do grupo e siga o link de convite para o Telegram. A entrada depende das regras da comunidade: pode exigir aprovação de um administrador, e um convite pode expirar." },
+  { question: "Preciso pagar para usar este diretório?", answer: "Consultar as listas e abrir os links de convite no GruposTelegram é gratuito. Cada comunidade define suas próprias condições; confira a descrição e as regras antes de entrar." },
+  { question: "Qual a diferença entre grupo e canal?", answer: "Grupos são voltados à conversa entre participantes, conforme as permissões dos administradores. Canais são voltados à publicação de conteúdo. Esta página lista grupos; a lista de canais está na seção Canais." },
+  { question: "Como os grupos são ordenados?", answer: "Mais votados usa os votos recebidos no diretório. Mais recentes usa a data de cadastro. Mais acessados usa as visualizações registradas no site, não a quantidade de membros no Telegram." },
+  { question: "Os convites são garantidos ou os grupos são seguros?", answer: "Não há garantia de que um convite continue ativo ou de que todas as mensagens de uma comunidade sejam seguras. Não compartilhe senhas, códigos de acesso ou dados financeiros. Se encontrar um problema, use a opção de denúncia na página da comunidade." },
 ];
 
 function getMeta(sort: string) {
@@ -132,35 +104,11 @@ function GruposPage() {
   const { sort } = Route.useLoaderData();
   const [q, setQ] = useState("");
 
-  const getPageContent = (sort: "top" | "new" | "popular") => {
-    switch (sort) {
-      case "new":
-        return {
-          title: "Grupos do Telegram Atualizados — Novos Canais Todos os Dias",
-          description: "Descubra os grupos do Telegram mais recentes do Brasil. Lista atualizada diariamente com novas comunidades para você entrar.",
-          heading: "Grupos do Telegram Atualizados",
-          subheading: "Os grupos do Telegram mais recentes, adicionados e revisados todos os dias pela nossa equipe.",
-        };
-      case "popular":
-        return {
-          title: "Grupos do Telegram Populares — Os Mais Acessados em 2026",
-          description: "Veja os grupos do Telegram mais populares e acessados pela comunidade brasileira. Ranking atualizado todo dia.",
-          heading: "Grupos do Telegram Populares",
-          subheading: "Os grupos do Telegram mais acessados e visitados no momento. Entre nas comunidades em alta agora.",
-        };
-      default:
-        return {
-          title: "Melhores Grupos Adultos no Telegram — Grátis e Atualizados 2026",
-          description: "Ranking atualizado dos grupos adultos e +18 do Telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.",
-          heading: "Melhores Grupos Adultos no Telegram",
-          subheading: "Ranking atualizado dos grupos adultos e +18 do Telegram mais votados e acessados pela comunidade. Tudo grátis, organizado e atualizado todos os dias.",
-        };
-    }
-  };
+  const [category, setCategory] = useState("");
+  const heading = sort === "new" ? "Grupos do Telegram recentes" : sort === "popular" ? "Grupos do Telegram mais acessados" : "Grupos de Telegram Brasil";
+  const subheading = "Escolha pelo tema, compare as informações e abra o convite da comunidade. Os votos e acessos são registrados neste diretório.";
 
-  const { heading, subheading } = getPageContent(sort);
-
-  const { data: groups, isLoading } = useQuery({
+  const { data: groups, isLoading, isError, refetch } = useQuery({
     queryKey: ["grupos-all", sort],
     retry: 1,
     staleTime: 60_000,
@@ -169,14 +117,15 @@ function GruposPage() {
         .from("channels")
         .select("*, category:categories(name,slug)")
         .eq("status", "approved")
-        .eq("type", "group");
+        .eq("type", "group")
+        .eq("is_adult", false);
 
       if (sort === "top") {
-        query = query.eq("is_adult", true).order("votes_up", { ascending: false });
+        query = query.order("votes_up", { ascending: false });
       } else if (sort === "new") {
-        query = query.eq("is_adult", false).order("created_at", { ascending: false });
+        query = query.order("created_at", { ascending: false });
       } else {
-        query = query.eq("is_adult", false).order("views", { ascending: false });
+        query = query.order("views", { ascending: false });
       }
 
       const { data, error } = await query.limit(60);
@@ -185,15 +134,18 @@ function GruposPage() {
     },
   });
 
-  const filtered = (groups || []).filter((g: any) =>
-    q ? `${g.title} ${g.description}`.toLowerCase().includes(q.toLowerCase()) : true
+  const categories = Array.from(new Map((groups || []).flatMap((group) => group.category ? [[group.category.slug, group.category.name] as const] : [])).entries());
+  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const filtered = (groups || []).filter((group) =>
+    (!category || group.category?.slug === category) &&
+    (!q.trim() || normalize(`${group.title} ${group.description}`).includes(normalize(q)))
   );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <header className="text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/40 px-3 py-1 text-xs font-semibold text-muted-foreground">
-          <Users className="h-3.5 w-3.5" /> {sort === "top" ? "Ranking +18" : "Diretório de grupos"}
+          <Users className="h-3.5 w-3.5" /> Diretório de grupos
         </span>
         <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">
           {heading}
@@ -207,16 +159,35 @@ function GruposPage() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            aria-label="Buscar grupos na lista"
             placeholder="Buscar grupo por nome ou tema..."
             className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
         </div>
       </header>
 
-      <section className="mt-12">
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+        <div className="flex flex-wrap gap-2" aria-label="Ordenar grupos">
+          {([ ["top", "Mais votados"], ["new", "Mais recentes"], ["popular", "Mais acessados"] ] as const).map(([value, label]) => (
+            <Button key={value} asChild variant={sort === value ? "default" : "outline"}>
+              <Link to="/grupos" search={{ sort: value }} aria-current={sort === value ? "page" : undefined}>{label}</Link>
+            </Button>
+          ))}
+        </div>
+        <label className="flex flex-col gap-2 text-sm font-medium">
+          Categoria na lista
+          <select aria-label="Categoria na lista" value={category} onChange={(event) => setCategory(event.target.value)} className="h-10 max-w-full rounded-md border border-input bg-background px-3 text-foreground">
+            <option value="">Todas as categorias</option>
+            {categories.map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <section className="mt-8">
         <h2 className="font-display text-2xl font-bold">
-          Top grupos em alta agora {isLoading ? "" : `(${filtered.length})`}
+          {sort === "new" ? "Cadastros mais recentes" : sort === "popular" ? "Grupos mais acessados" : "Grupos mais votados"} {isLoading || isError ? "" : `(${filtered.length})`}
         </h2>
+        {isError && <div role="alert" className="mt-6 flex flex-wrap items-center gap-4 text-muted-foreground"><p>Não foi possível carregar os grupos.</p><Button variant="outline" onClick={() => refetch()}>Tentar novamente</Button></div>}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {isLoading ? (
             <ChannelGridSkeleton count={6} />
@@ -224,20 +195,21 @@ function GruposPage() {
             filtered.map((c) => <ChannelCard key={c.id} c={c as never} />)
           )}
         </div>
-        {!isLoading && filtered.length === 0 && (
+        {!isLoading && !isError && filtered.length === 0 && (
           <div className="mt-12 rounded-2xl border border-border bg-secondary/30 p-10 text-center">
-            <p className="text-muted-foreground">Nenhum grupo encontrado com esse termo.</p>
+            <p className="text-muted-foreground">Nenhum grupo corresponde aos filtros desta lista.</p>
+            {(q || category) && <Button variant="outline" className="mt-4" onClick={() => { setQ(""); setCategory(""); }}>Limpar filtros</Button>}
           </div>
         )}
       </section>
 
-      <section className="mt-16 rounded-2xl border border-border bg-gradient-card p-6 sm:p-10">
+      <section className="mt-16 border-t border-border pt-8">
         <h2 className="font-display text-2xl font-bold">Como entrar em um grupo do Telegram</h2>
         <ol className="mt-4 list-decimal space-y-2 pl-6 text-foreground/90">
           <li>Escolha um grupo da lista acima de acordo com o seu interesse.</li>
           <li>Toque no card para abrir a página completa do grupo.</li>
           <li>Clique em <strong>"Entrar no grupo"</strong> — você vai direto para o app do Telegram.</li>
-          <li>Confirme a entrada no Telegram. Pronto, você já faz parte da comunidade.</li>
+          <li>Confira as regras no Telegram e confirme a entrada ou aguarde a aprovação do administrador.</li>
         </ol>
         <p className="mt-4 text-sm text-muted-foreground">
           Tem um grupo bom?{" "}
@@ -265,20 +237,17 @@ function GruposPage() {
         </div>
       </section>
 
-      <RelatedLinksHub
-        intent={sort === "top" ? "adult" : "sfw"}
-        title={sort === "top" ? "Mais categorias +18 e canais em destaque" : "Explore mais categorias e canais do Telegram"}
-        intro={sort === "top"
-          ? "Navegue por nichos adultos ou abra direto os canais mais votados do momento."
-          : "Selecionamos as categorias e canais mais populares para você continuar explorando."}
-      />
+      <nav aria-label="Outras listas" className="mt-10 flex flex-wrap gap-5 text-sm font-medium text-primary">
+        <Link to="/categorias" className="hover:underline">Todas as categorias</Link>
+        <Link to="/canais" className="hover:underline">Canais do Telegram</Link>
+        <Link to="/$landing" params={{ landing: "grupos-adultos-telegram" }} className="hover:underline">Grupos +18</Link>
+      </nav>
+      <RelatedLinksHub intent="sfw" title="Explore outros temas e canais do Telegram" intro="Continue pelas categorias e comunidades do diretório." />
 
-
-      <div className="mt-16 flex flex-col items-center gap-3 rounded-2xl border border-border bg-gradient-hero p-8 text-center text-primary-foreground">
+      <div className="mt-16 flex flex-col items-center gap-3 border-t border-border py-8 text-center">
         <h3 className="font-display text-2xl font-bold">Tem um grupo do Telegram?</h3>
         <p className="max-w-xl text-sm opacity-90">
-          Cadastre seu grupo grátis e receba novos membros do CanaisTelegram — o maior diretório
-          de grupos e canais do Telegram em português.
+          Cadastre gratuitamente no GruposTelegram para análise e apresente sua comunidade a quem procura pelo seu tema.
         </p>
         <Link
           to="/enviar"

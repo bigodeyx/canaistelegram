@@ -7,6 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { LANDINGS } from "@/lib/landings";
 import { Search, Sparkles, TrendingUp, Clock, ArrowRight, Plus } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { directoryStats } from "@/lib/directory-stats";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -15,12 +17,12 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Encontre os melhores grupos do Telegram e canais do Telegram do Brasil. Links de grupos por categoria: notícias, ofertas, memes, futebol, cripto e jogos. Entre em 1 clique." },
       { name: "keywords", content: "grupos telegram, grupo telegram, telegram grupos, canais telegram, canal telegram, como achar grupos no telegram, como encontrar grupos no telegram, como entrar em grupos no telegram, grupos telegram brasil, diretório telegram, telegram +18" },
       { property: "og:title", content: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram 2026" },
-      { property: "og:description", content: "Links de grupos e canais do Telegram do Brasil por categoria, atualizados todos os dias. Entre em 1 clique." },
+      { property: "og:description", content: "Encontre grupos e canais do Telegram por categoria. Compare comunidades e abra seus links de convite." },
       { property: "og:url", content: "https://telegruposbrasil.com/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram 2026" },
-      { name: "twitter:description", content: "Links de grupos e canais do Telegram do Brasil por categoria, atualizados todos os dias. Entre em 1 clique." },
+      { name: "twitter:description", content: "Encontre grupos e canais do Telegram por categoria. Compare comunidades e abra seus links de convite." },
     ],
     links: [
       { rel: "canonical", href: "https://telegruposbrasil.com/" },
@@ -98,42 +100,26 @@ function HomePage() {
     },
   });
 
-  const { data: counts, isPending: countsPending } = useQuery({
+  const { data: counts, isPending: countsPending, isError: countsError } = useQuery({
     queryKey: ["counts"],
     retry: 1,
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
     queryFn: async () => {
-      const [{ count: channels }, { count: groups }, viewsRes] = await Promise.all([
+      const [channelRes, groupRes] = await Promise.all([
         supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "channel"),
         supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "group"),
-        supabase.from("channels").select("views").eq("status", "approved"),
       ]);
-      const views = (viewsRes.data || []).reduce((acc, r) => acc + (r.views || 0), 0);
-      return { channels: channels || 0, groups: groups || 0, views };
+      if (channelRes.error) throw channelRes.error;
+      if (groupRes.error) throw groupRes.error;
+      return { channels: channelRes.count ?? 0, groups: groupRes.count ?? 0 };
     },
   });
-
-  const total = (counts?.channels ?? 0) + (counts?.groups ?? 0);
-  const members = total * 6200;
-  const accesses = (counts?.views ?? 0) + total * 7100;
 
   const compact = (n: number) =>
     new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 
-  // Nunca exibir "0" ou "—": enquanto não houver número real, mostramos skeleton.
-  const statsLoading = countsPending || total === 0;
-  const catsLoading = !cats || cats.length === 0;
-
-  const stats = [
-    { value: compact(total), label: "Grupos ativos", loading: statsLoading },
-    { value: compact(members), label: "Membros", loading: statsLoading },
-    { value: compact(accesses), label: "Acessos", loading: statsLoading },
-    { value: String(cats?.length ?? 0), label: "Categorias", loading: catsLoading },
-  ];
-
-
-  const sfwCats = (cats || []).filter((c) => !c.is_adult);
+  const stats = directoryStats(counts?.channels ?? 0, counts?.groups ?? 0, cats?.length ?? 0);
 
   return (
     <div>
@@ -143,13 +129,13 @@ function HomePage() {
         <div className="relative mx-auto max-w-7xl px-4 pt-16 pb-20 sm:px-6 sm:pt-24 sm:pb-28">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-              <Sparkles className="h-3.5 w-3.5" /> O maior diretório de Telegram do Brasil
+              <Sparkles className="h-3.5 w-3.5" /> Grupos e canais por interesse
             </span>
             <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-balance sm:text-6xl">
               <span className="text-primary">Grupos Telegram</span> Brasil: links de grupos e canais
             </h1>
             <p className="mt-5 text-base text-muted-foreground sm:text-lg">
-              O maior diretório de grupos e canais do Telegram do Brasil: notícias, ofertas, memes, futebol, cripto, jogos e muito mais, organizados por categoria e atualizados todos os dias. Encontre a comunidade certa, entre com 1 clique ou cadastre seu canal grátis em 1 minuto.
+              Encontre grupos de Telegram e canais sobre notícias, ofertas, memes, futebol, tecnologia e estudos. Compare comunidades por categoria, consulte suas descrições e escolha um link de convite. Tem uma comunidade? Cadastre gratuitamente para análise.
             </p>
 
             <form
@@ -161,11 +147,12 @@ function HomePage() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Busque por canais, grupos ou categorias..."
-                className="flex-1 bg-transparent px-1 py-2 text-sm outline-none placeholder:text-muted-foreground"
+                aria-label="Buscar comunidades"
+                className="min-w-0 flex-1 bg-transparent px-1 py-2 text-sm outline-none placeholder:text-muted-foreground"
               />
-              <button type="submit" className="rounded-xl bg-gradient-hero px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+              <Button type="submit">
                 Buscar
-              </button>
+              </Button>
             </form>
 
             <div className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
@@ -174,10 +161,10 @@ function HomePage() {
                   key={s.label}
                   className="rounded-2xl border border-border bg-card/60 px-4 py-5 backdrop-blur transition hover:border-primary/40"
                 >
-                  {s.loading ? (
+                  {(s.label === "Categorias" ? !cats : countsPending) ? (
                     <Skeleton className="mx-auto h-8 w-16 sm:h-9 sm:w-20" />
                   ) : (
-                    <div className="font-display text-2xl font-bold sm:text-3xl">{s.value}</div>
+                    <div className="font-display text-2xl font-bold sm:text-3xl">{countsError && s.label !== "Categorias" ? "—" : compact(s.value)}</div>
                   )}
                   <div className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                     {s.label}
@@ -215,7 +202,7 @@ function HomePage() {
             <Sparkles className="h-5 w-5 text-accent" />
             <h2 className="font-display text-2xl font-bold sm:text-3xl">Em destaque</h2>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">Canais selecionados pela comunidade</p>
+          <p className="mt-1 text-sm text-muted-foreground">Comunidades com destaque no diretório</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((c) => (
               <ChannelCard key={c.id} c={c as never} />
@@ -278,7 +265,7 @@ function HomePage() {
           <div className="relative">
             <h2 className="font-display text-3xl font-bold text-primary-foreground sm:text-4xl">Tem um canal ou grupo?</h2>
             <p className="mx-auto mt-3 max-w-xl text-primary-foreground/90">
-              Cadastre gratuitamente e alcance milhares de novos membros todos os dias.
+              Apresente sua comunidade a quem procura grupos e canais do Telegram. O cadastro gratuito passa por análise.
             </p>
             <Link
               to="/enviar"
