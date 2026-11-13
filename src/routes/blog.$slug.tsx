@@ -8,7 +8,7 @@ import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { supabase } from "@/integrations/supabase/client";
 
 
-const BASE = "https://telegruposbrasil.com";
+const BASE = "https://www.telegruposbrasil.com";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
