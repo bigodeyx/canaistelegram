@@ -26,3 +26,7 @@
 
 - [x] Restaurar o endereço sem www em páginas, sitemap, robots e retorno de pagamentos.
 - [ ] Definir telegruposbrasil.com como Primary em Configurações → Domínios (depende de Lucas; não há ferramenta para alterar essa configuração).
+
+# Identidade consistente na página inicial
+
+- [x] Substituir CanaisTelegram por GruposTelegram no rodapé, copyright e identificação compartilhada do site.
