@@ -19,11 +19,13 @@ import { Route as EnviarRouteImport } from './routes/enviar'
 import { Route as GruposRouteImport } from './routes/grupos'
 import { Route as GruposTelegramBrasilRouteImport } from './routes/grupos-telegram-brasil'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TelegramVazadosRouteImport } from './routes/telegram-vazados'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
@@ -35,6 +37,7 @@ import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
 import { Route as GruposTelegramSlugRouteImport } from './routes/grupos-telegram.$slug'
 import { Route as MelhoresCanaisSlugRouteImport } from './routes/melhores-canais.$slug'
 import { Route as TodosOsCanaisIndexRouteImport } from './routes/todos-os-canais.index'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as TodosOsCanaisPaginaPageRouteImport } from './routes/todos-os-canais.pagina.$page'
 import { Route as ApiPublicWebhooksWolfpayRouteImport } from './routes/api/public/webhooks/wolfpay'
 
@@ -88,6 +91,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PerfilRoute = PerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
@@ -113,6 +121,12 @@ const TelegramVazadosRoute = TelegramVazadosRouteImport.update({
   path: '/telegram-vazados',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -168,6 +182,11 @@ const TodosOsCanaisIndexRoute = TodosOsCanaisIndexRouteImport.update({
   path: '/todos-os-canais/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TodosOsCanaisPaginaPageRoute = TodosOsCanaisPaginaPageRouteImport.update({
   id: '/todos-os-canais/pagina/$page',
   path: '/todos-os-canais/pagina/$page',
@@ -191,11 +210,13 @@ export interface FileRoutesByFullPath {
   '/grupos': typeof GruposRoute
   '/grupos-telegram-brasil': typeof GruposTelegramBrasilRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/telegram-vazados': typeof TelegramVazadosRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/impulsionamentos': typeof AdminImpulsionamentosRoute
@@ -207,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/todos-os-canais/': typeof TodosOsCanaisIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
@@ -219,11 +241,13 @@ export interface FileRoutesByTo {
   '/grupos': typeof GruposRoute
   '/grupos-telegram-brasil': typeof GruposTelegramBrasilRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/telegram-vazados': typeof TelegramVazadosRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/impulsionamentos': typeof AdminImpulsionamentosRoute
@@ -235,6 +259,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/todos-os-canais': typeof TodosOsCanaisIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
@@ -250,11 +275,13 @@ export interface FileRoutesById {
   '/grupos': typeof GruposRoute
   '/grupos-telegram-brasil': typeof GruposTelegramBrasilRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/telegram-vazados': typeof TelegramVazadosRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/historico': typeof AdminHistoricoRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/impulsionamentos': typeof AdminImpulsionamentosRoute
@@ -266,6 +293,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/todos-os-canais/': typeof TodosOsCanaisIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/todos-os-canais/pagina/$page': typeof TodosOsCanaisPaginaPageRoute
   '/api/public/webhooks/wolfpay': typeof ApiPublicWebhooksWolfpayRoute
 }
@@ -282,11 +310,13 @@ export interface FileRouteTypes {
     | '/grupos'
     | '/grupos-telegram-brasil'
     | '/login'
+    | '/mcp'
     | '/perfil'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sobre'
     | '/telegram-vazados'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/historico'
     | '/admin/importar'
     | '/admin/impulsionamentos'
@@ -298,6 +328,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/blog/'
     | '/todos-os-canais/'
+    | '/.lovable/oauth/consent'
     | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
   fileRoutesByTo: FileRoutesByTo
@@ -310,11 +341,13 @@ export interface FileRouteTypes {
     | '/grupos'
     | '/grupos-telegram-brasil'
     | '/login'
+    | '/mcp'
     | '/perfil'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sobre'
     | '/telegram-vazados'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/historico'
     | '/admin/importar'
     | '/admin/impulsionamentos'
@@ -326,6 +359,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/blog'
     | '/todos-os-canais'
+    | '/.lovable/oauth/consent'
     | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
   id:
@@ -340,11 +374,13 @@ export interface FileRouteTypes {
     | '/grupos'
     | '/grupos-telegram-brasil'
     | '/login'
+    | '/mcp'
     | '/perfil'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sobre'
     | '/telegram-vazados'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/historico'
     | '/admin/importar'
     | '/admin/impulsionamentos'
@@ -356,6 +392,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/blog/'
     | '/todos-os-canais/'
+    | '/.lovable/oauth/consent'
     | '/todos-os-canais/pagina/$page'
     | '/api/public/webhooks/wolfpay'
   fileRoutesById: FileRoutesById
@@ -371,16 +408,19 @@ export interface RootRouteChildren {
   GruposRoute: typeof GruposRoute
   GruposTelegramBrasilRoute: typeof GruposTelegramBrasilRoute
   LoginRoute: typeof LoginRoute
+  McpRoute: typeof McpRoute
   PerfilRoute: typeof PerfilRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreRoute: typeof SobreRoute
   TelegramVazadosRoute: typeof TelegramVazadosRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   CanalSlugRoute: typeof CanalSlugRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
   GruposTelegramSlugRoute: typeof GruposTelegramSlugRoute
   MelhoresCanaisSlugRoute: typeof MelhoresCanaisSlugRoute
   TodosOsCanaisIndexRoute: typeof TodosOsCanaisIndexRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   TodosOsCanaisPaginaPageRoute: typeof TodosOsCanaisPaginaPageRoute
   ApiPublicWebhooksWolfpayRoute: typeof ApiPublicWebhooksWolfpayRoute
 }
@@ -457,6 +497,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/perfil': {
       id: '/perfil'
       path: '/perfil'
@@ -490,6 +537,13 @@ declare module '@tanstack/react-router' {
       path: '/telegram-vazados'
       fullPath: '/telegram-vazados'
       preLoaderRoute: typeof TelegramVazadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -569,6 +623,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TodosOsCanaisIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/todos-os-canais/pagina/$page': {
       id: '/todos-os-canais/pagina/$page'
       path: '/todos-os-canais/pagina/$page'
@@ -625,16 +686,20 @@ const rootRouteChildren: RootRouteChildren = {
   GruposRoute: GruposRoute,
   GruposTelegramBrasilRoute: GruposTelegramBrasilRoute,
   LoginRoute: LoginRoute,
+  McpRoute: McpRoute,
   PerfilRoute: PerfilRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreRoute: SobreRoute,
   TelegramVazadosRoute: TelegramVazadosRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   CanalSlugRoute: CanalSlugRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
   GruposTelegramSlugRoute: GruposTelegramSlugRoute,
   MelhoresCanaisSlugRoute: MelhoresCanaisSlugRoute,
   TodosOsCanaisIndexRoute: TodosOsCanaisIndexRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   TodosOsCanaisPaginaPageRoute: TodosOsCanaisPaginaPageRoute,
   ApiPublicWebhooksWolfpayRoute: ApiPublicWebhooksWolfpayRoute,
 }

@@ -6,6 +6,8 @@ import { ChannelGridSkeleton } from "@/components/ChannelGridSkeleton";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Search, Users, Plus } from "lucide-react";
 import { useState } from "react";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 
@@ -140,6 +142,17 @@ function GruposPage() {
     (!category || group.category?.slug === category) &&
     (!q.trim() || normalize(`${group.title} ${group.description}`).includes(normalize(q)))
   );
+
+  useWebMCP({
+    name: "list_visible_groups",
+    description: "List the Telegram groups currently shown on this page, respecting the search and category filter.",
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () => runWebMCPTool("list_visible_groups", () => {
+      if (isLoading) return "Groups are still loading.";
+      if (filtered.length === 0) return "No groups shown.";
+      return filtered.slice(0, 60).map((g) => `${g.title} — /canal/${g.slug}`).join("\n");
+    }),
+  });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">

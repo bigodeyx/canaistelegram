@@ -2,15 +2,19 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 import { Send } from "lucide-react";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Entrar — CanaisTelegram" }] }),
+  validateSearch: (s: Record<string, unknown>): { next?: string } => (typeof s.next === "string" ? { next: s.next } : {}),
+  head: () => ({ meta: [{ title: "Entrar — GruposTelegram" }] }),
   component: LoginPage,
 });
 
 function LoginPage() {
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
+  const returnPath = next ? oauthReturnPath(next) : "/perfil";
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,7 +30,7 @@ function LoginPage() {
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/perfil`,
+            emailRedirectTo: new URL(returnPath, window.location.origin).href,
             data: { display_name: name || email.split("@")[0] },
           },
         });
@@ -37,7 +41,7 @@ function LoginPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         toast.success("Bem-vindo!");
-        navigate({ to: "/perfil" });
+        if (next) window.location.assign(returnPath); else navigate({ to: "/perfil" });
       }
     } catch (err: any) {
       toast.error(err.message || "Erro ao autenticar");

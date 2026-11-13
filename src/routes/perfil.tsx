@@ -103,7 +103,7 @@ function PerfilPage() {
     if (!editing) return;
     const parsed = editSchema.safeParse(form);
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0]?.message || "Dados inválidos");
+      toast.error(parsed.error.issues[0]?.message || "Dados inválidos");
       return;
     }
     setSaving(true);
@@ -137,7 +137,7 @@ function PerfilPage() {
     if (!boosting) return;
     const parsed = boostSchema.safeParse(boostForm);
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0]?.message || "Confira seus dados");
+      toast.error(parsed.error.issues[0]?.message || "Confira seus dados");
       return;
     }
     setCreatingBoost(true);
