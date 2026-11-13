@@ -101,25 +101,27 @@ function HomePage() {
   });
 
   const { data: counts, isPending: countsPending, isError: countsError } = useQuery({
-    queryKey: ["counts"],
+    queryKey: ["counts", "with-views"],
     retry: 1,
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
     queryFn: async () => {
-      const [channelRes, groupRes] = await Promise.all([
+      const [channelRes, groupRes, viewsRes] = await Promise.all([
         supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "channel"),
         supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "group"),
+        supabase.from("channels").select("views").eq("status", "approved"),
       ]);
       if (channelRes.error) throw channelRes.error;
       if (groupRes.error) throw groupRes.error;
-      return { channels: channelRes.count ?? 0, groups: groupRes.count ?? 0 };
+      if (viewsRes.error) throw viewsRes.error;
+      return { channels: channelRes.count ?? 0, groups: groupRes.count ?? 0, views: (viewsRes.data ?? []).reduce((sum, row) => sum + (row.views ?? 0), 0) };
     },
   });
 
   const compact = (n: number) =>
     new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 
-  const stats = directoryStats(counts?.channels ?? 0, counts?.groups ?? 0, cats?.length ?? 0);
+  const stats = directoryStats(counts?.channels ?? 0, counts?.groups ?? 0, cats?.length ?? 0, counts?.views ?? 0);
 
   return (
     <div>
