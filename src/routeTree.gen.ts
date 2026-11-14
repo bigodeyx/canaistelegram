@@ -20,6 +20,7 @@ import { Route as GruposRouteImport } from './routes/grupos'
 import { Route as GruposTelegramBrasilRouteImport } from './routes/grupos-telegram-brasil'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as ObrigadoRouteImport } from './routes/obrigado'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -94,6 +95,11 @@ const LoginRoute = LoginRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ObrigadoRoute = ObrigadoRouteImport.update({
+  id: '/obrigado',
+  path: '/obrigado',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerfilRoute = PerfilRouteImport.update({
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/grupos-telegram-brasil': typeof GruposTelegramBrasilRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/obrigado': typeof ObrigadoRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -242,6 +249,7 @@ export interface FileRoutesByTo {
   '/grupos-telegram-brasil': typeof GruposTelegramBrasilRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/obrigado': typeof ObrigadoRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -276,6 +284,7 @@ export interface FileRoutesById {
   '/grupos-telegram-brasil': typeof GruposTelegramBrasilRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/obrigado': typeof ObrigadoRoute
   '/perfil': typeof PerfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -311,6 +320,7 @@ export interface FileRouteTypes {
     | '/grupos-telegram-brasil'
     | '/login'
     | '/mcp'
+    | '/obrigado'
     | '/perfil'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -342,6 +352,7 @@ export interface FileRouteTypes {
     | '/grupos-telegram-brasil'
     | '/login'
     | '/mcp'
+    | '/obrigado'
     | '/perfil'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -375,6 +386,7 @@ export interface FileRouteTypes {
     | '/grupos-telegram-brasil'
     | '/login'
     | '/mcp'
+    | '/obrigado'
     | '/perfil'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -409,6 +421,7 @@ export interface RootRouteChildren {
   GruposTelegramBrasilRoute: typeof GruposTelegramBrasilRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
+  ObrigadoRoute: typeof ObrigadoRoute
   PerfilRoute: typeof PerfilRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -502,6 +515,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/obrigado': {
+      id: '/obrigado'
+      path: '/obrigado'
+      fullPath: '/obrigado'
+      preLoaderRoute: typeof ObrigadoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil': {
@@ -687,6 +707,7 @@ const rootRouteChildren: RootRouteChildren = {
   GruposTelegramBrasilRoute: GruposTelegramBrasilRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
+  ObrigadoRoute: ObrigadoRoute,
   PerfilRoute: PerfilRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
