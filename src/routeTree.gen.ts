@@ -31,6 +31,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminHistoricoRouteImport } from './routes/admin.historico'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as AdminImpulsionamentosRouteImport } from './routes/admin.impulsionamentos'
+import { Route as AdminObrigadoRouteImport } from './routes/admin.obrigado'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CanalSlugRouteImport } from './routes/canal.$slug'
@@ -153,6 +154,11 @@ const AdminImpulsionamentosRoute = AdminImpulsionamentosRouteImport.update({
   path: '/impulsionamentos',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminObrigadoRoute = AdminObrigadoRouteImport.update({
+  id: '/obrigado',
+  path: '/obrigado',
+  getParentRoute: () => AdminRoute,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -227,6 +233,7 @@ export interface FileRoutesByFullPath {
   '/admin/historico': typeof AdminHistoricoRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/impulsionamentos': typeof AdminImpulsionamentosRoute
+  '/admin/obrigado': typeof AdminObrigadoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -259,6 +266,7 @@ export interface FileRoutesByTo {
   '/admin/historico': typeof AdminHistoricoRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/impulsionamentos': typeof AdminImpulsionamentosRoute
+  '/admin/obrigado': typeof AdminObrigadoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -294,6 +302,7 @@ export interface FileRoutesById {
   '/admin/historico': typeof AdminHistoricoRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/impulsionamentos': typeof AdminImpulsionamentosRoute
+  '/admin/obrigado': typeof AdminObrigadoRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/canal/$slug': typeof CanalSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -330,6 +339,7 @@ export interface FileRouteTypes {
     | '/admin/historico'
     | '/admin/importar'
     | '/admin/impulsionamentos'
+    | '/admin/obrigado'
     | '/blog/$slug'
     | '/canal/$slug'
     | '/categoria/$slug'
@@ -362,6 +372,7 @@ export interface FileRouteTypes {
     | '/admin/historico'
     | '/admin/importar'
     | '/admin/impulsionamentos'
+    | '/admin/obrigado'
     | '/blog/$slug'
     | '/canal/$slug'
     | '/categoria/$slug'
@@ -396,6 +407,7 @@ export interface FileRouteTypes {
     | '/admin/historico'
     | '/admin/importar'
     | '/admin/impulsionamentos'
+    | '/admin/obrigado'
     | '/blog/$slug'
     | '/canal/$slug'
     | '/categoria/$slug'
@@ -594,6 +606,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminImpulsionamentosRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/obrigado': {
+      id: '/admin/obrigado'
+      path: '/obrigado'
+      fullPath: '/admin/obrigado'
+      preLoaderRoute: typeof AdminObrigadoRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/blog/': {
       id: '/blog/'
       path: '/'
@@ -671,6 +690,7 @@ interface AdminRouteChildren {
   AdminHistoricoRoute: typeof AdminHistoricoRoute
   AdminImportarRoute: typeof AdminImportarRoute
   AdminImpulsionamentosRoute: typeof AdminImpulsionamentosRoute
+  AdminObrigadoRoute: typeof AdminObrigadoRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -678,6 +698,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminHistoricoRoute: AdminHistoricoRoute,
   AdminImportarRoute: AdminImportarRoute,
   AdminImpulsionamentosRoute: AdminImpulsionamentosRoute,
+  AdminObrigadoRoute: AdminObrigadoRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

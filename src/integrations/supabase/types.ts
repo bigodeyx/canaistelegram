@@ -243,6 +243,33 @@ export type Database = {
         }
         Relationships: []
       }
+      thank_you_page: {
+        Row: {
+          button_label: string
+          button_url: string
+          id: number
+          message: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          button_label?: string
+          button_url?: string
+          id?: number
+          message?: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          button_label?: string
+          button_url?: string
+          id?: number
+          message?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

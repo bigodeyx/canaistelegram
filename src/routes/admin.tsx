@@ -1,10 +1,10 @@
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { ShieldCheck, ListChecks, History, LogOut, Upload, Rocket } from "lucide-react";
+import { ShieldCheck, ListChecks, History, LogOut, Upload, Rocket, PartyPopper } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Painel Admin — CanaisTelegram" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Painel Admin — GruposTelegram" }, { name: "robots", content: "noindex" }] }),
   component: AdminLayout,
 });
 
@@ -39,6 +39,7 @@ function AdminLayout() {
     { to: "/admin", label: "Moderação", icon: ListChecks, exact: true },
     { to: "/admin/importar", label: "Importar", icon: Upload, exact: false },
     { to: "/admin/impulsionamentos", label: "Impulsionamentos", icon: Rocket, exact: false },
+    { to: "/admin/obrigado", label: "Página de obrigado", icon: PartyPopper, exact: false },
     { to: "/admin/historico", label: "Histórico", icon: History, exact: false },
   ];
 
@@ -54,7 +55,7 @@ function AdminLayout() {
         </button>
       </div>
 
-      <div className="mb-6 flex gap-1 border-b border-border">
+      <div className="mb-6 flex gap-1 overflow-x-auto border-b border-border">
         {tabs.map((t) => {
           const active = t.exact ? path === t.to : path.startsWith(t.to);
           return (
