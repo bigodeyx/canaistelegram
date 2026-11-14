@@ -40,13 +40,8 @@ export function trackTelegramClick({
 }: TelegramClickDetails) {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
 
-  // Conversão do Google Ads
-  window.gtag("event", "conversion", {
-    send_to: TELEGRAM_CONVERSION_SEND_TO,
-    transport_type: "beacon",
-  });
-
-  // Evento auxiliar para relatórios
+  // Evento auxiliar para relatórios (a conversão do Google Ads
+  // dispara apenas na página /obrigado, após compra confirmada)
   window.gtag("event", "telegram_click", {
     channel_slug: slug,
     channel_type: type,

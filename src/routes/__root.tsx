@@ -15,7 +15,6 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/hooks/useAuth";
-import { TelegramConversionTracker } from "@/components/TelegramConversionTracker";
 
 function NotFoundComponent() {
   return (
@@ -155,7 +154,6 @@ function RootComponent() {
           <Footer />
         </div>
         <Toaster position="top-center" richColors />
-        <TelegramConversionTracker />
       </AuthProvider>
     </QueryClientProvider>
   );
