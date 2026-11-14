@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { TELEGRAM_CONVERSION_SEND_TO } from "@/lib/analytics";
@@ -30,17 +30,16 @@ function ObrigadoPage() {
   });
   const s = data ?? THANK_YOU_DEFAULTS;
 
-  useEffect(() => {
+  const fireConversion = () => {
     // Admin preview (?preview=1) must not count as a sale.
     if (fired.current || preview) return;
+    if (typeof window.gtag !== "function") return;
     fired.current = true;
-    if (typeof window.gtag === "function") {
-      window.gtag("event", "conversion", {
-        send_to: TELEGRAM_CONVERSION_SEND_TO,
-        transport_type: "beacon",
-      });
-    }
-  }, [preview]);
+    window.gtag("event", "conversion", {
+      send_to: TELEGRAM_CONVERSION_SEND_TO,
+      transport_type: "beacon",
+    });
+  };
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">
@@ -53,6 +52,7 @@ function ObrigadoPage() {
             <a
               href={s.button_url}
               rel="noopener"
+              onClick={fireConversion}
               className="inline-flex items-center justify-center rounded-xl bg-gradient-hero px-6 py-3 text-sm font-semibold text-primary-foreground"
             >
               {s.button_label}
