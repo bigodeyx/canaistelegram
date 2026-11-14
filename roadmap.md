@@ -36,3 +36,10 @@
 - [x] Remover números estimados e promessas sem comprovação da inicial.
 - [x] Melhorar /grupos com busca, categorias, ordenação e informações honestas, sem novas páginas.
 - [x] Conferir dados reais, busca, ordenação, telas pequenas e nove testes; abertura de uma comunidade levou ao login na prévia, sem confirmação do convite final.
+
+# Página de obrigado e conversão do Google Ads
+
+- [x] Criar telegruposbrasil.com/obrigado com conversão do Google Ads disparada ao clicar no botão do produto.
+- [x] Permitir editar título, mensagem, texto e link do botão no painel do administrador.
+- [x] Conferir na prévia: link https://t.me/ruadaputaria salvo, botão visível e conversão contada apenas no clique.
+- [ ] Publicar para a página e a contagem de vendas valerem no site público.
