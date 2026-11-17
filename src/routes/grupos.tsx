@@ -19,7 +19,7 @@ const searchSchema = z.object({
 
 const URL = "https://telegruposbrasil.com/grupos";
 
-const TOP_TITLE = "Grupos Telegram Brasil | Links por Categoria — GruposTelegram";
+const TOP_TITLE = "Grupos Telegram | Links por Categoria — GruposTelegram";
 const TOP_DESCRIPTION =
   "Encontre grupos de Telegram por tema. Compare descrições, veja os mais votados e os mais recentes e escolha uma comunidade para entrar pelo link de convite.";
 
@@ -109,7 +109,7 @@ function GruposPage() {
   const [q, setQ] = useState("");
 
   const [category, setCategory] = useState("");
-  const heading = sort === "new" ? "Grupos e canais do Telegram recentes" : sort === "popular" ? "Grupos e canais do Telegram mais acessados" : "Grupos Telegram Brasil";
+  const heading = sort === "new" ? "Grupos e canais do Telegram recentes" : sort === "popular" ? "Grupos e canais do Telegram mais acessados" : "Grupos Telegram";
   const subheading = "Escolha pelo tema, compare as informações e abra o convite da comunidade. A lista reúne grupos e canais; os votos e acessos são registrados neste diretório.";
 
   const { data: groups, isLoading, isError, refetch } = useQuery({
