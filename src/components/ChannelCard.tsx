@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Send } from "lucide-react";
+import { Eye, Send, ThumbsUp } from "lucide-react";
 
 export type ChannelCardData = {
   slug: string;
@@ -57,6 +57,14 @@ export function ChannelCard({ c }: { c: ChannelCardData }) {
         {c.category && (
           <p className="text-xs text-muted-foreground">{c.category.name}</p>
         )}
+        <p className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1" title="Votos no diretório">
+            <ThumbsUp className="h-3 w-3" aria-hidden /> {c.votes_up ?? 0}
+          </span>
+          <span className="inline-flex items-center gap-1" title="Visitas no site">
+            <Eye className="h-3 w-3" aria-hidden /> {c.views ?? 0}
+          </span>
+        </p>
       </div>
 
       {/* CTA */}

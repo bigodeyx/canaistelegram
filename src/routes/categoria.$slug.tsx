@@ -114,7 +114,9 @@ function CategoriaPage() {
         .select("*, category:categories(name,slug)")
         .eq("status", "approved")
         .eq("category_id", cat!.id)
-        .order("votes_up", { ascending: false });
+        .order("votes_up", { ascending: false })
+        .order("views", { ascending: false })
+        .order("title", { ascending: true });
       if (error) throw error;
       return data;
     },

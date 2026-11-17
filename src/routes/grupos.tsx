@@ -8,6 +8,7 @@ import { Search, Users, Plus } from "lucide-react";
 import { useState } from "react";
 import { useWebMCP } from "use-webmcp-tool";
 import { runWebMCPTool } from "@/lib/webmcp-telemetry";
+import { applyOrder } from "@/lib/channel-sort";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 
@@ -122,13 +123,7 @@ function GruposPage() {
         .eq("type", "group")
         .eq("is_adult", false);
 
-      if (sort === "top") {
-        query = query.order("votes_up", { ascending: false });
-      } else if (sort === "new") {
-        query = query.order("created_at", { ascending: false });
-      } else {
-        query = query.order("views", { ascending: false });
-      }
+      query = applyOrder(query, sort === "new" || sort === "popular" ? sort : "top");
 
       const { data, error } = await query.limit(60);
       if (error) throw error;

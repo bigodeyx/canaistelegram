@@ -113,6 +113,8 @@ function CanaisPage() {
         .eq("type", "channel")
         .eq("is_adult", false)
         .order("votes_up", { ascending: false })
+        .order("views", { ascending: false })
+        .order("title", { ascending: true })
         .limit(60);
       if (error) throw error;
       return data;

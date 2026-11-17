@@ -77,6 +77,8 @@ function HomePage() {
         .eq("status", "approved")
         .eq("is_adult", false)
         .order("votes_up", { ascending: false })
+        .order("views", { ascending: false })
+        .order("title", { ascending: true })
         .limit(8);
       if (error) throw error;
       return data;
@@ -94,6 +96,7 @@ function HomePage() {
         .eq("status", "approved")
         .eq("is_adult", false)
         .order("created_at", { ascending: false })
+        .order("votes_up", { ascending: false })
         .limit(8);
       if (error) throw error;
       return data;
