@@ -43,3 +43,8 @@
 - [x] Permitir editar título, mensagem, texto e link do botão no painel do administrador.
 - [x] Conferir na prévia: link https://t.me/ruadaputaria salvo, botão visível e conversão contada apenas no clique.
 - [ ] Publicar para a página e a contagem de vendas valerem no site público.
+
+# Rankings do diretório com canais (17/11/2026)
+
+- [x] Incluir canais aprovados que não são +18 em Mais votados, Mais recentes e Mais acessados; grupos +18 seguem fora das listas públicas.
+- [x] Testar a regra de seleção, conferir a ordem real das três listas na prévia e confirmar que nenhum card +18 aparece nelas.

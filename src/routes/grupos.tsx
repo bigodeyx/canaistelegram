@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useWebMCP } from "use-webmcp-tool";
 import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import { applyOrder } from "@/lib/channel-sort";
+import { PUBLIC_RANKING_LIMIT, publicRankingRows } from "@/lib/directory-list";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 
@@ -34,7 +35,7 @@ const FAQS = [
   { question: "Como achar grupos no Telegram por tema?", answer: "No GruposTelegram, escolha uma categoria ou busque pelo nome e pela descrição na lista exibida. Abra a página da comunidade para consultar suas informações e o link de convite." },
   { question: "Como entrar em um grupo do Telegram?", answer: "Abra a página do grupo e siga o link de convite para o Telegram. A entrada depende das regras da comunidade: pode exigir aprovação de um administrador, e um convite pode expirar." },
   { question: "Preciso pagar para usar este diretório?", answer: "Consultar as listas e abrir os links de convite no GruposTelegram é gratuito. Cada comunidade define suas próprias condições; confira a descrição e as regras antes de entrar." },
-  { question: "Qual a diferença entre grupo e canal?", answer: "Grupos são voltados à conversa entre participantes, conforme as permissões dos administradores. Canais são voltados à publicação de conteúdo. Esta página lista grupos; a lista de canais está na seção Canais." },
+  { question: "Qual a diferença entre grupo e canal?", answer: "Grupos são voltados à conversa entre participantes, conforme as permissões dos administradores. Canais são voltados à publicação de conteúdo. Esta página reúne os dois; quem procura só por canais pode usar a seção Canais." },
   { question: "Como os grupos são ordenados?", answer: "Mais votados usa os votos recebidos no diretório. Mais recentes usa a data de cadastro. Mais acessados usa as visualizações registradas no site, não a quantidade de membros no Telegram." },
   { question: "Os convites são garantidos ou os grupos são seguros?", answer: "Não há garantia de que um convite continue ativo ou de que todas as mensagens de uma comunidade sejam seguras. Não compartilhe senhas, códigos de acesso ou dados financeiros. Se encontrar um problema, use a opção de denúncia na página da comunidade." },
 ];
@@ -108,8 +109,8 @@ function GruposPage() {
   const [q, setQ] = useState("");
 
   const [category, setCategory] = useState("");
-  const heading = sort === "new" ? "Grupos do Telegram recentes" : sort === "popular" ? "Grupos do Telegram mais acessados" : "Grupos de Telegram Brasil";
-  const subheading = "Escolha pelo tema, compare as informações e abra o convite da comunidade. Os votos e acessos são registrados neste diretório.";
+  const heading = sort === "new" ? "Grupos e canais do Telegram recentes" : sort === "popular" ? "Grupos e canais do Telegram mais acessados" : "Grupos de Telegram Brasil";
+  const subheading = "Escolha pelo tema, compare as informações e abra o convite da comunidade. A lista reúne grupos e canais; os votos e acessos são registrados neste diretório.";
 
   const { data: groups, isLoading, isError, refetch } = useQuery({
     queryKey: ["grupos-all", sort],
@@ -120,14 +121,13 @@ function GruposPage() {
         .from("channels")
         .select("*, category:categories(name,slug)")
         .eq("status", "approved")
-        .eq("type", "group")
         .eq("is_adult", false);
 
       query = applyOrder(query, sort === "new" || sort === "popular" ? sort : "top");
 
-      const { data, error } = await query.limit(60);
+      const { data, error } = await query.limit(PUBLIC_RANKING_LIMIT);
       if (error) throw error;
-      return data;
+      return publicRankingRows(data);
     },
   });
 
@@ -140,7 +140,7 @@ function GruposPage() {
 
   useWebMCP({
     name: "list_visible_groups",
-    description: "List the Telegram groups currently shown on this page, respecting the search and category filter.",
+    description: "List the Telegram groups and channels currently shown on this page, respecting the search and category filter.",
     annotations: { readOnlyHint: true, untrustedContentHint: true },
     execute: () => runWebMCPTool("list_visible_groups", () => {
       if (isLoading) return "Groups are still loading.";
@@ -193,9 +193,9 @@ function GruposPage() {
 
       <section className="mt-8">
         <h2 className="font-display text-2xl font-bold">
-          {sort === "new" ? "Cadastros mais recentes" : sort === "popular" ? "Grupos mais acessados" : "Grupos mais votados"} {isLoading || isError ? "" : `(${filtered.length})`}
+          {sort === "new" ? "Cadastros mais recentes" : sort === "popular" ? "Mais acessados" : "Mais votados"} {isLoading || isError ? "" : `(${filtered.length})`}
         </h2>
-        {isError && <div role="alert" className="mt-6 flex flex-wrap items-center gap-4 text-muted-foreground"><p>Não foi possível carregar os grupos.</p><Button variant="outline" onClick={() => refetch()}>Tentar novamente</Button></div>}
+        {isError && <div role="alert" className="mt-6 flex flex-wrap items-center gap-4 text-muted-foreground"><p>Não foi possível carregar a lista.</p><Button variant="outline" onClick={() => refetch()}>Tentar novamente</Button></div>}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {isLoading ? (
             <ChannelGridSkeleton count={6} />
@@ -205,7 +205,7 @@ function GruposPage() {
         </div>
         {!isLoading && !isError && filtered.length === 0 && (
           <div className="mt-12 rounded-2xl border border-border bg-secondary/30 p-10 text-center">
-            <p className="text-muted-foreground">Nenhum grupo corresponde aos filtros desta lista.</p>
+            <p className="text-muted-foreground">Nenhum grupo ou canal corresponde aos filtros desta lista.</p>
             {(q || category) && <Button variant="outline" className="mt-4" onClick={() => { setQ(""); setCategory(""); }}>Limpar filtros</Button>}
           </div>
         )}
