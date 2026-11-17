@@ -41,12 +41,36 @@ export function trackTelegramClick({
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
 
   // Evento auxiliar para relatórios (a conversão do Google Ads
-  // dispara apenas na página /obrigado, após compra confirmada)
+  // dispara também no clique em "Entrar no grupo/canal")
   window.gtag("event", "telegram_click", {
     channel_slug: slug,
     channel_type: type,
     channel_category: category,
     destination_url: destinationUrl,
+    transport_type: "beacon",
+  });
+}
+
+type JoinConversionDetails = {
+  slug?: string;
+  type?: string;
+  category?: string;
+};
+
+// Conversão do Google Ads disparada quando a pessoa clica em
+// "Entrar no grupo/canal" — sinal de interesse, não de venda.
+export function trackTelegramJoinConversion({
+  slug,
+  type,
+  category,
+}: JoinConversionDetails = {}) {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+
+  window.gtag("event", "conversion", {
+    send_to: TELEGRAM_CONVERSION_SEND_TO,
+    channel_slug: slug,
+    channel_type: type,
+    channel_category: category,
     transport_type: "beacon",
   });
 }

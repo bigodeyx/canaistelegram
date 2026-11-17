@@ -7,6 +7,7 @@ import { AgeGate } from "@/components/AgeGate";
 import { ChannelCard } from "@/components/ChannelCard";
 import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
 import { buildChannelFaqs, buildChannelMetaDescription, faqJsonLd } from "@/lib/channel-seo";
+import { trackTelegramJoinConversion } from "@/lib/analytics";
 
 import { ArrowLeft, ExternalLink, Eye, ThumbsUp, ThumbsDown, Megaphone, Users, Calendar } from "lucide-react";
 
@@ -234,6 +235,13 @@ function CanalPage() {
             target="_blank"
             rel="noopener noreferrer nofollow"
             data-channel-slug={slug}
+            onClick={() =>
+              trackTelegramJoinConversion({
+                slug,
+                type: c.type,
+                category: c.category?.name ?? null,
+              })
+            }
             className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-hero px-6 py-4 text-base font-semibold text-primary-foreground shadow-glow transition hover:opacity-95 sm:w-auto"
           >
             Entrar no {c.type === "group" ? "grupo" : "canal"} <ExternalLink className="h-4 w-4" />
