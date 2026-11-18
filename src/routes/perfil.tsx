@@ -1,3 +1,4 @@
+import { QRCodeSVG } from "qrcode.react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -325,7 +326,7 @@ function PerfilPage() {
               ) : (
                 <>
                   <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-center"><p className="font-semibold">Aguardando pagamento Pix</p><p className="mt-1 text-sm text-muted-foreground">O status é atualizado automaticamente.</p></div>
-                  {qrImage && <div className="flex justify-center"><img src={qrImage} alt="QR Code para pagamento Pix" className="h-56 w-56 rounded-lg border border-border p-2" /></div>}
+                  {qrImage ? <div className="flex justify-center"><img src={qrImage} alt="QR Code para pagamento Pix" className="h-56 w-56 rounded-lg border border-border p-2" /></div> : payment?.pixCode ? <div className="flex justify-center"><div className="rounded-lg border border-border bg-background p-3" style={{ background: "#fff" }}><QRCodeSVG value={payment.pixCode} size={208} aria-label="QR Code para pagamento Pix" /></div></div> : null}
                   {payment.pixCode && <div className="space-y-2"><Label htmlFor="pix-code">Pix copia e cola</Label><div className="flex gap-2"><Input id="pix-code" readOnly value={payment.pixCode} /><Button type="button" variant="outline" size="icon" aria-label="Copiar código Pix" onClick={() => { navigator.clipboard.writeText(payment.pixCode ?? ""); toast.success("Código Pix copiado"); }}><Copy /></Button></div></div>}
                   {!payment.pixCode && !qrImage && <p className="text-sm text-destructive">O gateway não retornou os dados visuais do Pix. Tente gerar uma nova cobrança.</p>}
                 </>

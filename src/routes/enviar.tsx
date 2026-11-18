@@ -1,3 +1,4 @@
+import { QRCodeSVG } from "qrcode.react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -345,8 +346,10 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
         </p>
         <div className="mt-8 rounded-3xl border border-border bg-card p-6">
           <p className="text-2xl font-bold text-primary">R$ {(pix.amountCents / 100).toFixed(2).replace(".", ",")}</p>
-          {pix.pixQrCode && (
+          {pix.pixQrCode && (pix.pixQrCode.startsWith("data:") || pix.pixQrCode.startsWith("http")) ? (
             <img src={pix.pixQrCode} alt="QR Code Pix" className="mx-auto mt-4 h-56 w-56 rounded-xl border border-border" />
+          ) : pix.pixCode && (
+            <div className="mx-auto mt-4 w-fit rounded-xl border border-border p-3" style={{ background: "#fff" }}><QRCodeSVG value={pix.pixCode} size={208} aria-label="QR Code Pix" /></div>
           )}
           {pix.pixCode && (
             <button
