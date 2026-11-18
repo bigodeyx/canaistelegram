@@ -1,6 +1,6 @@
 # Project conventions
 
-- Keep the WiinPay v2 payment adapter on the existing transaction API contract and normalize provider statuses to lowercase before activation; retain legacy secret names and the webhook URL to avoid breaking configured callbacks.
+- Use WiinPay v2 /payment/create (api_key in JSON, value in reais) and /payment/list/{paymentId} (Bearer authentication), not the legacy transaction API; normalize statuses and retain legacy secret names and the webhook URL to preserve configured callbacks.
 
 - Keep thematic landing content in the shared landing catalogue and render it through the dynamic public route, so each topic has one canonical page.
 - Apply landing relevance and audience filters through the pure landing-selection module; never fill a thematic list with unrelated entries or relax its audience filters to hide an empty result.

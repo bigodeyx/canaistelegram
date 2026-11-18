@@ -1,5 +1,5 @@
-// WiinPay v2 uses the existing transaction contract; retain legacy secret names.
-const API_BASE = "https://api-v2.wiinpay.com.br/api/public/v1";
+// WiinPay payment API; retain legacy secret names for configured credentials.
+const API_BASE = "https://api-v2.wiinpay.com.br";
 
 export const BOOST_PRICE_CENTS = 2990;
 export const BOOST_DAYS = 30;
@@ -8,10 +8,6 @@ function token() {
   const t = process.env["WOLFPAY_API_TOKEN"];
   if (!t) throw new Error("WOLFPAY_API_TOKEN não configurado");
   return t;
-}
-
-function onlyDigits(v: string) {
-  return (v || "").replace(/\D/g, "");
 }
 
 export type PixResult = {
@@ -38,7 +34,8 @@ export function extractPix(raw: any): PixResult {
   const qrBase64 = pick(data, ["pix.qr_code_base64", "qr_code_base64"]);
   return {
     transactionHash:
-      pick(data, ["hash", "transaction_hash", "id", "transaction.hash"]) ?? "",
+      pick(data, ["paymentId", "payment_id", "id", "hash", "transaction_hash", "transaction.hash"]) ??
+      (typeof data?.id === "number" ? String(data.id) : ""),
     pixCode: pick(data, [
       "pix.pix_qr_code",
       "pix.qr_code",
@@ -47,6 +44,8 @@ export function extractPix(raw: any): PixResult {
       "qr_code",
       "pix.copy_paste",
       "pix_code",
+      "pixCode",
+      "brcode",
     ]),
     pixQrCode:
       pick(data, [
@@ -70,34 +69,15 @@ export async function createPixTransaction(input: {
   customer: { name: string; email: string; document: string; phone: string };
 }): Promise<PixResult> {
   const body: Record<string, unknown> = {
-    amount: input.amountCents,
-    payment_method: "pix",
-    customer: {
-      name: input.customer.name,
-      email: input.customer.email,
-      phone_number: onlyDigits(input.customer.phone),
-      document: onlyDigits(input.customer.document),
-    },
-    cart: [
-      {
-        title: input.title,
-        cover: null,
-        price: input.amountCents,
-        quantity: 1,
-        operation_type: 1,
-        tangible: false,
-        ...(process.env["WOLFPAY_PRODUCT_HASH"]
-          ? { product_hash: process.env["WOLFPAY_PRODUCT_HASH"] }
-          : {}),
-      },
-    ],
-    expire_in_days: 1,
-    transaction_origin: "api",
-    postback_url: input.postbackUrl,
+    api_key: token(),
+    value: input.amountCents / 100,
+    name: input.customer.name,
+    email: input.customer.email,
+    description: input.title,
+    webhook_url: input.postbackUrl,
   };
-  if (process.env["WOLFPAY_OFFER_HASH"]) body["offer_hash"] = process.env["WOLFPAY_OFFER_HASH"];
 
-  const res = await fetch(`${API_BASE}/transactions?api_token=${encodeURIComponent(token())}`, {
+  const res = await fetch(`${API_BASE}/payment/create`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(body),
@@ -114,12 +94,12 @@ export async function createPixTransaction(input: {
   if (!res.ok) {
     console.error("WiinPay create transaction failed", res.status);
     throw new Error(
-      json?.message || "Não foi possível gerar o Pix agora. Tente novamente em instantes.",
+      "Não foi possível gerar o Pix agora. Tente novamente em instantes.",
     );
   }
 
   const parsed = extractPix(json);
-  if (!parsed.transactionHash) {
+  if (!parsed.transactionHash || (!parsed.pixCode && !parsed.pixQrCode)) {
     console.error("WiinPay response sem hash");
     throw new Error("Resposta inesperada do gateway de pagamento.");
   }
@@ -128,8 +108,8 @@ export async function createPixTransaction(input: {
 
 export async function getTransaction(hash: string): Promise<PixResult | null> {
   const res = await fetch(
-    `${API_BASE}/transactions/${encodeURIComponent(hash)}?api_token=${encodeURIComponent(token())}`,
-    { headers: { Accept: "application/json" } },
+    `${API_BASE}/payment/list/${encodeURIComponent(hash)}`,
+    { headers: { Accept: "application/json", Authorization: `Bearer ${token()}` } },
   );
   if (!res.ok) {
     console.error("WiinPay get transaction failed", res.status);

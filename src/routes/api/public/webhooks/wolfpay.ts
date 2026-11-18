@@ -12,12 +12,14 @@ export const Route = createFileRoute("/api/public/webhooks/wolfpay")({
         }
 
         const hash: unknown =
+          payload?.paymentId ?? payload?.payment_id ?? payload?.id ??
+          payload?.data?.paymentId ?? payload?.data?.payment_id ?? payload?.data?.id ??
           payload?.transaction_hash ?? payload?.hash ?? payload?.data?.hash;
         if (typeof hash !== "string" || hash.length < 4) {
           return new Response("Missing transaction hash", { status: 400 });
         }
 
-        // Never trust the webhook body: re-check the transaction with WolfPay.
+        // Never trust the webhook body: re-check the payment with WiinPay.
         const { activateBoostByHash } = await import("@/lib/boost.server");
         const activated = await activateBoostByHash(hash);
         return Response.json({ ok: true, activated });

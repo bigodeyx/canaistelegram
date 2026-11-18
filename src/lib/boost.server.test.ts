@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { extractPix, getTransaction } from "./boost.server";
+import { createPixTransaction, extractPix, getTransaction } from "./boost.server";
 
 test("WiinPay PAID is normalized to the stored paid status", () => {
   assert.equal(extractPix({ data: { hash: "payment-123", status: "PAID" } }).status, "paid");
@@ -14,18 +14,48 @@ test("pending payments are not treated as paid", () => {
   assert.equal(extractPix({ status: "PENDING" }).status, "pending");
 });
 
-test("transaction verification uses the WiinPay v2 host and existing API path", async () => {
+test("payment verification uses WiinPay v2 payment/list and Bearer authentication", async () => {
   const originalFetch = globalThis.fetch;
   const originalToken = process.env["WOLFPAY_API_TOKEN"];
   process.env["WOLFPAY_API_TOKEN"] = "test-only-token";
-  globalThis.fetch = async (input) => {
+  globalThis.fetch = async (input, init) => {
     const url = new URL(String(input));
     assert.equal(url.origin, "https://api-v2.wiinpay.com.br");
-    assert.equal(url.pathname, "/api/public/v1/transactions/payment-123");
+    assert.equal(url.pathname, "/payment/list/payment-123");
+    assert.equal(url.search, "");
+    assert.equal(new Headers(init?.headers).get("Authorization"), "Bearer test-only-token");
     return Response.json({ data: { hash: "payment-123", status: "PAID" } });
   };
   try {
     assert.equal((await getTransaction("payment-123"))?.status, "paid");
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalToken === undefined) delete process.env["WOLFPAY_API_TOKEN"];
+    else process.env["WOLFPAY_API_TOKEN"] = originalToken;
+  }
+});
+
+test("create uses payment/create with api_key and R$29.90, not legacy cent values", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalToken = process.env["WOLFPAY_API_TOKEN"];
+  process.env["WOLFPAY_API_TOKEN"] = "test-only-token";
+  globalThis.fetch = async (input, init) => {
+    assert.equal(String(input), "https://api-v2.wiinpay.com.br/payment/create");
+    assert.equal(init?.method, "POST");
+    assert.deepEqual(JSON.parse(String(init?.body)), {
+      api_key: "test-only-token", value: 29.9, name: "Test Customer",
+      email: "test@example.com", description: "Impulsionamento",
+      webhook_url: "https://telegruposbrasil.com/api/public/webhooks/wolfpay",
+    });
+    return Response.json({ paymentId: "payment-123", pixCode: "test-pix-code", status: "PENDING" }, { status: 201 });
+  };
+  try {
+    const result = await createPixTransaction({ amountCents: 2990, title: "Impulsionamento",
+      postbackUrl: "https://telegruposbrasil.com/api/public/webhooks/wolfpay",
+      customer: { name: "Test Customer", email: "test@example.com", document: "12345678901", phone: "11999999999" },
+    });
+    assert.equal(result.transactionHash, "payment-123");
+    assert.equal(result.pixCode, "test-pix-code");
   } finally {
     globalThis.fetch = originalFetch;
     if (originalToken === undefined) delete process.env["WOLFPAY_API_TOKEN"];

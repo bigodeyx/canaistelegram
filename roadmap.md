@@ -52,4 +52,5 @@
 # Troca do serviço de pagamentos (18/11/2026)
 
 - [x] Trocar o host para api-v2.wiinpay.com.br e reconhecer PAID como paid, mantendo o contrato atual conforme orientação de Lucas.
-- [ ] Validar pagamento real e credenciais na WiinPay v2; os PDFs descrevem api.wiinpay.com.br/payment/create e /payment/list, não o contrato v2 informado.
+- [ ] Corrigir criação e consulta para /payment/create e /payment/list no host v2, conforme documentação e confirmação do suporte.
+- [ ] Validar geração real do Pix, exibição do QR e consulta do pagamento com as credenciais configuradas.
