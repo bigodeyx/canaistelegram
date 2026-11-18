@@ -52,5 +52,6 @@
 # Troca do serviço de pagamentos (18/11/2026)
 
 - [x] Trocar o host para api-v2.wiinpay.com.br e reconhecer PAID como paid, mantendo o contrato atual conforme orientação de Lucas.
-- [ ] Corrigir criação e consulta para /payment/create e /payment/list no host v2, conforme documentação e confirmação do suporte.
-- [ ] Validar geração real do Pix, exibição do QR e consulta do pagamento com as credenciais configuradas.
+- [x] Corrigir criação e consulta para /payment/create e /payment/list no host v2, conforme documentação e confirmação do suporte; cinco testes passaram.
+- [x] Esclarecer que o pagamento usa WiinPay; o nome antigo identifica apenas a configuração preservada da chave.
+- [ ] Validar geração real do Pix, exibição do QR e consulta do pagamento: WiinPay responde 422 “Chave API inválida” com a credencial atual; precisa da chave válida da WiinPay.
