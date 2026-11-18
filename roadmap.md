@@ -48,3 +48,8 @@
 
 - [x] Incluir canais aprovados que não são +18 em Mais votados, Mais recentes e Mais acessados; grupos +18 seguem fora das listas públicas.
 - [x] Testar a regra de seleção, conferir a ordem real das três listas na prévia e confirmar que nenhum card +18 aparece nelas.
+
+# Troca do serviço de pagamentos (18/11/2026)
+
+- [ ] Substituir a integração WolfPay no Pix de impulsionamento, preservando pedidos existentes; aguarda nome e documentação do novo serviço.
+- [ ] Configurar as credenciais com segurança e testar geração do Pix, confirmação e ativação do destaque; depende da integração e do acesso ao novo serviço.
