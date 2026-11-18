@@ -14,6 +14,39 @@ test("pending payments are not treated as paid", () => {
   assert.equal(extractPix({ status: "PENDING" }).status, "pending");
 });
 
+test("payment/list nests the paid payment under data.payment", () => {
+  const raw = {
+    data: {
+      message: "Seu pagamento foi encontrado com sucesso.",
+      payment: {
+        paymentId: "e5687f4692be4f1b920bfe689a6a00c3",
+        pixCode: "00020101021226810014br.gov.bcb.pix2559qr.woovi.com/qr/v2/cob/7f4f9516",
+        status: "PAID",
+      },
+    },
+  };
+  const parsed = extractPix(raw);
+  assert.equal(parsed.transactionHash, "e5687f4692be4f1b920bfe689a6a00c3");
+  assert.equal(parsed.pixCode, "00020101021226810014br.gov.bcb.pix2559qr.woovi.com/qr/v2/cob/7f4f9516");
+  assert.equal(parsed.status, "paid");
+});
+
+test("payment/list nests a pending payment without marking it paid", () => {
+  const raw = {
+    data: {
+      message: "Seu pagamento foi encontrado com sucesso.",
+      payment: {
+        paymentId: "e5687f4692be4f1b920bfe689a6a00c3",
+        pixCode: "00020101021226810014br.gov.bcb.pix2559qr.woovi.com/qr/v2/cob/7f4f9516",
+        status: "PENDING",
+      },
+    },
+  };
+  const parsed = extractPix(raw);
+  assert.equal(parsed.transactionHash, "e5687f4692be4f1b920bfe689a6a00c3");
+  assert.equal(parsed.status, "pending");
+});
+
 test("payment verification uses WiinPay v2 payment/list and Bearer authentication", async () => {
   const originalFetch = globalThis.fetch;
   const originalToken = process.env["WOLFPAY_API_TOKEN"];

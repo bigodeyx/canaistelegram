@@ -1,3 +1,11 @@
+# Pagamento Pix da WiinPay
+
+- [x] Corrigir as rotas da API para payment/create e payment/list conforme a documentação.
+- [x] Cadastrar a chave válida da WiinPay e confirmar que o Pix é gerado.
+- [x] Reconhecer o pagamento confirmado no formato payment/list (status aninhado em data.payment).
+- [x] Testar o fluxo na prévia: QR Code e copia e cola aparecem e o Pix é criado de verdade.
+- [ ] Publicar e confirmar uma venda real puxada pelo botão da página de obrigado.
+
 # Melhorias de conteúdo para busca
 
 - [x] Pesquisar demanda no Brasil e conferir páginas existentes.

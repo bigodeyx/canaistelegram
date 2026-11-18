@@ -27,7 +27,11 @@ function pick(obj: any, paths: string[]): string | null {
 }
 
 export function extractPix(raw: any): PixResult {
-  const data = raw?.data ?? raw;
+  let data = raw?.data ?? raw;
+  // payment/list nests the payment object: { data: { message, payment: { ... } } }
+  if (data && typeof data === "object" && data.payment && typeof data.payment === "object") {
+    data = data.payment;
+  }
   const rawStatus =
     (pick(data, ["payment_status", "status", "transaction_status"]) ?? "pending").toLowerCase();
   const status = ["paid", "approved", "completed"].includes(rawStatus) ? "paid" : rawStatus;
