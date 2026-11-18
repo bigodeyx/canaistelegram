@@ -1,5 +1,7 @@
 # Project conventions
 
+- Keep the WiinPay v2 payment adapter on the existing transaction API contract and normalize provider statuses to lowercase before activation; retain legacy secret names and the webhook URL to avoid breaking configured callbacks.
+
 - Keep thematic landing content in the shared landing catalogue and render it through the dynamic public route, so each topic has one canonical page.
 - Apply landing relevance and audience filters through the pure landing-selection module; never fill a thematic list with unrelated entries or relax its audience filters to hide an empty result.
 - Keep canonical URLs on leaf routes using the user-requested public origin; page titles belong in the route's meta array. Canonicals, Open Graph URLs, structured data and sitemap/robots URLs must agree with that primary domain to avoid redirecting canonical targets.

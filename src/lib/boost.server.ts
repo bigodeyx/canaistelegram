@@ -1,5 +1,5 @@
-// Server-only helpers for the WolfPay Pix integration.
-const API_BASE = "https://api.wolfpayment.com.br/api/public/v1";
+// WiinPay v2 uses the existing transaction contract; retain legacy secret names.
+const API_BASE = "https://api-v2.wiinpay.com.br/api/public/v1";
 
 export const BOOST_PRICE_CENTS = 2990;
 export const BOOST_DAYS = 30;
@@ -33,7 +33,7 @@ function pick(obj: any, paths: string[]): string | null {
 export function extractPix(raw: any): PixResult {
   const data = raw?.data ?? raw;
   const rawStatus =
-    pick(data, ["payment_status", "status", "transaction_status"]) ?? "pending";
+    (pick(data, ["payment_status", "status", "transaction_status"]) ?? "pending").toLowerCase();
   const status = ["paid", "approved", "completed"].includes(rawStatus) ? "paid" : rawStatus;
   const qrBase64 = pick(data, ["pix.qr_code_base64", "qr_code_base64"]);
   return {
@@ -112,7 +112,7 @@ export async function createPixTransaction(input: {
   }
 
   if (!res.ok) {
-    console.error("WolfPay create transaction failed", res.status, text.slice(0, 500));
+    console.error("WiinPay create transaction failed", res.status);
     throw new Error(
       json?.message || "Não foi possível gerar o Pix agora. Tente novamente em instantes.",
     );
@@ -120,7 +120,7 @@ export async function createPixTransaction(input: {
 
   const parsed = extractPix(json);
   if (!parsed.transactionHash) {
-    console.error("WolfPay response sem hash", text.slice(0, 500));
+    console.error("WiinPay response sem hash");
     throw new Error("Resposta inesperada do gateway de pagamento.");
   }
   return parsed;
@@ -132,7 +132,7 @@ export async function getTransaction(hash: string): Promise<PixResult | null> {
     { headers: { Accept: "application/json" } },
   );
   if (!res.ok) {
-    console.error("WolfPay get transaction failed", res.status);
+    console.error("WiinPay get transaction failed", res.status);
     return null;
   }
   return extractPix(await res.json());

@@ -51,5 +51,5 @@
 
 # Troca do serviço de pagamentos (18/11/2026)
 
-- [ ] Substituir a integração WolfPay no Pix de impulsionamento, preservando pedidos existentes; aguarda nome e documentação do novo serviço.
-- [ ] Configurar as credenciais com segurança e testar geração do Pix, confirmação e ativação do destaque; depende da integração e do acesso ao novo serviço.
+- [x] Trocar o host para api-v2.wiinpay.com.br e reconhecer PAID como paid, mantendo o contrato atual conforme orientação de Lucas.
+- [ ] Validar pagamento real e credenciais na WiinPay v2; os PDFs descrevem api.wiinpay.com.br/payment/create e /payment/list, não o contrato v2 informado.
