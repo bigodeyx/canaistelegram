@@ -64,3 +64,9 @@
 - [x] Esclarecer que o pagamento usa WiinPay; o nome antigo identifica apenas a configuração preservada da chave.
 - [x] Conferir as duas imagens enviadas: confirmam /payment/create com api_key e valor em reais, e /payment/list/{paymentId} com Bearer; manter o host v2 solicitado pelo suporte.
 - [ ] Validar geração real do Pix, exibição do QR e consulta do pagamento: WiinPay responde 422 “Chave API inválida” com a credencial atual; precisa da chave válida da WiinPay.
+
+# Preço do impulsionamento (22/11/2026)
+
+- [x] Trocar o valor de R$ 29,90 para R$ 9,90 no pagamento e em todas as telas que mostram o preço.
+- [x] Rodar os sete testes do pagamento com o valor novo; todos passaram.
+- [ ] Publicar para o preço novo valer em telegruposbrasil.com.

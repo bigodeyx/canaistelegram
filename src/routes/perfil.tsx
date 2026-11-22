@@ -306,7 +306,7 @@ function PerfilPage() {
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Rocket className="h-5 w-5 text-success" /> Impulsionar item</DialogTitle>
-            <DialogDescription>Seu {boosting?.type === "group" ? "grupo" : "canal"} ficará em destaque por 30 dias após a confirmação do Pix. Valor único: <strong>R$ 29,90</strong>.</DialogDescription>
+            <DialogDescription>Seu {boosting?.type === "group" ? "grupo" : "canal"} ficará em destaque por 30 dias após a confirmação do Pix. Valor único: <strong>R$ 9,90</strong>.</DialogDescription>
           </DialogHeader>
           {!payment ? (
             <div className="space-y-4">
@@ -317,7 +317,7 @@ function PerfilPage() {
                 <div className="space-y-1.5"><Label htmlFor="boost-document">CPF</Label><Input id="boost-document" inputMode="numeric" placeholder="Somente números" value={boostForm.document} onChange={(e) => setBoostForm((current) => ({ ...current, document: e.target.value }))} /></div>
                 <div className="space-y-1.5"><Label htmlFor="boost-phone">Celular</Label><Input id="boost-phone" inputMode="tel" placeholder="(11) 99999-9999" value={boostForm.phone} onChange={(e) => setBoostForm((current) => ({ ...current, phone: e.target.value }))} /></div>
               </div>
-              <DialogFooter><Button type="button" variant="outline" onClick={() => setBoosting(null)}>Cancelar</Button><Button type="button" disabled={creatingBoost} onClick={handleBoost}>{creatingBoost ? <><Loader2 className="animate-spin" /> Gerando Pix...</> : <><Rocket /> Gerar Pix de R$ 29,90</>}</Button></DialogFooter>
+              <DialogFooter><Button type="button" variant="outline" onClick={() => setBoosting(null)}>Cancelar</Button><Button type="button" disabled={creatingBoost} onClick={handleBoost}>{creatingBoost ? <><Loader2 className="animate-spin" /> Gerando Pix...</> : <><Rocket /> Gerar Pix de R$ 9,90</>}</Button></DialogFooter>
             </div>
           ) : (
             <div className="space-y-5">

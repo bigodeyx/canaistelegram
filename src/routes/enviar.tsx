@@ -379,7 +379,7 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
             <Zap className="h-7 w-7" />
           </div>
           <h1 className="mt-4 font-display text-3xl font-bold">Ativação imediata + destaque</h1>
-          <p className="mt-2 text-muted-foreground">Preencha seus dados para gerar o Pix de R$ 29,90.</p>
+          <p className="mt-2 text-muted-foreground">Preencha seus dados para gerar o Pix de R$ 9,90.</p>
         </div>
         <form onSubmit={startCheckout} className="mt-8 space-y-4 rounded-3xl border border-border bg-card p-6 sm:p-8">
           <Field label="Nome completo" required>
@@ -395,7 +395,7 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
             <input value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} required minLength={10} maxLength={20} className="input" placeholder="11999999999" />
           </Field>
           <button disabled={loading} type="submit" className="w-full rounded-xl bg-gradient-hero px-6 py-4 text-base font-semibold text-primary-foreground shadow-glow transition hover:opacity-95 disabled:opacity-50">
-            {loading ? "Gerando Pix..." : "Gerar Pix de R$ 29,90"}
+            {loading ? "Gerando Pix..." : "Gerar Pix de R$ 9,90"}
           </button>
           <button type="button" onClick={() => setStep("choice")} className="w-full text-sm text-muted-foreground underline underline-offset-4">
             Voltar
@@ -430,7 +430,7 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
             <Zap className="h-5 w-5" />
           </div>
           <p className="mt-4 font-display text-lg font-bold">Ativar agora</p>
-          <p className="mt-1 text-3xl font-bold text-primary">R$ 29,90</p>
+          <p className="mt-1 text-3xl font-bold text-primary">R$ 9,90</p>
           <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
             <li>✓ No ar imediatamente, sem fila</li>
             <li>✓ 30 dias em destaque na home</li>

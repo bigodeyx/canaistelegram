@@ -68,7 +68,7 @@ test("payment verification uses WiinPay v2 payment/list and Bearer authenticatio
   }
 });
 
-test("create uses payment/create with api_key and R$29.90, not legacy cent values", async () => {
+test("create uses payment/create with api_key and R$9.90, not legacy cent values", async () => {
   const originalFetch = globalThis.fetch;
   const originalToken = process.env["WOLFPAY_API_TOKEN"];
   process.env["WOLFPAY_API_TOKEN"] = "test-only-token";
@@ -76,14 +76,14 @@ test("create uses payment/create with api_key and R$29.90, not legacy cent value
     assert.equal(String(input), "https://api-v2.wiinpay.com.br/payment/create");
     assert.equal(init?.method, "POST");
     assert.deepEqual(JSON.parse(String(init?.body)), {
-      api_key: "test-only-token", value: 29.9, name: "Test Customer",
+      api_key: "test-only-token", value: 9.9, name: "Test Customer",
       email: "test@example.com", description: "Impulsionamento",
       webhook_url: "https://telegruposbrasil.com/api/public/webhooks/wolfpay",
     });
     return Response.json({ paymentId: "payment-123", pixCode: "test-pix-code", status: "PENDING" }, { status: 201 });
   };
   try {
-    const result = await createPixTransaction({ amountCents: 2990, title: "Impulsionamento",
+    const result = await createPixTransaction({ amountCents: 990, title: "Impulsionamento",
       postbackUrl: "https://telegruposbrasil.com/api/public/webhooks/wolfpay",
       customer: { name: "Test Customer", email: "test@example.com", document: "12345678901", phone: "11999999999" },
     });

@@ -1,7 +1,7 @@
 // WiinPay payment API; retain legacy secret names for configured credentials.
 const API_BASE = "https://api-v2.wiinpay.com.br";
 
-export const BOOST_PRICE_CENTS = 2990;
+export const BOOST_PRICE_CENTS = 990;
 export const BOOST_DAYS = 30;
 
 function token() {
