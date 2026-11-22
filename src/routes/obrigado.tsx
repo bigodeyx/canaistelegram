@@ -24,8 +24,8 @@ function ObrigadoPage() {
   const { data } = useQuery({
     queryKey: ["thank-you-page"],
     queryFn: async () => {
-      const { data } = await supabase.from("thank_you_page").select("*").eq("id", 1).maybeSingle();
-      return data;
+      const { data } = await supabase.rpc("get_thank_you_page");
+      return data?.[0] ?? null;
     },
   });
   const s = data ?? THANK_YOU_DEFAULTS;

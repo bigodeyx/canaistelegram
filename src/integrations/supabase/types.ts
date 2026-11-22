@@ -296,6 +296,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_thank_you_page: {
+        Args: never
+        Returns: {
+          button_label: string
+          button_url: string
+          message: string
+          title: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -8,6 +8,13 @@
       "when": 1794661899545,
       "tag": "0000_thank_you_page_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795381003578,
+      "tag": "0001_restrict_thank_you_page_read",
+      "breakpoints": true
     }
   ]
 }
