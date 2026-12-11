@@ -1,11 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CategoryCard } from "@/components/CategoryCard";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Flame } from "lucide-react";
 
+const catsAllQuery = () => queryOptions({
+    queryKey: ["categories-all"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("categories").select("*").order("sort_order");
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export const Route = createFileRoute("/categorias")({
+  loader: ({ context }) => context.queryClient.prefetchQuery(catsAllQuery()),
   head: () => ({
     meta: [
       { title: "Todas as Categorias — CanaisTelegram" },
@@ -38,14 +48,7 @@ export const Route = createFileRoute("/categorias")({
 });
 
 function CategoriasPage() {
-  const { data: cats } = useQuery({
-    queryKey: ["categories-all"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("categories").select("*").order("sort_order");
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: cats } = useQuery(catsAllQuery());
 
   const sfw = (cats || []).filter((c) => !c.is_adult);
   const adult = (cats || []).filter((c) => c.is_adult);

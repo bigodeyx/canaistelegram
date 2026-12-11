@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { ChannelGridSkeleton } from "@/components/ChannelGridSkeleton";
@@ -50,10 +50,33 @@ function getMeta(sort: string) {
   return { title: TOP_TITLE, description: TOP_DESCRIPTION };
 }
 
+const gruposQuery = (sort: string) => queryOptions({
+    queryKey: ["grupos-all", sort],
+    retry: 1,
+    staleTime: 60_000,
+    queryFn: async () => {
+      let query = supabase
+        .from("channels")
+        .select("*, category:categories(name,slug)")
+        .eq("status", "approved")
+        .eq("is_adult", false);
+
+      query = applyOrder(query, sort === "new" || sort === "popular" ? sort : "top");
+
+      const { data, error } = await query.limit(PUBLIC_RANKING_LIMIT);
+      if (error) throw error;
+      return publicRankingRows(data);
+    },
+  });
+
 export const Route = createFileRoute("/grupos")({
+  
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => ({ sort: search.sort || "top" }),
-  loader: ({ deps }) => ({ ...getMeta(deps.sort), sort: deps.sort }),
+  loader: async ({ deps, context }) => {
+    await context.queryClient.prefetchQuery(gruposQuery(deps.sort));
+    return { ...getMeta(deps.sort), sort: deps.sort };
+  },
   head: ({ loaderData }) => {
     const { title, description } = loaderData || getMeta("top");
     return {
@@ -112,24 +135,7 @@ function GruposPage() {
   const heading = sort === "new" ? "Grupos e canais do Telegram recentes" : sort === "popular" ? "Grupos e canais do Telegram mais acessados" : "Grupos Telegram";
   const subheading = "Escolha pelo tema, compare as informações e abra o convite da comunidade. A lista reúne grupos e canais; os votos e acessos são registrados neste diretório.";
 
-  const { data: groups, isLoading, isError, refetch } = useQuery({
-    queryKey: ["grupos-all", sort],
-    retry: 1,
-    staleTime: 60_000,
-    queryFn: async () => {
-      let query = supabase
-        .from("channels")
-        .select("*, category:categories(name,slug)")
-        .eq("status", "approved")
-        .eq("is_adult", false);
-
-      query = applyOrder(query, sort === "new" || sort === "popular" ? sort : "top");
-
-      const { data, error } = await query.limit(PUBLIC_RANKING_LIMIT);
-      if (error) throw error;
-      return publicRankingRows(data);
-    },
-  });
+  const { data: groups, isLoading, isError, refetch } = useQuery(gruposQuery(sort));
 
   const categories = Array.from(new Map((groups || []).flatMap((group) => group.category ? [[group.category.slug, group.category.name] as const] : [])).entries());
   const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { CategoryCard } from "@/components/CategoryCard";
@@ -10,7 +10,81 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { directoryStats } from "@/lib/directory-stats";
 
+const catsQuery = () => queryOptions({
+    queryKey: ["categories"],
+    retry: 1,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("categories").select("*").order("sort_order");
+      if (error) throw error;
+      return data;
+    },
+  });
+const featuredQuery = () => queryOptions({
+    queryKey: ["featured"],
+    retry: 1,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("channels")
+        .select("*, category:categories(name,slug)")
+        .eq("status", "approved")
+        .eq("is_featured", true)
+        .eq("is_adult", false)
+        .or(`featured_until.is.null,featured_until.gt.${new Date().toISOString()}`)
+        .order("featured_until", { ascending: false, nullsFirst: false })
+        .order("votes_up", { ascending: false })
+        .limit(6);
+      if (error) throw error;
+      return data;
+    },
+  });
+const popularQuery = () => queryOptions({
+    queryKey: ["popular"],
+    retry: 1,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("channels")
+        .select("*, category:categories(name,slug)")
+        .eq("status", "approved")
+        .eq("is_adult", false)
+        .order("votes_up", { ascending: false })
+        .order("views", { ascending: false })
+        .order("title", { ascending: true })
+        .limit(8);
+      if (error) throw error;
+      return data;
+    },
+  });
+const recentQuery = () => queryOptions({
+    queryKey: ["recent"],
+    retry: 1,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("channels")
+        .select("*, category:categories(name,slug)")
+        .eq("status", "approved")
+        .eq("is_adult", false)
+        .order("created_at", { ascending: false })
+        .order("votes_up", { ascending: false })
+        .limit(8);
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export const Route = createFileRoute("/")({
+  loader: async ({ context }) => {
+    const qc = context.queryClient;
+    await Promise.all([
+      qc.prefetchQuery(catsQuery()),
+      qc.prefetchQuery(featuredQuery()),
+      qc.prefetchQuery(popularQuery()),
+      qc.prefetchQuery(recentQuery()),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram Atualizados" },
@@ -35,73 +109,13 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   const [q, setQ] = useState("");
 
-  const { data: cats } = useQuery({
-    queryKey: ["categories"],
-    retry: 1,
-    staleTime: 5 * 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("categories").select("*").order("sort_order");
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: cats } = useQuery(catsQuery());
 
-  const { data: featured } = useQuery({
-    queryKey: ["featured"],
-    retry: 1,
-    staleTime: 5 * 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("channels")
-        .select("*, category:categories(name,slug)")
-        .eq("status", "approved")
-        .eq("is_featured", true)
-        .eq("is_adult", false)
-        .or(`featured_until.is.null,featured_until.gt.${new Date().toISOString()}`)
-        .order("featured_until", { ascending: false, nullsFirst: false })
-        .order("votes_up", { ascending: false })
-        .limit(6);
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: featured } = useQuery(featuredQuery());
 
-  const { data: popular } = useQuery({
-    queryKey: ["popular"],
-    retry: 1,
-    staleTime: 5 * 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("channels")
-        .select("*, category:categories(name,slug)")
-        .eq("status", "approved")
-        .eq("is_adult", false)
-        .order("votes_up", { ascending: false })
-        .order("views", { ascending: false })
-        .order("title", { ascending: true })
-        .limit(8);
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: popular } = useQuery(popularQuery());
 
-  const { data: recent } = useQuery({
-    queryKey: ["recent"],
-    retry: 1,
-    staleTime: 5 * 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("channels")
-        .select("*, category:categories(name,slug)")
-        .eq("status", "approved")
-        .eq("is_adult", false)
-        .order("created_at", { ascending: false })
-        .order("votes_up", { ascending: false })
-        .limit(8);
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: recent } = useQuery(recentQuery());
 
   const { data: counts, isPending: countsPending, isError: countsError } = useQuery({
     queryKey: ["counts", "with-views"],

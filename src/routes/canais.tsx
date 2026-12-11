@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { ChannelGridSkeleton } from "@/components/ChannelGridSkeleton";
@@ -50,7 +50,28 @@ const FAQS = [
   },
 ];
 
+const canaisQuery = () => queryOptions({
+    queryKey: ["canais-all"],
+    retry: 1,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("channels")
+        .select("*, category:categories(name,slug)")
+        .eq("status", "approved")
+        .eq("type", "channel")
+        .eq("is_adult", false)
+        .order("votes_up", { ascending: false })
+        .order("views", { ascending: false })
+        .order("title", { ascending: true })
+        .limit(60);
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export const Route = createFileRoute("/canais")({
+  loader: ({ context }) => context.queryClient.prefetchQuery(canaisQuery()),
   head: () => ({
     meta: [
       { title: TITLE },
@@ -101,25 +122,7 @@ export const Route = createFileRoute("/canais")({
 function CanaisPage() {
   const [q, setQ] = useState("");
 
-  const { data: channels, isLoading } = useQuery({
-    queryKey: ["canais-all"],
-    retry: 1,
-    staleTime: 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("channels")
-        .select("*, category:categories(name,slug)")
-        .eq("status", "approved")
-        .eq("type", "channel")
-        .eq("is_adult", false)
-        .order("votes_up", { ascending: false })
-        .order("views", { ascending: false })
-        .order("title", { ascending: true })
-        .limit(60);
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: channels, isLoading } = useQuery(canaisQuery());
 
   const filtered = (channels || []).filter((c: any) =>
     q ? `${c.title} ${c.description}`.toLowerCase().includes(q.toLowerCase()) : true
