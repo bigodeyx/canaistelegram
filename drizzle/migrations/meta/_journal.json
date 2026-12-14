@@ -15,13 +15,6 @@
       "when": 1795381003578,
       "tag": "0001_restrict_thank_you_page_read",
       "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1797288890842,
-      "tag": "0002_public_directory_counts",
-      "breakpoints": true
     }
   ]
 }

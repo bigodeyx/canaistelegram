@@ -27,7 +27,7 @@ const featuredQuery = () => queryOptions({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
-        .select("id,slug,title,type,votes_up,views,is_adult,is_featured,image_url,category:categories(name,slug)")
+        .select("*, category:categories(name,slug)")
         .eq("status", "approved")
         .eq("is_featured", true)
         .eq("is_adult", false)
@@ -46,7 +46,7 @@ const popularQuery = () => queryOptions({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
-        .select("id,slug,title,type,votes_up,views,is_adult,is_featured,image_url,category:categories(name,slug)")
+        .select("*, category:categories(name,slug)")
         .eq("status", "approved")
         .eq("is_adult", false)
         .order("votes_up", { ascending: false })
@@ -64,7 +64,7 @@ const recentQuery = () => queryOptions({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
-        .select("id,slug,title,type,votes_up,views,is_adult,is_featured,image_url,category:categories(name,slug)")
+        .select("*, category:categories(name,slug)")
         .eq("status", "approved")
         .eq("is_adult", false)
         .order("created_at", { ascending: false })
@@ -76,14 +76,20 @@ const recentQuery = () => queryOptions({
   });
 
 const countsQuery = () => queryOptions({
-    queryKey: ["counts", "aggregate"],
+    queryKey: ["counts", "with-views"],
     retry: 1,
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_public_directory_counts").single();
-      if (error) throw error;
-      return data;
+      const [channelRes, groupRes, viewsRes] = await Promise.all([
+        supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "channel"),
+        supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "group"),
+        supabase.from("channels").select("views").eq("status", "approved"),
+      ]);
+      if (channelRes.error) throw channelRes.error;
+      if (groupRes.error) throw groupRes.error;
+      if (viewsRes.error) throw viewsRes.error;
+      return { channels: channelRes.count ?? 0, groups: groupRes.count ?? 0, views: (viewsRes.data ?? []).reduce((sum, row) => sum + (row.views ?? 0), 0) };
     },
   });
 
@@ -180,7 +186,7 @@ function HomePage() {
                   {(s.label === "Categorias" ? !cats : countsPending) ? (
                     <Skeleton className="mx-auto h-8 w-16 sm:h-9 sm:w-20" />
                   ) : (
-                    <div className="h-8 font-display text-2xl font-bold sm:h-9 sm:text-3xl">{countsError && s.label !== "Categorias" ? "—" : compact(s.value)}</div>
+                    <div className="font-display text-2xl font-bold sm:text-3xl">{countsError && s.label !== "Categorias" ? "—" : compact(s.value)}</div>
                   )}
                   <div className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                     {s.label}

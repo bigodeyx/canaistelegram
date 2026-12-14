@@ -30,7 +30,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           amount_cents: number
           channel_id: string
@@ -82,7 +81,6 @@ export type Database = {
           slug: string
           sort_order: number
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -129,7 +127,6 @@ export type Database = {
           votes_down: number
           votes_up: number
         }
-        ComputedFields: never
         Insert: {
           category_id: string
           clicks?: number
@@ -197,7 +194,6 @@ export type Database = {
           moderator_name: string | null
           reason: string | null
         }
-        ComputedFields: never
         Insert: {
           action: string
           channel_id?: string | null
@@ -229,7 +225,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -257,7 +252,6 @@ export type Database = {
           title: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           button_label?: string
           button_url?: string
@@ -283,7 +277,6 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -303,16 +296,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_public_directory_counts: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          channels: number
-          groups: number
-          views: number
-        }[]
-      }
       get_thank_you_page: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           button_label: string
           button_url: string
