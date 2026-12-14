@@ -10,3 +10,5 @@
 - Derive homepage directory counters through the pure directory-stats module; distinguish measured approved-row counts from explicitly labeled member and access estimates so estimates are not presented as measurements.- Keep the agent (MCP) server in src/lib/mcp with OAuth-verified, caller-scoped database access; never use admin keys there so existing RLS stays the authority.
 
 - Public listing routes prefetch their queries in the route loader (queryOptions + prefetchQuery) with the router SSR-query integration, so pages render complete and do not shift layout.
+- Declare web fonts in the bundled stylesheet with font-display optional, not a blocking external stylesheet, so delayed fonts do not move already-painted content.
+- Fetch homepage counts through the security-invoker aggregate RPC and select only card fields for its lists, reducing requests and payloads without changing selection or RLS.

@@ -70,3 +70,11 @@
 - [x] Trocar o valor de R$ 29,90 para R$ 9,90 no pagamento e em todas as telas que mostram o preço.
 - [x] Rodar os sete testes do pagamento com o valor novo; todos passaram.
 - [ ] Publicar para o preço novo valer em telegruposbrasil.com.
+
+# Desempenho da página inicial (14/12/2026)
+
+- [x] Conferir LCP, CLS e tempo de resposta nas visitas reais.
+- [x] Reduzir consultas dos contadores e informações transferidas pelos cartões.
+- [x] Retirar a folha externa de fontes que bloqueava a primeira exibição e impedir troca tardia de letras.
+- [x] Conferir computador e celular: CLS 0, inclusive com fontes atrasadas; totais públicos e quatro testes dos contadores passaram.
+- [ ] Publicar e acompanhar as novas medições dos visitantes.
