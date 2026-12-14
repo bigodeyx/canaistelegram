@@ -75,6 +75,24 @@ const recentQuery = () => queryOptions({
     },
   });
 
+const countsQuery = () => queryOptions({
+    queryKey: ["counts", "with-views"],
+    retry: 1,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    queryFn: async () => {
+      const [channelRes, groupRes, viewsRes] = await Promise.all([
+        supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "channel"),
+        supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "group"),
+        supabase.from("channels").select("views").eq("status", "approved"),
+      ]);
+      if (channelRes.error) throw channelRes.error;
+      if (groupRes.error) throw groupRes.error;
+      if (viewsRes.error) throw viewsRes.error;
+      return { channels: channelRes.count ?? 0, groups: groupRes.count ?? 0, views: (viewsRes.data ?? []).reduce((sum, row) => sum + (row.views ?? 0), 0) };
+    },
+  });
+
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
     const qc = context.queryClient;
@@ -83,6 +101,7 @@ export const Route = createFileRoute("/")({
       qc.prefetchQuery(featuredQuery()),
       qc.prefetchQuery(popularQuery()),
       qc.prefetchQuery(recentQuery()),
+      qc.prefetchQuery(countsQuery()),
     ]);
   },
   head: () => ({
@@ -117,23 +136,7 @@ function HomePage() {
 
   const { data: recent } = useQuery(recentQuery());
 
-  const { data: counts, isPending: countsPending, isError: countsError } = useQuery({
-    queryKey: ["counts", "with-views"],
-    retry: 1,
-    staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
-    queryFn: async () => {
-      const [channelRes, groupRes, viewsRes] = await Promise.all([
-        supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "channel"),
-        supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "group"),
-        supabase.from("channels").select("views").eq("status", "approved"),
-      ]);
-      if (channelRes.error) throw channelRes.error;
-      if (groupRes.error) throw groupRes.error;
-      if (viewsRes.error) throw viewsRes.error;
-      return { channels: channelRes.count ?? 0, groups: groupRes.count ?? 0, views: (viewsRes.data ?? []).reduce((sum, row) => sum + (row.views ?? 0), 0) };
-    },
-  });
+  const { data: counts, isPending: countsPending, isError: countsError } = useQuery(countsQuery());
 
   const compact = (n: number) =>
     new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
