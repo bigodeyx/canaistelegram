@@ -106,15 +106,15 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram Atualizados" },
+      { title: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram" },
       { name: "description", content: "Encontre os melhores grupos do Telegram e canais do Telegram do Brasil. Links de grupos por categoria: notícias, ofertas, memes, futebol, cripto e jogos. Entre em 1 clique." },
       { name: "keywords", content: "grupos telegram, grupo telegram, telegram grupos, canais telegram, canal telegram, como achar grupos no telegram, como encontrar grupos no telegram, como entrar em grupos no telegram, grupos telegram brasil, diretório telegram, telegram +18" },
-      { property: "og:title", content: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram Atualizados" },
+      { property: "og:title", content: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram" },
       { property: "og:description", content: "Encontre grupos e canais do Telegram por categoria. Compare comunidades e abra seus links de convite." },
       { property: "og:url", content: "https://telegruposbrasil.com/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram Atualizados" },
+      { name: "twitter:title", content: "Grupos Telegram Brasil | Links de Grupos e Canais do Telegram" },
       { name: "twitter:description", content: "Encontre grupos e canais do Telegram por categoria. Compare comunidades e abra seus links de convite." },
     ],
     links: [
