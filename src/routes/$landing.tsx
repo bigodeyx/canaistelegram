@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { PUBLIC_CHANNEL_CARD_SELECT } from "@/lib/public-channel-fields";
 import { ChannelCard } from "@/components/ChannelCard";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { LANDINGS, LANDINGS_BY_SLUG, type Landing } from "@/lib/landings";
@@ -23,7 +24,7 @@ type Chan = {
 };
 
 async function loadLandingItems(landing: Landing) {
-  const select = "*, category:categories(name,slug)";
+  const select = PUBLIC_CHANNEL_CARD_SELECT;
   const pool: Chan[] = [];
   // Search the approved catalogue, not only its first most-voted entries.
   for (let from = 0; ; from += 500) {

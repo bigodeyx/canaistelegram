@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { fallbackHead } from "@/lib/page-indexing";
 import { RouteLoadError } from "@/components/RouteLoadError";
 import { supabase } from "@/integrations/supabase/client";
+import { PUBLIC_CHANNEL_CARD_SELECT } from "@/lib/public-channel-fields";
 import { ChannelCard } from "@/components/ChannelCard";
 import { AgeGate } from "@/components/AgeGate";
 import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
@@ -62,7 +63,7 @@ async function loadGroupsForTheme(slug: string) {
 
   const own = await supabase
     .from("channels")
-    .select("*, category:categories(name,slug)")
+    .select(PUBLIC_CHANNEL_CARD_SELECT)
     .eq("status", "approved")
     .eq("category_id", cat.id)
     .order("votes_up", { ascending: false })
@@ -74,7 +75,7 @@ async function loadGroupsForTheme(slug: string) {
   if (channels.length === 0) {
     const top = await supabase
       .from("channels")
-      .select("*, category:categories(name,slug)")
+      .select(PUBLIC_CHANNEL_CARD_SELECT)
       .eq("status", "approved")
       .order("votes_up", { ascending: false })
       .limit(12);

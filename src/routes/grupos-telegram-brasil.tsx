@@ -5,6 +5,7 @@ import { Plus, Search, Users } from "lucide-react";
 import { ChannelCard } from "@/components/ChannelCard";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { supabase } from "@/integrations/supabase/client";
+import { PUBLIC_CHANNEL_CARD_WITH_SORT_SELECT } from "@/lib/public-channel-fields";
 
 const URL = "https://telegruposbrasil.com/grupos-telegram-brasil";
 const TITLE = "Grupos Telegram Brasil — Lista Atualizada";
@@ -50,7 +51,7 @@ function GruposTelegramBrasilPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
-        .select("*, category:categories(name,slug,sort_order)")
+        .select(PUBLIC_CHANNEL_CARD_WITH_SORT_SELECT)
         .eq("status", "approved")
         .eq("is_adult", false)
         .order("votes_up", { ascending: false })

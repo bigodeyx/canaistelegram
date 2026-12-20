@@ -3,6 +3,7 @@ import { fallbackHead } from "@/lib/page-indexing";
 import { RouteNotFound } from "@/components/RouteNotFound";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { PUBLIC_CHANNEL_CARD_SELECT } from "@/lib/public-channel-fields";
 import { ChannelCard } from "@/components/ChannelCard";
 import { AgeGate } from "@/components/AgeGate";
 import { RouteLoadError } from "@/components/RouteLoadError";
@@ -30,7 +31,7 @@ const categoryChannelsQuery = (slug: string, categoryId: string | null) => query
     if (!categoryId) return [];
     const { data, error } = await supabase
       .from("channels")
-      .select("id,slug,title,description,type,votes_up,views,is_adult,is_featured,is_editorial,featured_until,image_url,category:categories(name,slug)")
+      .select(PUBLIC_CHANNEL_CARD_SELECT)
       .eq("status", "approved")
       .eq("category_id", categoryId)
       .order("votes_up", { ascending: false })

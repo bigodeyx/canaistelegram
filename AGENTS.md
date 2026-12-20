@@ -15,3 +15,5 @@
 - Moderation status, highlight dates and paid-order state change only through the database functions and triggers of the boost migration (confirm_boost_payment, apply_boost_credits, request/register_boost_refund); app and server code never write those columns directly, so payment alone can never publish or highlight a group.
 - Decide "highlighted now" through src/lib/highlight (approved and editorial, or paid date in the future); the stored is_featured flag goes stale when a paid period ends.
 - Database rules are tested in db-tests against a throwaway local Postgres built from the migrations, never against the live database, which preview and the published site share.
+
+- Public channel-card queries use explicit projections from src/lib/public-channel-fields; do not serialize owner identifiers, submission emails, moderation notes or invitation links in catalog lists. This is data minimization, not a replacement for database authorization.

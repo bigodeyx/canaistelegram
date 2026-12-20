@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { fallbackHead } from "@/lib/page-indexing";
 import { RouteLoadError } from "@/components/RouteLoadError";
 import { supabase } from "@/integrations/supabase/client";
+import { PUBLIC_CHANNEL_CARD_SELECT } from "@/lib/public-channel-fields";
 import { AgeGate } from "@/components/AgeGate";
 import { ArrowLeft, Send, TrendingUp } from "lucide-react";
 
@@ -27,7 +28,7 @@ async function loadTopChannels(slug: string) {
 
   const own = await supabase
     .from("channels")
-    .select("*, category:categories(name,slug)")
+    .select(PUBLIC_CHANNEL_CARD_SELECT)
     .eq("status", "approved")
     .eq("category_id", cat.id)
     .order("votes_up", { ascending: false })
@@ -39,7 +40,7 @@ async function loadTopChannels(slug: string) {
   if (channels.length === 0) {
     const top = await supabase
       .from("channels")
-      .select("*, category:categories(name,slug)")
+      .select(PUBLIC_CHANNEL_CARD_SELECT)
       .eq("status", "approved")
       .order("votes_up", { ascending: false })
       .limit(10);

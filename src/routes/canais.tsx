@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { PUBLIC_CHANNEL_CARD_SELECT } from "@/lib/public-channel-fields";
 import { ChannelCard } from "@/components/ChannelCard";
 import { ChannelGridSkeleton } from "@/components/ChannelGridSkeleton";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
@@ -57,7 +58,7 @@ const canaisQuery = () => queryOptions({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
-        .select("*, category:categories(name,slug)")
+        .select(PUBLIC_CHANNEL_CARD_SELECT)
         .eq("status", "approved")
         .eq("type", "channel")
         .eq("is_adult", false)

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { PUBLIC_CHANNEL_CARD_SELECT } from "@/lib/public-channel-fields";
 import { highlightFilter } from "@/lib/highlight";
 import { ChannelCard } from "@/components/ChannelCard";
 import { CategoryCard } from "@/components/CategoryCard";
@@ -28,7 +29,7 @@ const featuredQuery = () => queryOptions({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
-        .select("*, category:categories(name,slug)")
+        .select(PUBLIC_CHANNEL_CARD_SELECT)
         .eq("status", "approved")
         .eq("is_adult", false)
         .or(highlightFilter())
@@ -46,7 +47,7 @@ const popularQuery = () => queryOptions({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
-        .select("*, category:categories(name,slug)")
+        .select(PUBLIC_CHANNEL_CARD_SELECT)
         .eq("status", "approved")
         .eq("is_adult", false)
         .order("votes_up", { ascending: false })
@@ -64,7 +65,7 @@ const recentQuery = () => queryOptions({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
-        .select("*, category:categories(name,slug)")
+        .select(PUBLIC_CHANNEL_CARD_SELECT)
         .eq("status", "approved")
         .eq("is_adult", false)
         .order("created_at", { ascending: false })

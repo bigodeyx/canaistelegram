@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { PUBLIC_CHANNEL_CARD_SELECT } from "@/lib/public-channel-fields";
 import { ChannelCard } from "@/components/ChannelCard";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Search, ShieldAlert, Plus, AlertTriangle } from "lucide-react";
@@ -112,7 +113,7 @@ function VazadosPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
-        .select("*, category:categories(name,slug)")
+        .select(PUBLIC_CHANNEL_CARD_SELECT)
         .eq("status", "approved")
         .eq("is_adult", true)
         .order("votes_up", { ascending: false })
