@@ -20,8 +20,10 @@ fi
 run postgres -c "drop database if exists test with (force)" -c "create database test"
 run test -f "$ROOT/db-tests/bootstrap.sql"
 for f in "$ROOT"/supabase/migrations/*.sql "$ROOT"/drizzle/migrations/*.sql; do
-  # Storage and platform objects are not part of the rules under test.
-  run test -f "$f" >/dev/null 2>"$DIR/err.txt" || echo "skipped (platform objects): $(basename "$f")"
+  # The bootstrap supplies the minimal platform objects needed by these migrations.
+  # Never hide a failed migration: partial schema cannot validate access rules.
+  echo "Applying $(basename "$f")"
+  run test --single-transaction -f "$f"
 done
 [ -n "$EXTRA_SQL" ] && run test -f "$EXTRA_SQL"
 TEST_DATABASE_URL="host=$DIR port=$PORT user=postgres dbname=test" python3 "$ROOT/db-tests/boost_rules_test.py"
