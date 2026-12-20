@@ -1,11 +1,68 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { AgeGate } from "@/components/AgeGate";
 import { ArrowLeft } from "lucide-react";
 
+// Only public columns: these results are serialized into the page HTML.
+const categoryQuery = (slug: string) => queryOptions({
+  queryKey: ["category", slug],
+  staleTime: 60_000,
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("categories")
+      .select("id,name,slug,description,is_adult")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+});
+
+const categoryChannelsQuery = (slug: string, categoryId: string | null) => queryOptions({
+  queryKey: ["channels-by-category", slug, categoryId],
+  staleTime: 60_000,
+  queryFn: async () => {
+    if (!categoryId) return [];
+    const { data, error } = await supabase
+      .from("channels")
+      .select("id,slug,title,description,type,votes_up,views,is_adult,is_featured,image_url,category:categories(name,slug)")
+      .eq("status", "approved")
+      .eq("category_id", categoryId)
+      .order("votes_up", { ascending: false })
+      .order("views", { ascending: false })
+      .order("title", { ascending: true });
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+
+const otherCategoriesQuery = (slug: string) => queryOptions({
+  queryKey: ["other-categories", slug],
+  staleTime: 60_000,
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("categories")
+      .select("name,slug,is_adult")
+      .neq("slug", slug)
+      .order("sort_order", { ascending: true })
+      .limit(14);
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+
 export const Route = createFileRoute("/categoria/$slug")({
+  loader: async ({ params, context }) => {
+    const qc = context.queryClient;
+    const others = qc.ensureQueryData(otherCategoriesQuery(params.slug));
+    const cat = await qc.ensureQueryData(categoryQuery(params.slug));
+    await Promise.all([
+      qc.ensureQueryData(categoryChannelsQuery(params.slug, cat?.id ?? null)),
+      others,
+    ]);
+  },
   head: ({ params }) => {
     const name = params.slug.replace(/-/g, " ");
     const title = `Canais e Grupos de ${name} no Telegram — Lista Atualizada`;
@@ -96,46 +153,9 @@ export const Route = createFileRoute("/categoria/$slug")({
 function CategoriaPage() {
   const { slug } = Route.useParams();
 
-  const { data: cat } = useQuery({
-    queryKey: ["category", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("categories").select("*").eq("slug", slug).maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  const { data: channels, isLoading } = useQuery({
-    queryKey: ["channels-by-category", slug],
-    enabled: !!cat?.id,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("channels")
-        .select("*, category:categories(name,slug)")
-        .eq("status", "approved")
-        .eq("category_id", cat!.id)
-        .order("votes_up", { ascending: false })
-        .order("views", { ascending: false })
-        .order("title", { ascending: true });
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  const { data: otherCategories } = useQuery({
-    queryKey: ["other-categories", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("categories")
-        .select("name,slug,is_adult")
-        .neq("slug", slug)
-        .order("sort_order", { ascending: true })
-        .limit(14);
-      if (error) throw error;
-      return data;
-    },
-  });
-
+  const { data: cat } = useSuspenseQuery(categoryQuery(slug));
+  const { data: channels } = useSuspenseQuery(categoryChannelsQuery(slug, cat?.id ?? null));
+  const { data: otherCategories } = useSuspenseQuery(otherCategoriesQuery(slug));
 
   if (cat === null) {
     return (
@@ -153,7 +173,7 @@ function CategoriaPage() {
         <ArrowLeft className="h-4 w-4" /> Todas categorias
       </Link>
       <div className="mt-4 flex items-center gap-2">
-        <h1 className="font-display text-4xl font-bold sm:text-5xl">{cat?.name || "Carregando..."}</h1>
+        <h1 className="font-display text-4xl font-bold sm:text-5xl">{cat.name}</h1>
         {cat?.is_adult && <span className="rounded-md bg-adult px-2 py-1 text-xs font-bold text-adult-foreground">+18</span>}
       </div>
       {cat?.description ? (
@@ -167,9 +187,9 @@ function CategoriaPage() {
       ) : null}
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {(channels || []).map((c) => <ChannelCard key={c.id} c={c as never} />)}
+        {channels.map((c) => <ChannelCard key={c.id} c={c as never} />)}
       </div>
-      {!isLoading && channels && channels.length === 0 && (
+      {channels.length === 0 && (
         <div className="mt-12 rounded-2xl border border-border bg-secondary/30 p-10 text-center">
           <p className="text-muted-foreground">Nenhum canal cadastrado nesta categoria ainda.</p>
           <Link to="/enviar" className="mt-4 inline-flex rounded-xl bg-gradient-hero px-5 py-2.5 text-sm font-semibold text-primary-foreground">
@@ -237,7 +257,7 @@ function CategoriaPage() {
         </section>
       )}
 
-      {otherCategories && otherCategories.length > 0 && (
+      {otherCategories.length > 0 && (
         <section className="mt-12">
           <h2 className="font-display text-xl font-bold">Outras categorias do Telegram</h2>
           <div className="mt-5 flex flex-wrap gap-2 text-sm">

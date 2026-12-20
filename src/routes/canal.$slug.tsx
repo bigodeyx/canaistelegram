@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,27 +11,45 @@ import { trackTelegramJoinConversion } from "@/lib/analytics";
 
 import { ArrowLeft, ExternalLink, Eye, ThumbsUp, ThumbsDown, Megaphone, Users, Calendar } from "lucide-react";
 
-export const Route = createFileRoute("/canal/$slug")({
-  loader: async ({ params }) => {
-    const { data } = await supabase
+// Only public columns: this result is serialized into the page HTML.
+const channelQuery = (slug: string) => queryOptions({
+  queryKey: ["channel", slug],
+  staleTime: 60_000,
+  queryFn: async () => {
+    const { data, error } = await supabase
       .from("channels")
-      .select("title,description,image_url,type,is_adult,slug,category_id,category:categories(name,slug)")
-      .eq("slug", params.slug)
+      .select("slug,title,description,image_url,type,is_adult,telegram_url,votes_up,votes_down,views,created_at,category_id,category:categories(name,slug,is_adult)")
+      .eq("slug", slug)
       .eq("status", "approved")
       .maybeSingle();
-    let related: Array<{ slug: string; title: string; image_url: string | null; is_adult: boolean; type: string; votes_up: number; views: number; category: { name: string; slug: string } | null }> = [];
-    if (data?.category_id) {
-      const { data: rel } = await supabase
-        .from("channels")
-        .select("slug,title,image_url,is_adult,type,votes_up,views,category:categories(name,slug)")
-        .eq("status", "approved")
-        .eq("category_id", data.category_id)
-        .neq("slug", params.slug)
-        .order("votes_up", { ascending: false })
-        .limit(6);
-      related = (rel as never) ?? [];
-    }
-    return { channel: data, related };
+    if (error) throw error;
+    return data;
+  },
+});
+
+const relatedQuery = (slug: string, categoryId: string | null) => queryOptions({
+  queryKey: ["related-channels", slug, categoryId],
+  staleTime: 60_000,
+  queryFn: async () => {
+    if (!categoryId) return [];
+    const { data, error } = await supabase
+      .from("channels")
+      .select("slug,title,image_url,is_adult,type,votes_up,views,category:categories(name,slug)")
+      .eq("status", "approved")
+      .eq("category_id", categoryId)
+      .neq("slug", slug)
+      .order("votes_up", { ascending: false })
+      .limit(6);
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+
+export const Route = createFileRoute("/canal/$slug")({
+  loader: async ({ params, context }) => {
+    const channel = await context.queryClient.ensureQueryData(channelQuery(params.slug));
+    await context.queryClient.ensureQueryData(relatedQuery(params.slug, channel?.category_id ?? null));
+    return { channel };
   },
   head: ({ loaderData, params }) => {
     const c = loaderData?.channel;
@@ -106,19 +124,7 @@ export const Route = createFileRoute("/canal/$slug")({
 function CanalPage() {
   const { slug } = Route.useParams();
   const queryClient = useQueryClient();
-  const { data: c, isLoading } = useQuery({
-    queryKey: ["channel", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("channels")
-        .select("*, category:categories(name,slug,is_adult)")
-        .eq("slug", slug)
-        .eq("status", "approved")
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: c } = useSuspenseQuery(channelQuery(slug));
 
   const voteKey = `voted:${slug}`;
   const viewKey = `viewed:${slug}`;
@@ -153,7 +159,6 @@ function CanalPage() {
     toast.success("Voto registrado. Obrigado!");
   };
 
-  if (isLoading) return <div className="mx-auto max-w-4xl px-4 py-20 text-center text-muted-foreground">Carregando...</div>;
   if (!c) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
@@ -163,9 +168,11 @@ function CanalPage() {
     );
   }
 
-  const initial = c.title.charAt(0).toUpperCase();
-  const date = new Date(c.created_at).toLocaleDateString("pt-BR");
-  const telegramUrl = (c.telegram_url as string).replace(
+  // By code point: half an emoji renders differently on the server and in the browser.
+  const initial = (Array.from(c.title)[0] ?? "").toUpperCase();
+  // Fixed time zone so the server and the browser print the same day.
+  const date = new Date(c.created_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  const telegramUrl = c.telegram_url.replace(
     /^https?:\/\/t\.me\//i,
     "https://telegram.dog/",
   );
@@ -250,27 +257,13 @@ function CanalPage() {
         </div>
       </div>
 
-      <RelatedAndSEO slug={slug} type={c.type} title={c.title} categoryName={c.category?.name ?? null} categorySlug={c.category?.slug ?? null} isAdult={!!c.is_adult} />
+      <RelatedAndSEO slug={slug} categoryId={c.category_id} type={c.type} title={c.title} categoryName={c.category?.name ?? null} categorySlug={c.category?.slug ?? null} isAdult={!!c.is_adult} />
     </div>
   );
 }
 
-function RelatedAndSEO({ slug, type, title, categoryName, categorySlug, isAdult }: { slug: string; type: string; title: string; categoryName: string | null; categorySlug: string | null; isAdult: boolean }) {
-  const { data: related } = useQuery({
-    queryKey: ["related-channels", slug, categorySlug],
-    enabled: !!categorySlug,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("channels")
-        .select("slug,title,image_url,is_adult,type,votes_up,views,category:categories(name,slug)")
-        .eq("status", "approved")
-        .eq("categories.slug" as never, categorySlug!)
-        .neq("slug", slug)
-        .order("votes_up", { ascending: false })
-        .limit(6);
-      return data ?? [];
-    },
-  });
+function RelatedAndSEO({ slug, categoryId, type, title, categoryName, categorySlug, isAdult }: { slug: string; categoryId: string | null; type: string; title: string; categoryName: string | null; categorySlug: string | null; isAdult: boolean }) {
+  const { data: related } = useSuspenseQuery(relatedQuery(slug, categoryId));
 
   const typeLabel = type === "group" ? "grupo" : "canal";
   return (
@@ -301,7 +294,7 @@ function RelatedAndSEO({ slug, type, title, categoryName, categorySlug, isAdult 
 
       <ArticleFAQ faqs={buildChannelFaqs({ title, categoryName, type, isAdult })} />
 
-      {related && related.length > 0 && (
+      {related.length > 0 && (
         <section className="mt-10">
           <h2 className="font-display text-xl font-bold">
             {categoryName ? `Mais ${typeLabel}s de ${categoryName}` : `Outros ${typeLabel}s`}
