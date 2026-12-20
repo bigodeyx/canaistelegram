@@ -1,0 +1,97 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+const BASE = "http://127.0.0.1:8080";
+const API = "http://127.0.0.1:54321";
+const SITE = "https://telegruposbrasil.com";
+const get = async (path) => {
+  const response = await fetch(BASE + path, { redirect: "manual", signal: AbortSignal.timeout(30000) });
+  return { response, html: await response.text() };
+};
+const slug = (n) => "fixture-grupo-" + String(n).padStart(4, "0");
+const path = (n) => "/canal/" + slug(n);
+const noPrivate = (html) => assert.doesNotMatch(html, /private-(?:fixture|owner-fixture|moderation-fixture)-/);
+const changeMode = async (mode) => {
+  const res = await fetch(API + "/fixture-mode?mode=" + mode, { method: "POST" });
+  assert.equal(res.status, 200);
+};
+test("SSR detail has meaningful H1, description and related links", async () => {
+  const { response, html } = await get(path(1));
+  assert.equal(response.status, 200);
+  assert.match(html, /<h1\b[^>]*>[\s\S]*?Comunidade de teste 0001[\s\S]*?<\/h1>/);
+  assert.match(html, /Descrição pública fictícia 1/);
+  assert.ok(html.includes('href="' + path(2) + '"'));
+  assert.ok(html.includes(SITE + path(1)));
+  noPrivate(html);
+});
+test("Category SSR includes cards, priority image and lazy image; no private fields", async () => {
+  const { response, html } = await get("/categoria/noticias");
+  assert.equal(response.status, 200);
+  assert.match(html, /<h1\b[^>]*>[\s\S]*?Notícias de teste[\s\S]*?<\/h1>/);
+  for (let n = 1; n <= 12; n++) assert.ok(html.includes('href="' + path(n) + '"'), path(n));
+  const img = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+  assert.ok(img.some((i) => i.includes('alt="Comunidade de teste 0001"') && i.includes('loading="eager"') && /fetchpriority="high"/i.test(i)));
+  assert.ok(img.some((i) => i.includes('alt="Comunidade de teste 0002"') && i.includes('loading="lazy"')));
+  noPrivate(html);
+  assert.ok(!html.includes("https://t.me/" + slug(1)));
+});
+test("Home and public ranking SSR preserve card links without private projections", async () => {
+  for (const page of ["/", "/grupos", "/canais"]) {
+    const { response, html } = await get(page);
+    assert.equal(response.status, 200);
+    assert.ok(html.includes('href="' + path(2) + '"'), page);
+    noPrivate(html);
+    assert.ok(!html.includes("https://t.me/" + slug(2)));
+  }
+});
+test("Pending and rejected pages return 404 without invitation or private fields", async () => {
+  for (const n of [1051, 1052]) {
+    const { response, html } = await get(path(n));
+    assert.equal(response.status, 404);
+    assert.match(html, /name="robots" content="[^"]*noindex/);
+    assert.doesNotMatch(html, /rel="canonical"/);
+    assert.ok(!html.includes("https://t.me/" + slug(n)));
+    assert.ok(!html.includes("Comunidade de teste " + n));
+    noPrivate(html);
+  }
+});
+test("Transient failure returns 500, not an indexing removal signal", async () => {
+  for (const page of ["/canal/fixture-db-error", "/categoria/fixture-db-error"]) {
+    const { response, html } = await get(page);
+    assert.equal(response.status, 500);
+    assert.doesNotMatch(html, /name="robots" content="[^"]*noindex/);
+  }
+});
+test("Sitemap contains all 1050 approved groups across the API cap, correct dates", async () => {
+  const { response, html } = await get("/sitemap.xml");
+  assert.equal(response.status, 200);
+  const entries = [...html.matchAll(/<url>(.*?)<\/url>/g)].map((m) => m[1]);
+  const listings = entries.filter((e) => e.includes("<loc>" + SITE + "/canal/"));
+  assert.equal(listings.length, 1050);
+  for (let n = 1; n <= 1050; n++) assert.ok(listings.some((e) => e.includes("<loc>" + SITE + path(n) + "</loc>")), path(n));
+  assert.ok(listings[0].includes("<lastmod>2025-06-12T00:00:00.000Z</lastmod>"));
+  assert.ok(!listings[1].includes("<lastmod>"));
+  assert.ok(!html.includes(path(1051)) && !html.includes(path(1052)));
+});
+test("Sitemap fails closed if second page fails", async () => {
+  await changeMode("sitemap-fail");
+  try {
+    const { response, html } = await get("/sitemap.xml");
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("retry-after"), "300");
+    assert.ok(!html.includes("<urlset"));
+  } finally { await changeMode("normal"); }
+});
+test("Additive migrations can lag the code without breaking home or sitemap", async () => {
+  await changeMode("legacy");
+  try {
+    const home = await get("/");
+    assert.equal(home.response.status, 200);
+    assert.ok(home.html.includes('href="' + path(2) + '"'));
+    const sitemap = await get("/sitemap.xml");
+    assert.equal(sitemap.response.status, 200);
+    assert.equal([...sitemap.html.matchAll(/<loc>https:\/\/telegruposbrasil\.com\/canal\//g)].length, 1050);
+    const listings = [...sitemap.html.matchAll(/<url>(.*?)<\/url>/g)].map((m) => m[1]).filter((e) => e.includes("<loc>" + SITE + "/canal/"));
+    assert.ok(listings.every((e) => !e.includes("<lastmod>")));
+  } finally { await changeMode("normal"); }
+});
