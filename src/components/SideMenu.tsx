@@ -5,8 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { MoreVertical, LogIn, Plus, User as UserIcon, ShieldCheck, LogOut, Info, Layers, Home, Trophy, Clock, Flame } from "lucide-react";
-import * as Icons from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { getCategoryIcon } from "@/lib/category-icons";
 
 export function SideMenu() {
   const [open, setOpen] = useState(false);
@@ -93,7 +92,7 @@ export function SideMenu() {
           <p className="px-3 pt-4 pb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Categorias</p>
           <ul className="flex flex-col">
             {(cats || []).map((c) => {
-              const Icon = ((Icons as unknown as Record<string, LucideIcon>)[c.icon || "Hash"] || Icons.Hash) as LucideIcon;
+              const Icon = getCategoryIcon(c.icon);
               return (
                 <li key={c.id} className="border-b border-border/50 last:border-0">
                   <Link
