@@ -12,3 +12,6 @@
 
 - Public listing routes prefetch their queries in the route loader (queryOptions + prefetchQuery) with the router SSR-query integration, so pages render complete and do not shift layout.
 - Public data routes throw notFound() for a missing record and rethrow query errors, and take their fallback head from src/lib/page-indexing, so a missing page answers 404 without indexing and a temporary failure answers 5xx without looking missing.
+- Moderation status, highlight dates and paid-order state change only through the database functions and triggers of the boost migration (confirm_boost_payment, apply_boost_credits, request/register_boost_refund); app and server code never write those columns directly, so payment alone can never publish or highlight a group.
+- Decide "highlighted now" through src/lib/highlight (approved and editorial, or paid date in the future); the stored is_featured flag goes stale when a paid period ends.
+- Database rules are tested in db-tests against a throwaway local Postgres built from the migrations, never against the live database, which preview and the published site share.

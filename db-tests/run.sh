@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds a throwaway local Postgres from the project's migrations and checks the
 # database rules there. Never points at the live database.
-#   PG_BIN=/path/to/postgres/bin sh db-tests/run.sh
+#   pip install "psycopg[binary]"; PG_BIN=/path/to/postgres/bin bash db-tests/run.sh
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DIR=${PGTEST_DIR:-/tmp/pgtest}

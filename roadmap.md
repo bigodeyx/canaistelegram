@@ -75,8 +75,9 @@
 
 - [x] Confirmar em banco de teste que o dono alterava destaque, votos, visitas e endereço de grupo pendente.
 - [x] Aplicar as regras no banco: campos protegidos, crédito de dias na aprovação, reembolsos, auditoria, fila de revisão.
-- [ ] Atualizar servidor e telas (Enviar, Perfil, Admin) e os testes.
-- [ ] Validar como visitante, dono e admin; entregar relatório. Não publicar sem aprovação.
+- [x] Atualizar servidor e telas (Enviar, Perfil, Admin) e os testes.
+- [x] Validar no banco de teste e como visitante e conta comum; relatório entregue.
+- [ ] Conferir as telas do admin no navegador (Lucas recusou o usuário de teste em 20/12; depende de uma conta admin).
 - [ ] Na publicação: ligar a regra "pagamento exige aprovação" no banco (hoje desligada para o site publicado seguir igual).
 
 # P4 (não iniciado, aguardando aprovação)
