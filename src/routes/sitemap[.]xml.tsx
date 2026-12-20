@@ -2,69 +2,63 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { ARTICLES } from "@/lib/articles";
 import { LANDINGS } from "@/lib/landings";
+import { buildSitemapXml, type SitemapChannel } from "@/lib/sitemap";
+import { PAGE_SIZE } from "@/components/AllChannelsIndex";
 
 const BASE = "https://telegruposbrasil.com";
+const BLOCK = 1000;
+
+// Reads every approved group in blocks, so the list is complete past the 1,000-row response cap.
+async function loadApprovedChannels(): Promise<SitemapChannel[]> {
+  const all: SitemapChannel[] = [];
+  for (let from = 0; ; from += BLOCK) {
+    const { data, error } = await supabase
+      .from("channels")
+      .select("slug,updated_at")
+      .eq("status", "approved")
+      .order("updated_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, from + BLOCK - 1);
+    if (error) throw error;
+    all.push(...(data ?? []));
+    if (!data || data.length < BLOCK) return all;
+  }
+}
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const staticUrls: Array<{ path: string; priority: string; changefreq: string }> = [
-          { path: "/", priority: "1.0", changefreq: "daily" },
-          { path: "/grupos", priority: "0.9", changefreq: "daily" },
-          { path: "/grupos-telegram-brasil", priority: "0.9", changefreq: "daily" },
-          { path: "/canais", priority: "0.9", changefreq: "daily" },
-          { path: "/categorias", priority: "0.9", changefreq: "weekly" },
-          { path: "/telegram-vazados", priority: "0.8", changefreq: "daily" },
-          { path: "/blog", priority: "0.7", changefreq: "weekly" },
-          { path: "/enviar", priority: "0.5", changefreq: "monthly" },
-          { path: "/sobre", priority: "0.4", changefreq: "monthly" },
-        ];
-
-        const [{ data: channels, count }, { data: cats }] = await Promise.all([
-          supabase
-            .from("channels")
-            .select("slug,updated_at", { count: "exact" })
-            .eq("status", "approved")
-            .order("updated_at", { ascending: false })
-            .limit(5000),
-          supabase.from("categories").select("slug"),
-        ]);
-
-        const urls: string[] = [];
-
-        const totalPages = Math.max(1, Math.ceil((count ?? (channels?.length ?? 0)) / 100));
-        urls.push(`<url><loc>${BASE}/todos-os-canais</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`);
-        for (let p = 2; p <= totalPages; p++) {
-          urls.push(`<url><loc>${BASE}/todos-os-canais/pagina/${p}</loc><changefreq>daily</changefreq><priority>0.6</priority></url>`);
+        try {
+          const [channels, cats] = await Promise.all([
+            loadApprovedChannels(),
+            supabase.from("categories").select("slug").then(({ data, error }) => {
+              if (error) throw error;
+              return data ?? [];
+            }),
+          ]);
+          const xml = buildSitemapXml({
+            base: BASE,
+            channels,
+            categorySlugs: cats.map((c) => c.slug),
+            landingSlugs: LANDINGS.map((l) => l.slug),
+            articles: ARTICLES.map((a) => ({ slug: a.slug, updatedAt: a.updatedAt })),
+            indexPageSize: PAGE_SIZE,
+          });
+          return new Response(xml, {
+            headers: {
+              "Content-Type": "application/xml; charset=utf-8",
+              "Cache-Control": "public, max-age=3600",
+            },
+          });
+        } catch (error) {
+          // Never serve a partial sitemap: search engines would read it as pages removed.
+          console.error("sitemap failed", error);
+          return new Response("Sitemap temporarily unavailable", {
+            status: 503,
+            headers: { "Retry-After": "300", "Cache-Control": "no-store" },
+          });
         }
-        for (const l of LANDINGS) {
-          urls.push(`<url><loc>${BASE}/${l.slug}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`);
-        }
-        for (const s of staticUrls) {
-          urls.push(`<url><loc>${BASE}${s.path}</loc><changefreq>${s.changefreq}</changefreq><priority>${s.priority}</priority></url>`);
-        }
-        for (const c of cats || []) {
-          urls.push(`<url><loc>${BASE}/categoria/${c.slug}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`);
-          urls.push(`<url><loc>${BASE}/grupos-telegram/${c.slug}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`);
-          urls.push(`<url><loc>${BASE}/melhores-canais/${c.slug}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`);
-        }
-        for (const a of ARTICLES) {
-          urls.push(`<url><loc>${BASE}/blog/${a.slug}</loc><lastmod>${new Date(a.updatedAt).toISOString()}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`);
-        }
-        for (const ch of channels || []) {
-          const lastmod = ch.updated_at ? `<lastmod>${new Date(ch.updated_at).toISOString()}</lastmod>` : "";
-          urls.push(`<url><loc>${BASE}/canal/${ch.slug}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.6</priority></url>`);
-        }
-
-        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
-
-        return new Response(xml, {
-          headers: {
-            "Content-Type": "application/xml; charset=utf-8",
-            "Cache-Control": "public, max-age=3600",
-          },
-        });
       },
     },
   },

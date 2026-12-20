@@ -1,4 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { fallbackHead } from "@/lib/page-indexing";
+import { RouteNotFound } from "@/components/RouteNotFound";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -49,26 +51,17 @@ const relatedQuery = (slug: string, categoryId: string | null) => queryOptions({
 export const Route = createFileRoute("/canal/$slug")({
   loader: async ({ params, context }) => {
     const channel = await context.queryClient.ensureQueryData(channelQuery(params.slug));
-    await context.queryClient.ensureQueryData(relatedQuery(params.slug, channel?.category_id ?? null));
+    // Missing, pending and rejected groups are the same to visitors: 404.
+    if (!channel) throw notFound();
+    await context.queryClient.ensureQueryData(relatedQuery(params.slug, channel.category_id));
     return { channel };
   },
-  head: ({ loaderData, params }) => {
-    // The loader failed (temporary error): the page answers 500, so it must not
-    // claim the group does not exist or ask search engines to drop it.
-    if (!loaderData) {
-      return { meta: [{ title: "Página temporariamente indisponível | CanaisTelegram" }] };
-    }
+  head: ({ loaderData, params, match }) => {
+    const fallback = fallbackHead(match.status, !!loaderData, "Canal não encontrado | CanaisTelegram");
+    if (fallback || !loaderData) return fallback ?? {};
     const c = loaderData.channel;
     const baseUrl = "https://telegruposbrasil.com";
     const url = `${baseUrl}/canal/${params.slug}`;
-    if (!c) {
-      return {
-        meta: [
-          { title: "Canal não encontrado | CanaisTelegram" },
-          { name: "robots", content: "noindex,follow" },
-        ],
-      };
-    }
     const typeLabel = c.type === "group" ? "Grupo" : "Canal";
     const cat = (c.category as { name: string } | null)?.name;
     const title = `${c.title} — ${typeLabel} Telegram${cat ? ` de ${cat}` : ""} | CanaisTelegram`;
@@ -126,6 +119,11 @@ export const Route = createFileRoute("/canal/$slug")({
   },
   component: CanalPage,
   errorComponent: RouteLoadError,
+  notFoundComponent: () => (
+    <RouteNotFound title="Canal não encontrado">
+      <Link to="/" className="mt-4 inline-block text-primary hover:underline">Voltar à home</Link>
+    </RouteNotFound>
+  ),
 });
 
 function CanalPage() {
@@ -166,14 +164,7 @@ function CanalPage() {
     toast.success("Voto registrado. Obrigado!");
   };
 
-  if (!c) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <h1 className="font-display text-2xl font-bold">Canal não encontrado</h1>
-        <Link to="/" className="mt-4 inline-block text-primary hover:underline">Voltar à home</Link>
-      </div>
-    );
-  }
+  if (!c) return null;
 
   // By code point: half an emoji renders differently on the server and in the browser.
   const initial = (Array.from(c.title)[0] ?? "").toUpperCase();

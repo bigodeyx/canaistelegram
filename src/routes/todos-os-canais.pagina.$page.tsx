@@ -1,4 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { fallbackHead, parsePageParam } from "@/lib/page-indexing";
+import { RouteLoadError } from "@/components/RouteLoadError";
 import {
   AllChannelsIndex,
   loadIndexPage,
@@ -7,13 +9,16 @@ import {
 
 export const Route = createFileRoute("/todos-os-canais/pagina/$page")({
   loader: async ({ params }) => {
-    const page = Number(params.page);
-    if (!Number.isInteger(page) || page < 2) throw notFound();
+    // Page 1 lives at /todos-os-canais; "02", "2.0" and the like are not pages.
+    const page = parsePageParam(params.page);
+    if (page === null) throw notFound();
     const data = await loadIndexPage(page);
     if (data.rows.length === 0) throw notFound();
     return data;
   },
-  head: ({ params }) => {
+  head: ({ params, loaderData, match }) => {
+    const fallback = fallbackHead(match.status, !!loaderData, "Página não encontrada | GruposTelegram");
+    if (fallback) return fallback;
     const page = Number(params.page);
     const title = `Todos os Canais do Telegram — Página ${page}`;
     const description = `Página ${page} do índice completo de canais e grupos do Telegram do diretório, em ordem alfabética e organizados por categoria.`;
@@ -37,4 +42,5 @@ export const Route = createFileRoute("/todos-os-canais/pagina/$page")({
     const d = Route.useLoaderData();
     return <AllChannelsIndex {...d} />;
   },
+  errorComponent: RouteLoadError,
 });

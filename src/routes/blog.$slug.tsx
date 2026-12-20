@@ -6,6 +6,7 @@ import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
 import { ARTICLE_FAQS, HOWTO_STEPS } from "@/lib/article-faqs";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { supabase } from "@/integrations/supabase/client";
+import { fallbackHead } from "@/lib/page-indexing";
 
 
 const BASE = "https://telegruposbrasil.com";
@@ -36,11 +37,10 @@ export const Route = createFileRoute("/blog/$slug")({
 
     return { article, channels };
   },
-  head: ({ params, loaderData }) => {
-    const a = loaderData?.article;
-    if (!a) {
-      return { meta: [{ title: "Artigo não encontrado | CanaisTelegram" }, { name: "robots", content: "noindex,follow" }] };
-    }
+  head: ({ params, loaderData, match }) => {
+    const fallback = fallbackHead(match.status, !!loaderData, "Artigo não encontrado | CanaisTelegram");
+    if (fallback || !loaderData) return fallback ?? {};
+    const a = loaderData.article;
     const url = `${BASE}/blog/${params.slug}`;
     const faqs = ARTICLE_FAQS[params.slug] ?? [];
     const scripts: Array<{ type: string; children: string }> = [

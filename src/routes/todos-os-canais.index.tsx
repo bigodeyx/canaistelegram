@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { RouteLoadError } from "@/components/RouteLoadError";
 import {
   AllChannelsIndex,
   loadIndexPage,
@@ -29,4 +30,5 @@ export const Route = createFileRoute("/todos-os-canais/")({
     const d = Route.useLoaderData();
     return <AllChannelsIndex {...d} />;
   },
+  errorComponent: RouteLoadError,
 });

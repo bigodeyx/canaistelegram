@@ -1,4 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { fallbackHead } from "@/lib/page-indexing";
+import { RouteNotFound } from "@/components/RouteNotFound";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
@@ -59,12 +61,17 @@ export const Route = createFileRoute("/categoria/$slug")({
     const qc = context.queryClient;
     const others = qc.ensureQueryData(otherCategoriesQuery(params.slug));
     const cat = await qc.ensureQueryData(categoryQuery(params.slug));
+    // A category with no groups yet is still a valid page; only a missing one is 404.
+    if (!cat) throw notFound();
     await Promise.all([
-      qc.ensureQueryData(categoryChannelsQuery(params.slug, cat?.id ?? null)),
+      qc.ensureQueryData(categoryChannelsQuery(params.slug, cat.id)),
       others,
     ]);
+    return { found: true };
   },
-  head: ({ params }) => {
+  head: ({ params, loaderData, match }) => {
+    const fallback = fallbackHead(match.status, !!loaderData, "Categoria não encontrada | GruposTelegram");
+    if (fallback) return fallback;
     const name = params.slug.replace(/-/g, " ");
     const title = `Canais e Grupos de ${name} no Telegram — Lista Atualizada`;
     const description = `Lista atualizada de canais e grupos do Telegram de ${name} no Brasil. Comunidades verificadas, ordenadas pelos votos da comunidade e com entrada gratuita em um clique.`;
@@ -148,6 +155,11 @@ export const Route = createFileRoute("/categoria/$slug")({
   },
   component: CategoriaPage,
   errorComponent: RouteLoadError,
+  notFoundComponent: () => (
+    <RouteNotFound title="Categoria não encontrada">
+      <Link to="/categorias" className="mt-4 inline-block text-primary hover:underline">Ver todas as categorias</Link>
+    </RouteNotFound>
+  ),
 });
 
 
@@ -159,14 +171,7 @@ function CategoriaPage() {
   const { data: channels } = useSuspenseQuery(categoryChannelsQuery(slug, cat?.id ?? null));
   const { data: otherCategories } = useSuspenseQuery(otherCategoriesQuery(slug));
 
-  if (cat === null) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <h1 className="font-display text-2xl font-bold">Categoria não encontrada</h1>
-        <Link to="/categorias" className="mt-4 inline-block text-primary hover:underline">Ver todas as categorias</Link>
-      </div>
-    );
-  }
+  if (!cat) return null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">

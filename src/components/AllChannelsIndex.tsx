@@ -15,12 +15,15 @@ export type IndexRow = {
 
 export async function loadIndexPage(page: number) {
   const from = (page - 1) * PAGE_SIZE;
-  const { data, count } = await supabase
+  const { data, count, error } = await supabase
     .from("channels")
     .select("slug,title,type,is_adult,category:categories(name,slug)", { count: "exact" })
     .eq("status", "approved")
     .order("title", { ascending: true })
     .range(from, from + PAGE_SIZE - 1);
+  // A failed read must answer 5xx, not look like an empty (missing) page.
+  // PGRST103 only means the page is past the last row, which is an empty page.
+  if (error && error.code !== "PGRST103") throw error;
 
   const rows = (data ?? []) as unknown as IndexRow[];
   const totalPages = Math.max(1, Math.ceil((count ?? rows.length) / PAGE_SIZE));

@@ -19,6 +19,8 @@ import { AuthProvider } from "@/hooks/useAuth";
 function NotFoundComponent() {
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">
+      {/* React moves this into <head>: unknown addresses are never indexable. */}
+      <meta name="robots" content="noindex,follow" />
       <div className="max-w-md text-center">
         <h1 className="font-display text-7xl font-bold">404</h1>
         <h2 className="mt-4 text-xl font-semibold">Página não encontrada</h2>

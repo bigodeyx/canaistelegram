@@ -1,4 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { fallbackHead } from "@/lib/page-indexing";
+import { RouteLoadError } from "@/components/RouteLoadError";
 import { supabase } from "@/integrations/supabase/client";
 import { AgeGate } from "@/components/AgeGate";
 import { ArrowLeft, Send, TrendingUp } from "lucide-react";
@@ -13,49 +15,55 @@ function humanize(slug: string) {
 }
 
 async function loadTopChannels(slug: string) {
-  const { data: cat } = await supabase
+  // Every query error is thrown: a temporary failure must answer 5xx,
+  // never look like a missing category.
+  const { data: cat, error: catError } = await supabase
     .from("categories")
     .select("*")
     .eq("slug", slug)
     .maybeSingle();
+  if (catError) throw catError;
+  if (!cat) throw notFound();
 
-  let channels: any[] = [];
-  if (cat?.id) {
-    const { data } = await supabase
-      .from("channels")
-      .select("*, category:categories(name,slug)")
-      .eq("status", "approved")
-      .eq("category_id", cat.id)
-      .order("votes_up", { ascending: false })
-      .limit(10);
-    channels = data ?? [];
-  }
+  const own = await supabase
+    .from("channels")
+    .select("*, category:categories(name,slug)")
+    .eq("status", "approved")
+    .eq("category_id", cat.id)
+    .order("votes_up", { ascending: false })
+    .limit(10);
+  if (own.error) throw own.error;
+  let channels: any[] = own.data ?? [];
 
   // Fallback: nunca deixar a lista vazia no HTML inicial.
   if (channels.length === 0) {
-    const { data } = await supabase
+    const top = await supabase
       .from("channels")
       .select("*, category:categories(name,slug)")
       .eq("status", "approved")
       .order("votes_up", { ascending: false })
       .limit(10);
-    channels = data ?? [];
+    if (top.error) throw top.error;
+    channels = top.data ?? [];
   }
 
-  const { data: otherCategories } = await supabase
+  const others = await supabase
     .from("categories")
     .select("name,slug")
     .neq("slug", slug)
     .order("sort_order", { ascending: true })
     .limit(14);
+  if (others.error) throw others.error;
 
-  return { cat: cat ?? null, channels, otherCategories: otherCategories ?? [] };
+  return { cat, channels, otherCategories: others.data ?? [] };
 }
 
 export const Route = createFileRoute("/melhores-canais/$slug")({
   loader: ({ params }) => loadTopChannels(params.slug),
 
-  head: ({ params }) => {
+  head: ({ params, loaderData, match }) => {
+    const fallback = fallbackHead(match.status, !!loaderData, "Categoria não encontrada | GruposTelegram");
+    if (fallback) return fallback;
     const name = humanize(params.slug);
     const title = `Melhores Canais de ${name} no Telegram — Top 10 Mais Votados`;
     const description = `Ranking dos melhores canais de ${name} no Telegram, ordenados pelos votos reais dos usuários. Lista revisada manualmente, entrada gratuita e sem cadastro.`;
@@ -94,6 +102,15 @@ export const Route = createFileRoute("/melhores-canais/$slug")({
     };
   },
   component: MelhoresCanaisPage,
+  errorComponent: RouteLoadError,
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-3xl px-4 py-20 text-center">
+        <h1 className="font-display text-2xl font-bold">Categoria não encontrada</h1>
+        <Link to="/categorias" className="mt-4 inline-block text-primary hover:underline">
+          Ver todas as categorias
+        </Link>
+      </div>
+  ),
 });
 
 function MelhoresCanaisPage() {
@@ -103,17 +120,6 @@ function MelhoresCanaisPage() {
 
   const name = cat?.name || fallbackName;
 
-
-  if (cat === null) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <h1 className="font-display text-2xl font-bold">Categoria não encontrada</h1>
-        <Link to="/categorias" className="mt-4 inline-block text-primary hover:underline">
-          Ver todas as categorias
-        </Link>
-      </div>
-    );
-  }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">

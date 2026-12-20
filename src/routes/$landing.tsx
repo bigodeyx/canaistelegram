@@ -5,6 +5,8 @@ import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { LANDINGS, LANDINGS_BY_SLUG, type Landing } from "@/lib/landings";
 import { selectLandingEntries, normalizeLandingText } from "@/lib/landing-selection";
 import { faqJsonLd } from "@/lib/channel-seo";
+import { fallbackHead } from "@/lib/page-indexing";
+import { RouteLoadError } from "@/components/RouteLoadError";
 import { Search, Plus, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 
@@ -51,9 +53,10 @@ export const Route = createFileRoute("/$landing")({
     const { items, matchedCount } = await loadLandingItems(landing);
     return { landing, items, matchedCount };
   },
-  head: ({ loaderData }) => {
-    const l = loaderData?.landing;
-    if (!l) return {};
+  head: ({ loaderData, match }) => {
+    const fallback = fallbackHead(match.status, !!loaderData, "Página não encontrada | GruposTelegram");
+    if (fallback || !loaderData) return fallback ?? {};
+    const l = loaderData.landing;
     const url = `${BASE}/${l.slug}`;
     const isAdult = l.filter.adult === true;
     return {
@@ -89,6 +92,7 @@ export const Route = createFileRoute("/$landing")({
     };
   },
   component: LandingPage,
+  errorComponent: RouteLoadError,
 });
 
 function LandingPage() {
