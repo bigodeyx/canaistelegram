@@ -3,6 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ChannelCard } from "@/components/ChannelCard";
 import { AgeGate } from "@/components/AgeGate";
+import { RouteLoadError } from "@/components/RouteLoadError";
 import { ArrowLeft } from "lucide-react";
 
 // Only public columns: these results are serialized into the page HTML.
@@ -146,6 +147,7 @@ export const Route = createFileRoute("/categoria/$slug")({
     };
   },
   component: CategoriaPage,
+  errorComponent: RouteLoadError,
 });
 
 

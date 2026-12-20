@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AgeGate } from "@/components/AgeGate";
+import { RouteLoadError } from "@/components/RouteLoadError";
 import { ChannelCard } from "@/components/ChannelCard";
 import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
 import { buildChannelFaqs, buildChannelMetaDescription, faqJsonLd } from "@/lib/channel-seo";
@@ -52,7 +53,12 @@ export const Route = createFileRoute("/canal/$slug")({
     return { channel };
   },
   head: ({ loaderData, params }) => {
-    const c = loaderData?.channel;
+    // The loader failed (temporary error): the page answers 500, so it must not
+    // claim the group does not exist or ask search engines to drop it.
+    if (!loaderData) {
+      return { meta: [{ title: "Página temporariamente indisponível | CanaisTelegram" }] };
+    }
+    const c = loaderData.channel;
     const baseUrl = "https://telegruposbrasil.com";
     const url = `${baseUrl}/canal/${params.slug}`;
     if (!c) {
@@ -119,6 +125,7 @@ export const Route = createFileRoute("/canal/$slug")({
     };
   },
   component: CanalPage,
+  errorComponent: RouteLoadError,
 });
 
 function CanalPage() {
