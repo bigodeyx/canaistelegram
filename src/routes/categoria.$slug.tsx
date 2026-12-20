@@ -30,7 +30,7 @@ const categoryChannelsQuery = (slug: string, categoryId: string | null) => query
     if (!categoryId) return [];
     const { data, error } = await supabase
       .from("channels")
-      .select("id,slug,title,description,type,votes_up,views,is_adult,is_featured,image_url,category:categories(name,slug)")
+      .select("id,slug,title,description,type,votes_up,views,is_adult,is_featured,is_editorial,featured_until,image_url,category:categories(name,slug)")
       .eq("status", "approved")
       .eq("category_id", categoryId)
       .order("votes_up", { ascending: false })

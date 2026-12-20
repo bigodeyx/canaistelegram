@@ -15,6 +15,13 @@
       "when": 1795381003578,
       "tag": "0001_restrict_thank_you_page_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797788529992,
+      "tag": "0002_boost_requires_admin_approval",
+      "breakpoints": true
     }
   ]
 }

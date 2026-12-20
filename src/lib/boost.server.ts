@@ -15,8 +15,19 @@ export type PixResult = {
   pixCode: string | null;
   pixQrCode: string | null;
   status: string;
+  /** Gross amount the payer was charged, in cents; null when the gateway did not say. */
+  amountCents: number | null;
+  /** Payment method reported by the gateway, upper-cased (Pix is always in reais). */
+  paymentType: string | null;
+  /** Bank identifier of the settled Pix, unique per payment. */
+  reference: string | null;
   raw: unknown;
 };
+
+function cents(value: unknown): number | null {
+  const n = typeof value === "string" ? Number(value) : value;
+  return typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
+}
 
 function pick(obj: any, paths: string[]): string | null {
   for (const p of paths) {
@@ -61,8 +72,30 @@ export function extractPix(raw: any): PixResult {
         "pix.image",
       ]) ?? (qrBase64 ? (qrBase64.startsWith("data:") ? qrBase64 : `data:image/png;base64,${qrBase64}`) : null),
     status,
+    amountCents: cents(data?.total) ?? cents(data?.amount) ?? null,
+    paymentType: pick(data, ["paymentType", "payment_type", "method"])?.toUpperCase() ?? null,
+    reference: pick(data, ["endToEndId", "end_to_end_id", "e2eId"]),
     raw: data,
   };
+}
+
+export type PaymentCheck =
+  | { ok: true; paidCents: number; reference: string | null }
+  | { ok: false; reason: "not_paid" | "wrong_transaction" | "wrong_method" | "amount_mismatch" };
+
+/** Decides whether a gateway payment settles one specific order. */
+export function verifyPayment(
+  tx: PixResult,
+  order: { transactionHash: string; amountCents: number },
+): PaymentCheck {
+  if (tx.status !== "paid") return { ok: false, reason: "not_paid" };
+  if (!tx.transactionHash || tx.transactionHash !== order.transactionHash) {
+    return { ok: false, reason: "wrong_transaction" };
+  }
+  // Pix settles only in reais; any other method is not what this order charged.
+  if (tx.paymentType !== "PIX") return { ok: false, reason: "wrong_method" };
+  if (tx.amountCents !== order.amountCents) return { ok: false, reason: "amount_mismatch" };
+  return { ok: true, paidCents: tx.amountCents, reference: tx.reference };
 }
 
 
@@ -122,27 +155,49 @@ export async function getTransaction(hash: string): Promise<PixResult | null> {
   return extractPix(await res.json());
 }
 
-export async function activateBoostByHash(hash: string): Promise<boolean> {
+export type BoostOrderState =
+  | "pending" // waiting for the Pix
+  | "paid" // paid; the database decides whether days are running or wait for approval
+  | "refund_requested"
+  | "refunded"
+  | "not_found";
+
+/**
+ * Re-reads the payment at the gateway and, when it settles the order, records it.
+ * The database credits the days in one transaction and never approves a group on
+ * payment alone. Safe to call any number of times, from the webhook or from polling.
+ */
+export async function confirmBoostByHash(hash: string): Promise<BoostOrderState> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: boost } = await supabaseAdmin
+  const { data: boost, error } = await supabaseAdmin
     .from("boosts")
-    .select("id, channel_id, days, status")
+    .select("id, amount_cents, status")
     .eq("transaction_hash", hash)
     .maybeSingle();
-  if (!boost) return false;
-  if (boost.status === "paid") return true;
+  if (error) throw new Error("Não foi possível consultar o pedido");
+  if (!boost) return "not_found";
+  if (boost.status !== "pending" && boost.status !== "expired") return boost.status as BoostOrderState;
 
   const tx = await getTransaction(hash);
-  if (!tx || tx.status !== "paid") return false;
+  if (!tx) return "pending";
+  const check = verifyPayment(tx, { transactionHash: hash, amountCents: boost.amount_cents });
+  if (!check.ok) {
+    if (check.reason !== "not_paid") console.error("Pagamento recusado para o pedido", boost.id, check.reason);
+    return "pending";
+  }
 
-  const until = new Date(Date.now() + (boost.days || BOOST_DAYS) * 24 * 60 * 60 * 1000);
-  await supabaseAdmin
-    .from("boosts")
-    .update({ status: "paid", paid_at: new Date().toISOString(), expires_at: until.toISOString() })
-    .eq("id", boost.id);
-  await supabaseAdmin
-    .from("channels")
-    .update({ is_featured: true, featured_until: until.toISOString(), status: "approved" })
-    .eq("id", boost.channel_id);
-  return true;
+  const { data: result, error: confirmError } = await supabaseAdmin.rpc("confirm_boost_payment", {
+    _transaction_hash: hash,
+    _paid_cents: check.paidCents,
+    ...(check.reference ? { _reference: check.reference } : {}),
+  });
+  if (confirmError) throw new Error("Não foi possível registrar o pagamento");
+  return result === "paid" || result === "refund_requested" || result === "refunded" ? result : "pending";
+}
+
+/** Marks unpaid orders older than a day as expired; a late payment is still recognised. */
+export async function expireStaleOrders(): Promise<void> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.rpc("expire_stale_boost_orders");
+  if (error) console.error("Não foi possível vencer pedidos antigos");
 }

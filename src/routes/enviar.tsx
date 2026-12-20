@@ -327,7 +327,9 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
         if (res.status === "paid") {
           clearInterval(timer);
           setPaid(true);
-          toast.success("Pagamento confirmado! Seu canal já está no ar e em destaque.");
+          toast.success(res.live
+            ? "Pagamento confirmado! Seu destaque já está ativo."
+            : "Pagamento confirmado! Os 30 dias de destaque começam quando a moderação aprovar.");
           setTimeout(onPaid, 1500);
         }
       } catch {
@@ -340,9 +342,9 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
   if (step === "pix" && pix) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <h1 className="font-display text-3xl font-bold">Pague com Pix para ativar</h1>
+        <h1 className="font-display text-3xl font-bold">Pague com Pix para garantir o destaque</h1>
         <p className="mt-2 text-muted-foreground">
-          Assim que o pagamento for confirmado, seu canal entra no ar automaticamente e fica 30 dias em destaque.
+          O pagamento garante 30 dias de destaque, que começam a contar quando a moderação aprovar seu cadastro. Se ele for reprovado, você pode corrigir e reenviar ou pedir reembolso.
         </p>
         <div className="mt-8 rounded-3xl border border-border bg-card p-6">
           <p className="text-2xl font-bold text-primary">R$ {(pix.amountCents / 100).toFixed(2).replace(".", ",")}</p>
@@ -365,7 +367,7 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
           </p>
         </div>
         <button onClick={onFree} className="mt-6 text-sm text-muted-foreground underline underline-offset-4">
-          Prefiro esperar a moderação gratuita
+          Continuar sem destaque
         </button>
       </div>
     );
@@ -378,7 +380,7 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <Zap className="h-7 w-7" />
           </div>
-          <h1 className="mt-4 font-display text-3xl font-bold">Ativação imediata + destaque</h1>
+          <h1 className="mt-4 font-display text-3xl font-bold">30 dias de destaque</h1>
           <p className="mt-2 text-muted-foreground">Preencha seus dados para gerar o Pix de R$ 9,90.</p>
         </div>
         <form onSubmit={startCheckout} className="mt-8 space-y-4 rounded-3xl border border-border bg-card p-6 sm:p-8">
@@ -417,7 +419,7 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
         </div>
         <h1 className="mt-6 font-display text-3xl font-bold sm:text-4xl">Cadastro enviado!</h1>
         <p className="mx-auto mt-3 max-w-md text-muted-foreground">
-          Como você quer colocar seu canal no ar?
+          Seu cadastro passa por análise antes de ir ao ar. Quer garantir destaque?
         </p>
       </div>
 
@@ -429,15 +431,16 @@ function ActivationChoice({ channelId, onFree, onPaid }: { channelId: string; on
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Zap className="h-5 w-5" />
           </div>
-          <p className="mt-4 font-display text-lg font-bold">Ativar agora</p>
+          <p className="mt-4 font-display text-lg font-bold">Destaque pago</p>
           <p className="mt-1 text-3xl font-bold text-primary">R$ 9,90</p>
           <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-            <li>✓ No ar imediatamente, sem fila</li>
             <li>✓ 30 dias em destaque na home</li>
+            <li>✓ Os 30 dias começam na aprovação</li>
+            <li>✓ Reprovado? Corrija e reenvie ou peça reembolso</li>
             <li>✓ Pagamento via Pix</li>
           </ul>
           <span className="mt-5 block rounded-xl bg-gradient-hero px-4 py-3 text-center text-sm font-semibold text-primary-foreground">
-            Ativar com Pix
+            Garantir destaque com Pix
           </span>
         </button>
 

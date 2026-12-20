@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Eye, Send, ThumbsUp } from "lucide-react";
+import { isHighlighted } from "@/lib/highlight";
 
 export type ChannelCardData = {
   slug: string;
@@ -10,6 +11,8 @@ export type ChannelCardData = {
   views: number;
   is_adult: boolean;
   is_featured?: boolean;
+  is_editorial?: boolean;
+  featured_until?: string | null;
   image_url?: string | null;
   category?: { name: string; slug: string } | null;
 };
@@ -18,7 +21,7 @@ export function ChannelCard({ c }: { c: ChannelCardData }) {
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-elevated">
       {/* Featured ribbon */}
-      {c.is_featured && (
+      {isHighlighted(c) && (
         <div className="pointer-events-none absolute -right-10 top-4 z-10 w-36 rotate-45 bg-primary py-1 text-center text-[11px] font-bold uppercase tracking-wider text-primary-foreground shadow-md">
           Plus
         </div>

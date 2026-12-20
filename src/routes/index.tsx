@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { highlightFilter } from "@/lib/highlight";
 import { ChannelCard } from "@/components/ChannelCard";
 import { CategoryCard } from "@/components/CategoryCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,9 +30,8 @@ const featuredQuery = () => queryOptions({
         .from("channels")
         .select("*, category:categories(name,slug)")
         .eq("status", "approved")
-        .eq("is_featured", true)
         .eq("is_adult", false)
-        .or(`featured_until.is.null,featured_until.gt.${new Date().toISOString()}`)
+        .or(highlightFilter())
         .order("featured_until", { ascending: false, nullsFirst: false })
         .order("votes_up", { ascending: false })
         .limit(6);

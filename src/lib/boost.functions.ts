@@ -20,14 +20,19 @@ export const createBoostCheckout = createServerFn({ method: "POST" })
 
     const { data: channel, error } = await supabase
       .from("channels")
-      .select("id, title, user_id")
+      .select("id, title, user_id, status")
       .eq("id", data.channelId)
       .maybeSingle();
     if (error || !channel) throw new Error("Canal não encontrado");
     if (channel.user_id !== userId) throw new Error("Você não pode impulsionar este item");
+    if (channel.status === "rejected") {
+      throw new Error("Este item foi reprovado. Corrija e reenvie para análise antes de impulsionar.");
+    }
 
-    const { createPixTransaction, BOOST_PRICE_CENTS, BOOST_DAYS } = await import("./boost.server");
+    const { createPixTransaction, expireStaleOrders, BOOST_PRICE_CENTS, BOOST_DAYS } = await import("./boost.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    await expireStaleOrders();
 
     const pix = await createPixTransaction({
       amountCents: BOOST_PRICE_CENTS,
@@ -41,6 +46,7 @@ export const createBoostCheckout = createServerFn({ method: "POST" })
       },
     });
 
+    // The database forces every new order to start unpaid, whatever is sent here.
     const { data: boost, error: insertError } = await supabaseAdmin
       .from("boosts")
       .insert({
@@ -48,7 +54,6 @@ export const createBoostCheckout = createServerFn({ method: "POST" })
         user_id: userId,
         amount_cents: BOOST_PRICE_CENTS,
         days: BOOST_DAYS,
-        status: "pending",
         transaction_hash: pix.transactionHash,
         pix_code: pix.pixCode,
         pix_qr_code: pix.pixQrCode,
@@ -71,18 +76,44 @@ export const checkBoostStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ boostId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
+    // Read as the signed-in user: only the owner (or an admin) finds the order.
     const { data: boost } = await context.supabase
       .from("boosts")
-      .select("id, status, transaction_hash")
+      .select("id, status, transaction_hash, channel_id")
       .eq("id", data.boostId)
       .maybeSingle();
     if (!boost) throw new Error("Pedido não encontrado");
-    if (boost.status === "paid") return { status: "paid" as const };
 
-    if (boost.transaction_hash) {
-      const { activateBoostByHash } = await import("./boost.server");
-      const paid = await activateBoostByHash(boost.transaction_hash);
-      if (paid) return { status: "paid" as const };
+    let status = boost.status;
+    if ((status === "pending" || status === "expired") && boost.transaction_hash) {
+      const { confirmBoostByHash } = await import("./boost.server");
+      const confirmed = await confirmBoostByHash(boost.transaction_hash);
+      if (confirmed !== "not_found") status = confirmed;
     }
-    return { status: "pending" as const };
+    if (status !== "paid") return { status: "pending" as const, live: false };
+
+    const { data: channel } = await context.supabase
+      .from("channels")
+      .select("status")
+      .eq("id", boost.channel_id)
+      .maybeSingle();
+    // live: the group is approved, so the paid days are already running.
+    return { status: "paid" as const, live: channel?.status === "approved" };
+  });
+
+/** Admin: re-reads an unpaid order at the gateway (late payments, missed notices). */
+export const adminVerifyBoostPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ boostId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (!isAdmin) throw new Error("Apenas administradores");
+    const { data: boost } = await context.supabase
+      .from("boosts")
+      .select("transaction_hash")
+      .eq("id", data.boostId)
+      .maybeSingle();
+    if (!boost?.transaction_hash) throw new Error("Pedido sem transação para consultar");
+    const { confirmBoostByHash } = await import("./boost.server");
+    return { status: await confirmBoostByHash(boost.transaction_hash) };
   });

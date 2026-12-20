@@ -16,14 +16,22 @@ export const Route = createFileRoute("/api/public/webhooks/wolfpay")({
           payload?.data?.paymentId ?? payload?.data?.payment_id ?? payload?.data?.id ??
           payload?.data?.payment?.paymentId ?? payload?.data?.payment?.payment_id ?? payload?.data?.payment?.id ??
           payload?.transaction_hash ?? payload?.hash ?? payload?.data?.hash;
-        if (typeof hash !== "string" || hash.length < 4) {
+        if (typeof hash !== "string" || hash.length < 4 || hash.length > 200) {
           return new Response("Missing transaction hash", { status: 400 });
         }
 
-        // Never trust the webhook body: re-check the payment with WiinPay.
-        const { activateBoostByHash } = await import("@/lib/boost.server");
-        const activated = await activateBoostByHash(hash);
-        return Response.json({ ok: true, activated });
+        // The notice carries no verifiable signature, so nothing in it is trusted:
+        // it only names a transaction, which is re-read at the gateway with our own
+        // credentials and matched against the order's amount before anything changes.
+        // The answer never says whether the order exists or what state it is in.
+        try {
+          const { confirmBoostByHash } = await import("@/lib/boost.server");
+          await confirmBoostByHash(hash);
+        } catch {
+          console.error("webhook: não foi possível processar o aviso de pagamento");
+          return new Response("Temporarily unavailable", { status: 503 });
+        }
+        return Response.json({ ok: true });
       },
     },
   },

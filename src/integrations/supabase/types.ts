@@ -14,17 +14,86 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      boost_events: {
+        Row: {
+          actor_id: string | null
+          boost_id: string | null
+          channel_id: string | null
+          created_at: string
+          details: NonNullable<Json>
+          event: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          boost_id?: string | null
+          channel_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          event: string
+          id?: string
+        }
+        Update: {
+          actor_id?: string | null
+          boost_id?: string | null
+          channel_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          event?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boost_events_boost_id_fkey"
+            columns: ["boost_id"]
+            isOneToOne: false
+            referencedRelation: "boosts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       boosts: {
         Row: {
+          activated_at: string | null
           amount_cents: number
           channel_id: string
           created_at: string
           days: number
           expires_at: string | null
           id: string
+          paid_amount_cents: number | null
           paid_at: string | null
+          payment_reference: string | null
           pix_code: string | null
           pix_qr_code: string | null
+          refund_amount_cents: number | null
+          refund_reason: string | null
+          refund_reference: string | null
+          refund_requested_at: string | null
+          refund_requested_by: string | null
+          refunded_at: string | null
+          refunded_by: string | null
+          starts_at: string | null
           status: string
           transaction_hash: string | null
           updated_at: string
@@ -32,30 +101,52 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          activated_at?: string | null
           amount_cents: number
           channel_id: string
           created_at?: string
           days?: number
           expires_at?: string | null
           id?: string
+          paid_amount_cents?: number | null
           paid_at?: string | null
+          payment_reference?: string | null
           pix_code?: string | null
           pix_qr_code?: string | null
+          refund_amount_cents?: number | null
+          refund_reason?: string | null
+          refund_reference?: string | null
+          refund_requested_at?: string | null
+          refund_requested_by?: string | null
+          refunded_at?: string | null
+          refunded_by?: string | null
+          starts_at?: string | null
           status?: string
           transaction_hash?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          activated_at?: string | null
           amount_cents?: number
           channel_id?: string
           created_at?: string
           days?: number
           expires_at?: string | null
           id?: string
+          paid_amount_cents?: number | null
           paid_at?: string | null
+          payment_reference?: string | null
           pix_code?: string | null
           pix_qr_code?: string | null
+          refund_amount_cents?: number | null
+          refund_reason?: string | null
+          refund_reference?: string | null
+          refund_requested_at?: string | null
+          refund_requested_by?: string | null
+          refunded_at?: string | null
+          refunded_by?: string | null
+          starts_at?: string | null
           status?: string
           transaction_hash?: string | null
           updated_at?: string
@@ -105,6 +196,42 @@ export type Database = {
         }
         Relationships: []
       }
+      channel_reviews: {
+        Row: {
+          channel_id: string
+          created_at: string
+          outcome: string | null
+          reason: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channel_id: string
+          created_at?: string
+          outcome?: string | null
+          reason: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+        }
+        Update: {
+          channel_id?: string
+          created_at?: string
+          outcome?: string | null
+          reason?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "channel_reviews_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: true
+            referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       channels: {
         Row: {
           category_id: string
@@ -115,8 +242,10 @@ export type Database = {
           id: string
           image_url: string | null
           is_adult: boolean
+          is_editorial: boolean
           is_featured: boolean
           language: string | null
+          rejection_reason: string | null
           slug: string
           status: string
           submitter_email: string | null
@@ -139,8 +268,10 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_adult?: boolean
+          is_editorial?: boolean
           is_featured?: boolean
           language?: string | null
+          rejection_reason?: string | null
           slug: string
           status?: string
           submitter_email?: string | null
@@ -162,8 +293,10 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_adult?: boolean
+          is_editorial?: boolean
           is_featured?: boolean
           language?: string | null
+          rejection_reason?: string | null
           slug?: string
           status?: string
           submitter_email?: string | null
@@ -303,6 +436,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_boost_credits: { Args: { _channel_id: string }; Returns: undefined }
+      boost_requires_approval: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      confirm_boost_payment: {
+        Args: {
+          _paid_cents: number
+          _reference?: string
+          _transaction_hash: string
+        }
+        Returns: string
+      }
+      expire_stale_boost_orders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_public_directory_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -328,6 +478,19 @@ export type Database = {
         Returns: boolean
       }
       increment_channel_views: { Args: { _slug: string }; Returns: undefined }
+      register_boost_refund: {
+        Args: {
+          _amount_cents: number
+          _boost_id: string
+          _reason?: string
+          _reference: string
+        }
+        Returns: string
+      }
+      request_boost_refund: {
+        Args: { _boost_id: string; _reason?: string }
+        Returns: string
+      }
       vote_channel: {
         Args: { _slug: string; _up: boolean }
         Returns: undefined
