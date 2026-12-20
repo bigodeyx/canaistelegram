@@ -10,21 +10,28 @@ const BASE = "https://telegruposbrasil.com";
 // Select only public URL fields; do not depend on activity timestamps.
 async function loadApprovedChannels(): Promise<SitemapChannel[]> {
   return readSitemapChannels(async (cursor, includeLastmod, limit) => {
+    if (includeLastmod) {
+      let query = supabase
+        .from("channels")
+        .select("id,slug,content_updated_at")
+        .eq("status", "approved")
+        .order("id", { ascending: true })
+        .limit(limit);
+      if (cursor !== null) query = query.gt("id", cursor);
+      const { data, error } = await query;
+      return { data, error };
+    }
+    // Only called by the loader when the new column is not yet available.
     let query = supabase
       .from("channels")
-      .select(includeLastmod ? "id,slug,content_updated_at" : "id,slug")
+      .select("id,slug")
       .eq("status", "approved")
       .order("id", { ascending: true })
       .limit(limit);
     if (cursor !== null) query = query.gt("id", cursor);
     const { data, error } = await query;
     return {
-      data: data?.map((row) => ({
-        id: row.id,
-        slug: row.slug,
-        content_updated_at: "content_updated_at" in row && typeof row.content_updated_at === "string"
-          ? row.content_updated_at : null,
-      })) ?? null,
+      data: data?.map((row) => ({ ...row, content_updated_at: null })) ?? null,
       error,
     };
   });
