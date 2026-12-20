@@ -45,13 +45,40 @@ jobs:
           mapfile -t files < <(find src/lib -name '*.test.ts' ! -name 'http-status.test.ts' | sort)
           test "${#files[@]}" -gt 0
           node --import ./scripts/test-resolver.mjs --test "${files[@]}"
-          echo "HTTP integration tests require an isolated running app and are not included in this job."
+
       - name: Typecheck
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: ./node_modules/.bin/tsc --noEmit
       - name: Build (no publish)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bun run build
+
+      - name: HTTP SSR smoke tests (synthetic data, no production access)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/http-fixture-server.mjs > "$RUNNER_TEMP/fixture.log" 2>&1 &
+          fixture=$!
+          ./node_modules/.bin/vite dev --host 127.0.0.1 --port 8080 --strictPort > "$RUNNER_TEMP/ssr.log" 2>&1 &
+          app=$!
+          trap 'kill "$fixture" "$app" 2>/dev/null || true; tail -n 100 "$RUNNER_TEMP/fixture.log"; tail -n 100 "$RUNNER_TEMP/ssr.log"' EXIT
+          ready=0
+          for attempt in $(seq 1 90); do
+            if curl --max-time 3 -fsS http://127.0.0.1:54321/health >/dev/null && curl --max-time 3 -fsS http://127.0.0.1:8080/robots.txt >/dev/null; then
+              ready=1
+              break
+            fi
+            kill -0 "$fixture" "$app"
+            sleep 2
+          done
+          test "$ready" -eq 1
+          CHECK_BASE_URL=http://127.0.0.1:8080 REQUIRE_HTTP_SERVER=1 node --import ./scripts/test-resolver.mjs --test src/lib/http-status.test.ts
+          node --test scripts/http-fixture-check.test.mjs
+          if grep -q 'Unsupported\|Unexpected request' "$RUNNER_TEMP/fixture.log"; then
+            echo "Fixture received an unsupported request"
+            exit 1
+          fi
 
   database:
     name: Database rules (disposable PostgreSQL)

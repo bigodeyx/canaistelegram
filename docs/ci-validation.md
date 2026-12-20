@@ -12,10 +12,12 @@ cancela a execução anterior do mesmo PR, evitando consumo desnecessário.
   existe apenas para carregar o schema, não testa a API real de Storage.
 - Arquivos .env e .dev.vars são removidos apenas da cópia do runner; os
   valores da aplicação apontam para localhost, e não há secrets de produção.
-- Testes HTTP ficam intencionalmente fora do CI até existir uma aplicação
-  isolada com dados de teste. Não usar o domínio publicado como ambiente de
-  teste de escrita. CLS, TTFB, LCP e comportamento real do pagamento continuam
-  a exigir validação separada.
+- HTTP: Vite SSR local com API fixture somente de leitura em loopback (1050
+  registros aprovados fictícios e dois não aprovados), sem acesso ao banco
+  real. Inclui status, canonical, noindex, conteúdo SSR, projeções, imagens,
+  sitemap além de 1000 registros, falhas e compatibilidade sem migrations novas.
+  Este fixture não testa PostgREST real, RLS, hidratação no navegador ou latência.
+  CLS, TTFB, LCP e comportamento real do pagamento exigem validação separada.
 
 Nenhuma alteração é autorizada a entrar em main apenas por passar os checks:
 a revisão e a autorização do proprietário continuam obrigatórias. Os testes

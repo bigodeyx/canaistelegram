@@ -1,0 +1,121 @@
+// Read-only, local-only PostgREST fixture for SSR smoke tests. Not a database/RLS simulator.
+import http from "node:http";
+
+const id = (n) => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
+const categories = [
+  { id: id(1), slug: "noticias", name: "Notícias de teste", description: "Categoria de teste", is_adult: false, sort_order: 1, icon: "Newspaper" },
+  { id: id(2), slug: "tecnologia", name: "Tecnologia de teste", description: "Categoria fictícia", is_adult: false, sort_order: 2, icon: "Cpu" },
+];
+const channels = Array.from({ length: 1052 }, (_, i) => {
+  const n = i + 1;
+  const slug = "fixture-grupo-" + String(n).padStart(4, "0");
+  return {
+    id: id(n + 100), slug, title: "Comunidade de teste " + String(n).padStart(4, "0"),
+    description: "Descrição pública fictícia " + n, type: n % 2 ? "group" : "channel",
+    status: n === 1051 ? "pending" : n === 1052 ? "rejected" : "approved",
+    category_id: categories[n <= 12 || n > 1050 ? 0 : 1].id,
+    is_adult: false, votes_up: 1100 - n, votes_down: 0, views: n,
+    created_at: "2025-01-01T00:00:00.000Z", updated_at: "2026-01-01T00:00:00.000Z",
+    content_updated_at: n === 1 ? "2025-06-12T00:00:00.000Z" : null,
+    is_featured: n === 1, is_editorial: n === 1, featured_until: null,
+    image_url: n <= 2 ? "/og-default.png" : null,
+    telegram_url: "https://t.me/" + slug,
+    submitter_email: "private-fixture-" + n + "@example.invalid",
+    user_id: "private-owner-fixture-" + n, rejection_reason: "private-moderation-fixture-" + n,
+  };
+});
+let mode = "normal";
+const send = (res, status, body) => {
+  res.writeHead(status, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(body));
+};
+const split = (s) => s.match(/[^,()]+(?:\([^()]*\))?/g) ?? [];
+function project(row, select) {
+  if (select === "*") return { ...row };
+  return Object.fromEntries(split(select).map((field) => {
+    const relation = /^category:categories\((.+)\)$/.exec(field);
+    if (relation) {
+      const cat = categories.find((c) => c.id === row.category_id);
+      return ["category", cat ? project(cat, relation[1]) : null];
+    }
+    if (!(field in row)) throw new Error("Unsupported projection: " + field);
+    return [field, row[field]];
+  }));
+}
+function match(row, key, query) {
+  const pos = query.indexOf(".");
+  const op = query.slice(0, pos), raw = query.slice(pos + 1);
+  if (!(key in row)) throw new Error("Unsupported filter: " + key);
+  const value = row[key];
+  if (op === "eq") return String(value) === raw;
+  if (op === "neq") return String(value) !== raw;
+  if (op === "gt") return value !== null && String(value) > raw;
+  throw new Error("Unsupported filter: " + query);
+}
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, "http://127.0.0.1");
+  const p = url.searchParams;
+  try {
+    if (url.pathname === "/health") return send(res, 200, { ready: true });
+    if (url.pathname === "/fixture-mode" && req.method === "POST") {
+      const next = p.get("mode");
+      if (!["normal", "sitemap-fail", "legacy"].includes(next)) throw new Error("Unknown mode");
+      mode = next; return send(res, 200, { mode });
+    }
+    if (url.pathname === "/rest/v1/rpc/get_approved_directory_stats" && req.method === "POST") {
+      if (mode === "legacy") return send(res, 404, { code: "PGRST202", message: "Function absent" });
+      const approved = channels.filter((c) => c.status === "approved");
+      return send(res, 200, [{ channels: approved.filter((c) => c.type === "channel").length,
+        groups: approved.filter((c) => c.type === "group").length,
+        views: approved.reduce((sum, c) => sum + c.views, 0) }]);
+    }
+    const source = url.pathname === "/rest/v1/channels" ? channels
+      : url.pathname === "/rest/v1/categories" ? categories : null;
+    if (!source || !["GET", "HEAD"].includes(req.method)) throw new Error("Unexpected request " + req.method + " " + url.pathname);
+    if (p.get("slug") === "eq.fixture-db-error") return send(res, 503, { code: "XX000", message: "Synthetic database outage" });
+    const select = p.get("select") ?? "*";
+    if (source === channels && select.includes("content_updated_at")) {
+      if (mode === "legacy") return send(res, 400, { code: "42703", message: "content_updated_at does not exist" });
+      if (mode === "sitemap-fail" && p.has("id")) return send(res, 503, { code: "XX000", message: "Synthetic second-page outage" });
+    }
+    let rows = source.slice();
+    for (const [key, query] of p) {
+      if (["select", "order", "limit", "offset"].includes(key)) continue;
+      if (key === "or") {
+        const options = query.slice(1, -1).split(",");
+        rows = rows.filter((row) => options.some((condition) => {
+          const dot = condition.indexOf(".");
+          return match(row, condition.slice(0, dot), condition.slice(dot + 1));
+        }));
+      } else rows = rows.filter((row) => match(row, key, query));
+    }
+    const order = p.get("order");
+    if (order) {
+      const cols = order.split(",").map((part) => part.split("."));
+      rows.sort((a, b) => {
+        for (const [key, direction, nulls] of cols) {
+          if (a[key] === b[key]) continue;
+          if (a[key] == null || b[key] == null) return (a[key] == null ? 1 : -1) * (nulls === "nullsfirst" ? -1 : 1);
+          return (a[key] < b[key] ? -1 : 1) * (direction === "desc" ? -1 : 1);
+        }
+        return 0;
+      });
+    }
+    const count = rows.length;
+    const offset = Number(p.get("offset") ?? 0);
+    const limit = Math.min(Number(p.get("limit") ?? 1000), 1000);
+    rows = rows.slice(offset, offset + limit);
+    res.setHeader("Content-Range", rows.length ? offset + "-" + (offset + rows.length - 1) + "/" + count : "*/" + count);
+    if (req.method === "HEAD") { res.writeHead(200); return res.end(); }
+    const projected = rows.map((row) => project(row, select));
+    if (req.headers.accept === "application/vnd.pgrst.object+json") {
+      if (projected.length !== 1) return send(res, 406, { code: "PGRST116", message: "Expected one row" });
+      return send(res, 200, projected[0]);
+    }
+    return send(res, 200, projected);
+  } catch (error) {
+    console.error(error.message);
+    send(res, 400, { code: "FIXTURE_UNSUPPORTED", message: error.message });
+  }
+});
+server.listen(54321, "127.0.0.1");

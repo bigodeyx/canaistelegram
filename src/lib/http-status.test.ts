@@ -16,6 +16,7 @@ async function reachable() {
   }
 }
 const up = await reachable();
+if (!up && process.env["REQUIRE_HTTP_SERVER"] === "1") throw new Error("Required HTTP test server is unreachable");
 
 async function page(path: string) {
   const res = await fetch(`${BASE}${path}`, { redirect: "manual" });
