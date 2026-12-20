@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createPixTransaction, extractPix, getTransaction } from "./boost.server";
+import { createPixTransaction, extractPix, getTransaction, verifyPayment } from "./boost.server";
 
 test("WiinPay PAID is normalized to the stored paid status", () => {
   assert.equal(extractPix({ data: { hash: "payment-123", status: "PAID" } }).status, "paid");
@@ -94,4 +94,33 @@ test("create uses payment/create with api_key and R$9.90, not legacy cent values
     if (originalToken === undefined) delete process.env["WOLFPAY_API_TOKEN"];
     else process.env["WOLFPAY_API_TOKEN"] = originalToken;
   }
+});
+
+const paidPix = (over: Record<string, unknown> = {}) =>
+  extractPix({ data: { payment: { paymentId: "pay-1", status: "PAID", paymentType: "PIX", value: 9.4, total: 9.9, endToEndId: "E123", ...over } } });
+const order = { transactionHash: "pay-1", amountCents: 990 };
+
+test("a paid Pix of the order's exact amount settles the order", () => {
+  assert.deepEqual(verifyPayment(paidPix(), order), { ok: true, paidCents: 990, reference: "E123" });
+});
+
+test("the amount charged is the gross total, not the net value after fees", () => {
+  assert.equal(paidPix().amountCents, 990);
+});
+
+test("an unpaid payment does not settle the order", () => {
+  assert.deepEqual(verifyPayment(paidPix({ status: "PENDING" }), order), { ok: false, reason: "not_paid" });
+});
+
+test("a payment of a different amount does not settle the order", () => {
+  assert.deepEqual(verifyPayment(paidPix({ total: 1 }), order), { ok: false, reason: "amount_mismatch" });
+  assert.deepEqual(verifyPayment(paidPix({ total: undefined, value: undefined }), order), { ok: false, reason: "amount_mismatch" });
+});
+
+test("a payment with another identifier does not settle the order", () => {
+  assert.deepEqual(verifyPayment(paidPix({ paymentId: "pay-2" }), order), { ok: false, reason: "wrong_transaction" });
+});
+
+test("a payment that is not Pix does not settle the order", () => {
+  assert.deepEqual(verifyPayment(paidPix({ paymentType: "CARD" }), order), { ok: false, reason: "wrong_method" });
 });

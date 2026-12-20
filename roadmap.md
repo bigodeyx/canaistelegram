@@ -70,3 +70,15 @@
 - [x] Trocar o valor de R$ 29,90 para R$ 9,90 no pagamento e em todas as telas que mostram o preço.
 - [x] Rodar os sete testes do pagamento com o valor novo; todos passaram.
 - [ ] Publicar para o preço novo valer em telegruposbrasil.com.
+
+# Impulsionamento com aprovação obrigatória (aprovado por Lucas em 20/12/2026)
+
+- [x] Confirmar em banco de teste que o dono alterava destaque, votos, visitas e endereço de grupo pendente.
+- [x] Aplicar as regras no banco: campos protegidos, crédito de dias na aprovação, reembolsos, auditoria, fila de revisão.
+- [ ] Atualizar servidor e telas (Enviar, Perfil, Admin) e os testes.
+- [ ] Validar como visitante, dono e admin; entregar relatório. Não publicar sem aprovação.
+- [ ] Na publicação: ligar a regra "pagamento exige aprovação" no banco (hoje desligada para o site publicado seguir igual).
+
+# P4 (não iniciado, aguardando aprovação)
+
+- [ ] Prioridade: lastmod do sitemap não deve mudar com votos, visitas e alterações operacionais.

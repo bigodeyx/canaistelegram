@@ -11,6 +11,9 @@ const ICONS: Record<string, any> = {
   approved: { icon: Check, color: "text-green-600 bg-green-600/10", label: "Aprovado" },
   rejected: { icon: X, color: "text-amber-600 bg-amber-600/10", label: "Reprovado" },
   deleted: { icon: Trash2, color: "text-destructive bg-destructive/10", label: "Excluído" },
+  reviewed: { icon: Check, color: "text-green-600 bg-green-600/10", label: "Revisado e mantido" },
+  editorial_on: { icon: Check, color: "text-primary bg-primary/10", label: "Destaque editorial ligado" },
+  editorial_off: { icon: X, color: "text-muted-foreground bg-muted", label: "Destaque editorial desligado" },
   reverted: { icon: RotateCcw, color: "text-muted-foreground bg-muted", label: "Revertido" },
 };
 
