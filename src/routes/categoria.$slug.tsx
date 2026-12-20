@@ -59,14 +59,13 @@ const otherCategoriesQuery = (slug: string) => queryOptions({
 export const Route = createFileRoute("/categoria/$slug")({
   loader: async ({ params, context }) => {
     const qc = context.queryClient;
-    const others = qc.ensureQueryData(otherCategoriesQuery(params.slug));
-    const cat = await qc.ensureQueryData(categoryQuery(params.slug));
+    const [cat] = await Promise.all([
+      qc.ensureQueryData(categoryQuery(params.slug)),
+      qc.ensureQueryData(otherCategoriesQuery(params.slug)),
+    ]);
     // A category with no groups yet is still a valid page; only a missing one is 404.
     if (!cat) throw notFound();
-    await Promise.all([
-      qc.ensureQueryData(categoryChannelsQuery(params.slug, cat.id)),
-      others,
-    ]);
+    await qc.ensureQueryData(categoryChannelsQuery(params.slug, cat.id));
     return { found: true };
   },
   head: ({ params, loaderData, match }) => {
