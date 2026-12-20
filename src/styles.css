@@ -143,3 +143,20 @@
   .shadow-elevated { box-shadow: var(--shadow-md); }
   .text-balance { text-wrap: balance; }
 }
+
+/* Shared card styles keep repeated utility strings out of large SSR lists. */
+@layer components {
+  .channel-card { @apply relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition; }
+  .channel-card-ribbon { @apply pointer-events-none absolute -right-10 top-4 z-10 w-36 rotate-45 bg-primary py-1 text-center text-[11px] font-bold uppercase tracking-wider text-primary-foreground shadow-md; }
+  .channel-card-cover { @apply relative block aspect-[16/10] w-full overflow-hidden; }
+  .channel-card-img { @apply h-full w-full object-cover transition; }
+  .channel-card-placeholder { @apply flex h-full w-full items-center justify-center; }
+  .channel-card-adult { @apply absolute left-2 top-2 rounded-md bg-adult px-1.5 py-0.5 text-[10px] font-bold text-adult-foreground shadow; }
+  .channel-card-body { @apply flex flex-1 flex-col items-center gap-1 px-4 pt-4 pb-3 text-center; }
+  .channel-card-title { @apply line-clamp-1 font-display text-sm font-bold uppercase tracking-wide; }
+  .channel-card-category { @apply text-xs text-muted-foreground; }
+  .channel-card-stats { @apply mt-1 flex items-center gap-3 text-xs text-muted-foreground; }
+  .channel-card-stat { @apply inline-flex items-center gap-1; }
+  .channel-card-actions { @apply px-3 pb-3; }
+  .channel-card-cta { @apply block w-full rounded-md bg-primary py-2.5 text-center text-sm font-bold uppercase tracking-wider text-primary-foreground transition; }
+}

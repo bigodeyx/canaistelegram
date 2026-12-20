@@ -6,7 +6,8 @@ import { ChannelCard } from "@/components/ChannelCard";
 import { ChannelGridSkeleton } from "@/components/ChannelGridSkeleton";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { Search, Users, Plus } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { buildRankingSearchIndex, filterRankingSearchIndex } from "@/lib/ranking-search";
 import { useWebMCP } from "use-webmcp-tool";
 import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import { applyOrder } from "@/lib/channel-sort";
@@ -138,12 +139,12 @@ function GruposPage() {
 
   const { data: groups, isLoading, isError, refetch } = useQuery(gruposQuery(sort));
 
-  const categories = Array.from(new Map((groups || []).flatMap((group) => group.category ? [[group.category.slug, group.category.name] as const] : [])).entries());
-  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const filtered = (groups || []).filter((group) =>
-    (!category || group.category?.slug === category) &&
-    (!q.trim() || normalize(`${group.title} ${group.description}`).includes(normalize(q)))
+  const categories = useMemo(() =>
+    Array.from(new Map((groups || []).flatMap((group) => group.category ? [[group.category.slug, group.category.name] as const] : [])).entries()),
+    [groups],
   );
+  const searchIndex = useMemo(() => buildRankingSearchIndex(groups || []), [groups]);
+  const filtered = useMemo(() => filterRankingSearchIndex(searchIndex, q, category), [searchIndex, q, category]);
 
   useWebMCP({
     name: "list_visible_groups",
