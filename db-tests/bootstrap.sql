@@ -8,6 +8,11 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 create function auth.role() returns text language sql stable as $$ select current_setting('request.jwt.claims', true)::jsonb->>'role' $$;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
+-- Minimal storage shim for migration parsing in the disposable cluster.
+-- This does not emulate or validate the production Storage service.
+create function storage.foldername(name text) returns text[] language sql immutable as $
+  select parts[1:cardinality(parts)-1] from (select string_to_array(name, '/') as parts) s
+$;
 alter table storage.objects enable row level security;
 grant usage on schema public, auth to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated, service_role;

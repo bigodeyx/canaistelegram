@@ -1,0 +1,83 @@
+name: Validate TeleGruposBrasil
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Unit tests, types and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: "true"
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-test-only
+      SUPABASE_URL: http://127.0.0.1:54321
+      SUPABASE_PUBLISHABLE_KEY: ci-test-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Remove local environment files from the runner
+        run: rm -f -- .env .env.* .dev.vars
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.0"
+      - name: Install locked dependencies
+        id: install
+        run: bun install --frozen-lockfile
+      - name: Unit and static SEO tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: bash
+        run: |
+          mapfile -t files < <(find src/lib -name '*.test.ts' ! -name 'http-status.test.ts' | sort)
+          test "${#files[@]}" -gt 0
+          node --import ./scripts/test-resolver.mjs --test "${files[@]}"
+          echo "HTTP integration tests require an isolated running app and are not included in this job."
+      - name: Typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: ./node_modules/.bin/tsc --noEmit
+      - name: Build (no publish)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run build
+
+  database:
+    name: Database rules (disposable PostgreSQL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Remove local environment files from the runner
+        run: rm -f -- .env .env.* .dev.vars
+      - name: Install PostgreSQL and isolated Python environment
+        shell: bash
+        run: |
+          if ! command -v pg_config >/dev/null || [ ! -x "$(pg_config --bindir)/initdb" ]; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql
+          fi
+          python3 -m venv "$RUNNER_TEMP/tgb-db-venv"
+          "$RUNNER_TEMP/tgb-db-venv/bin/python" -m pip install "psycopg[binary]>=3.2,<4"
+      - name: Apply migrations and run database tests
+        shell: bash
+        run: |
+          export PATH="$RUNNER_TEMP/tgb-db-venv/bin:$PATH"
+          export PG_BIN="$(pg_config --bindir)"
+          export PGTEST_DIR="$(mktemp -d "$RUNNER_TEMP/tgb-db.XXXXXX")"
+          trap '"$PG_BIN/pg_ctl" -D "$PGTEST_DIR/data" -m immediate stop >/dev/null 2>&1 || true; rm -rf -- "$PGTEST_DIR"' EXIT
+          unset EXTRA_SQL
+          bash db-tests/run.sh

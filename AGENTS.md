@@ -17,3 +17,5 @@
 - Database rules are tested in db-tests against a throwaway local Postgres built from the migrations, never against the live database, which preview and the published site share.
 
 - Public channel-card queries use explicit projections from src/lib/public-channel-fields; do not serialize owner identifiers, submission emails, moderation notes or invitation links in catalog lists. This is data minimization, not a replacement for database authorization.
+
+- Keep GitHub Actions validation read-only and isolated: never pass production secrets or deploy from validation jobs. Apply all migrations in the disposable database tests and fail on migration errors; HTTP tests require an isolated running app.
