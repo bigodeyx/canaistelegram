@@ -10,9 +10,9 @@ create table storage.buckets (id text primary key, name text, public boolean, fi
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
 -- Minimal storage shim for migration parsing in the disposable cluster.
 -- This does not emulate or validate the production Storage service.
-create function storage.foldername(name text) returns text[] language sql immutable as $
+create function storage.foldername(name text) returns text[] language sql immutable as $folder$
   select parts[1:cardinality(parts)-1] from (select string_to_array(name, '/') as parts) s
-$;
+$folder$;
 alter table storage.objects enable row level security;
 grant usage on schema public, auth to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
