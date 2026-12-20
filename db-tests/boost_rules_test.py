@@ -308,6 +308,25 @@ check("com a chave desligada o site publicado segue como antes, sem crédito em 
       and one("select count(*) from channel_reviews where channel_id=%s and reviewed_at is null", (old,)) == 1)
 sql("update app_settings set value='true' where key='boost_requires_approval'")
 
+# ---------------------------------------------------------------- public directory aggregate
+before = sql("select * from public.get_approved_directory_stats()", role="anon")[0]
+sql("""
+  insert into channels(slug,title,description,telegram_url,category_id,status,type,views,is_adult,user_id)
+  select 'counts-fixture-' || n, 'Counts fixture', 'Descrição de teste', 'https://t.me/countsfixture',
+         %s, 'approved', case when n %% 2 = 0 then 'group' else 'channel' end,
+         3, n %% 2 = 0, %s
+  from generate_series(1,1201) as n
+""", (CAT, OWNER))
+new_channel("counts-pending", views=100000)
+new_channel("counts-rejected", status="rejected", views=100000)
+expected = (before[0] + 601, before[1] + 600, before[2] + 3603)
+check("agregado inclui mais de 1000 aprovados e exclui pendentes/recusados", 
+      sql("select * from public.get_approved_directory_stats()", role="anon") == [expected])
+check("agregado preserva contadores para dono e administrador", 
+      as_owner("select * from public.get_approved_directory_stats()") == [expected]
+      and as_admin("select * from public.get_approved_directory_stats()") == [expected])
+check("agregado respeita RLS e não é SECURITY DEFINER",
+      one("select not prosecdef from pg_proc where oid='public.get_approved_directory_stats()'::regprocedure"))
 failed = [n for n, ok in results if not ok]
 print(f"\n{len(results) - len(failed)} de {len(results)} regras confirmadas")
 sys.exit(1 if failed else 0)

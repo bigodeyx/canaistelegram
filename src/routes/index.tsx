@@ -11,6 +11,7 @@ import { Search, Sparkles, TrendingUp, Clock, ArrowRight, Plus } from "lucide-re
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { directoryStats } from "@/lib/directory-stats";
+import { loadDirectoryCounts, sumDirectoryViews } from "@/lib/directory-counts";
 
 const catsQuery = () => queryOptions({
     queryKey: ["categories"],
@@ -82,15 +83,25 @@ const countsQuery = () => queryOptions({
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
     queryFn: async () => {
-      const [channelRes, groupRes, viewsRes] = await Promise.all([
-        supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "channel"),
-        supabase.from("channels").select("*", { count: "exact", head: true }).eq("status", "approved").eq("type", "group"),
-        supabase.from("channels").select("views").eq("status", "approved"),
-      ]);
-      if (channelRes.error) throw channelRes.error;
-      if (groupRes.error) throw groupRes.error;
-      if (viewsRes.error) throw viewsRes.error;
-      return { channels: channelRes.count ?? 0, groups: groupRes.count ?? 0, views: (viewsRes.data ?? []).reduce((sum, row) => sum + (row.views ?? 0), 0) };
+      return loadDirectoryCounts(
+        () => supabase.rpc("get_approved_directory_stats"),
+        async () => {
+          // Compatible with a deployment where the additive RPC migration is not live yet.
+          const [channelRes, groupRes, views] = await Promise.all([
+            supabase.from("channels").select("id", { count: "exact", head: true }).eq("status", "approved").eq("type", "channel"),
+            supabase.from("channels").select("id", { count: "exact", head: true }).eq("status", "approved").eq("type", "group"),
+            sumDirectoryViews(async (from, to) => {
+              const { data, error } = await supabase.from("channels")
+                .select("views").eq("status", "approved").order("id", { ascending: true }).range(from, to);
+              if (error) throw error;
+              return data ?? [];
+            }),
+          ]);
+          if (channelRes.error) throw channelRes.error;
+          if (groupRes.error) throw groupRes.error;
+          return { channels: channelRes.count ?? 0, groups: groupRes.count ?? 0, views };
+        },
+      );
     },
   });
 

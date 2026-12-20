@@ -453,6 +453,14 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      get_approved_directory_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          channels: number
+          groups: number
+          views: number
+        }[]
+      }
       get_public_directory_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
