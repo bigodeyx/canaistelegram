@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import * as Icons from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { getCategoryIcon } from "@/lib/category-icons";
 
 export type CategoryCardData = {
   slug: string;
@@ -11,7 +10,7 @@ export type CategoryCardData = {
 };
 
 export function CategoryCard({ c }: { c: CategoryCardData }) {
-  const Icon = ((Icons as unknown as Record<string, LucideIcon>)[c.icon || "Hash"] || Icons.Hash) as LucideIcon;
+  const Icon = getCategoryIcon(c.icon);
   return (
     <Link
       to="/categoria/$slug"

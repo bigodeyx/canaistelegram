@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import * as Icons from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { getCategoryIcon } from "@/lib/category-icons";
 import { Compass, Flame, Send } from "lucide-react";
 
 type Intent = "sfw" | "adult" | "mixed";
@@ -170,8 +169,7 @@ export function RelatedLinksHub({
 }
 
 function CatChip({ c, adult = false }: { c: CatRow; adult?: boolean }) {
-  const Icon = ((Icons as unknown as Record<string, LucideIcon>)[c.icon || "Hash"] ||
-    Icons.Hash) as LucideIcon;
+  const Icon = getCategoryIcon(c.icon);
   return (
     <Link
       to="/categoria/$slug"
