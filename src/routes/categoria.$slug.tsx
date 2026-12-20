@@ -194,7 +194,7 @@ function CategoriaPage() {
       ) : null}
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {channels.map((c) => <ChannelCard key={c.id} c={c as never} />)}
+        {channels.map((c, index) => <ChannelCard key={c.id} c={c as never} priorityImage={index === 0 && !cat.is_adult} />)}
       </div>
       {channels.length === 0 && (
         <div className="mt-12 rounded-2xl border border-border bg-secondary/30 p-10 text-center">

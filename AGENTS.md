@@ -21,3 +21,5 @@
 - Keep GitHub Actions validation read-only and isolated: never pass production secrets or deploy from validation jobs. Apply all migrations in the disposable database tests and fail on migration errors; HTTP tests require an isolated running app.
 
 - Render database-provided category icon names with the explicit shared category icon resolver (src/lib/category-icons.ts). Never namespace-import lucide-react in a public component; extend the allowlist and tests when introducing new category icons.
+
+- Keep the ranking list complete in HTML (up to PUBLIC_RANKING_LIMIT); do not virtualize or hide SEO links. Keep card image space reserved; only the first non-adult category card opts into eager/high-priority loading, all other cards remain lazy.
