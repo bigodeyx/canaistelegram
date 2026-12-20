@@ -327,6 +327,58 @@ check("agregado preserva contadores para dono e administrador",
       and as_admin("select * from public.get_approved_directory_stats()") == [expected])
 check("agregado respeita RLS e não é SECURITY DEFINER",
       one("select not prosecdef from pg_proc where oid='public.get_approved_directory_stats()'::regprocedure"))
+# ---------------------------------------------------------------- content-specific sitemap timestamps
+lastmod_id = new_channel("lastmod-" + uuid.uuid4().hex[:6], status="approved")
+lastmod_slug = ch(lastmod_id, "slug")
+stamp = ch(lastmod_id, "content_updated_at")
+activity_before = ch(lastmod_id, "updated_at")
+check("novo grupo aprovado tem data de conteúdo", stamp is not None)
+owner_pending = new_channel("lastmod-owner-" + uuid.uuid4().hex[:6])
+owner_stamp = ch(owner_pending, "content_updated_at")
+as_owner("update channels set content_updated_at='2099-01-01' where id=%s", (owner_pending,))
+check("dono não falsifica data de conteúdo de grupo pendente", ch(owner_pending, "content_updated_at") == owner_stamp)
+sql("select pg_sleep(0.002)")
+sql("select vote_channel(%s,true)", (lastmod_slug,), role="anon")
+sql("select vote_channel(%s,false)", (lastmod_slug,), role="anon")
+sql("select increment_channel_views(%s)", (lastmod_slug,), role="anon")
+check("votos e visitas não alteram lastmod, updated_at existente segue ativo",
+      ch(lastmod_id, "content_updated_at") == stamp and ch(lastmod_id, "updated_at") > activity_before)
+sql("update channels set title=title, clicks=clicks+1, content_updated_at='2099-01-01' where id=%s", (lastmod_id,))
+check("alteração sem mudança de conteúdo e data forjada não alteram lastmod",
+      ch(lastmod_id, "content_updated_at") == stamp)
+sql("select pg_sleep(0.002)")
+as_admin("update channels set title='Título revisado', description='Descrição revisada de teste' where id=%s", (lastmod_id,))
+edit_stamp = ch(lastmod_id, "content_updated_at")
+check("título ou descrição revisados atualizam lastmod", edit_stamp > stamp)
+sql("select pg_sleep(0.002)")
+as_admin("update channels set image_url='https://example.invalid/image.png' where id=%s", (lastmod_id,))
+image_stamp = ch(lastmod_id, "content_updated_at")
+check("imagem revisada atualiza lastmod", image_stamp > edit_stamp)
+sql("select pg_sleep(0.002)")
+as_admin("update channels set telegram_url='https://t.me/lastmodrevised' where id=%s", (lastmod_id,))
+link_stamp = ch(lastmod_id, "content_updated_at")
+check("link de entrada revisado atualiza lastmod", link_stamp > image_stamp)
+as_admin("update channels set is_editorial=true where id=%s", (lastmod_id,))
+check("destaque editorial não altera lastmod da página do grupo", ch(lastmod_id, "content_updated_at") == link_stamp)
+sql("select pg_sleep(0.002)")
+as_admin("update channels set status='pending' where id=%s", (lastmod_id,))
+pending_stamp = ch(lastmod_id, "content_updated_at")
+sql("select pg_sleep(0.002)")
+as_admin("update channels set status='approved' where id=%s", (lastmod_id,))
+check("reaprovação atualiza lastmod e mantém filtro público", ch(lastmod_id, "content_updated_at") > pending_stamp > link_stamp and public_sees(lastmod_id))
+
+# Simulate an existing row with no trusted historical date. Disabling the
+# trigger is permitted only in this throwaway cluster, not in application code.
+sql("alter table channels disable trigger channels_content_lastmod")
+try:
+    sql("update channels set content_updated_at=null where id=%s", (lastmod_id,))
+finally:
+    sql("alter table channels enable trigger channels_content_lastmod")
+sql("select increment_channel_views(%s)", (lastmod_slug,), role="anon")
+check("grupo histórico sem data confiável permanece sem data após visitas", ch(lastmod_id, "content_updated_at") is None)
+as_admin("update channels set description='Descrição confiável após a migração' where id=%s", (lastmod_id,))
+check("grupo histórico recebe data somente após alteração relevante", ch(lastmod_id, "content_updated_at") is not None)
+
 failed = [n for n, ok in results if not ok]
 print(f"\n{len(results) - len(failed)} de {len(results)} regras confirmadas")
 sys.exit(1 if failed else 0)

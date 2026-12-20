@@ -3,26 +3,38 @@ import { supabase } from "@/integrations/supabase/client";
 import { ARTICLES } from "@/lib/articles";
 import { LANDINGS } from "@/lib/landings";
 import { buildSitemapXml, type SitemapChannel } from "@/lib/sitemap";
+import { readSitemapChannels } from "@/lib/sitemap-channels";
 import { PAGE_SIZE } from "@/components/AllChannelsIndex";
 
 const BASE = "https://telegruposbrasil.com";
-const BLOCK = 1000;
-
-// Reads every approved group in blocks, so the list is complete past the 1,000-row response cap.
+// Select only public URL fields; do not depend on activity timestamps.
 async function loadApprovedChannels(): Promise<SitemapChannel[]> {
-  const all: SitemapChannel[] = [];
-  for (let from = 0; ; from += BLOCK) {
-    const { data, error } = await supabase
+  return readSitemapChannels(async (cursor, includeLastmod, limit) => {
+    if (includeLastmod) {
+      let query = supabase
+        .from("channels")
+        .select("id,slug,content_updated_at")
+        .eq("status", "approved")
+        .order("id", { ascending: true })
+        .limit(limit);
+      if (cursor !== null) query = query.gt("id", cursor);
+      const { data, error } = await query;
+      return { data, error };
+    }
+    // Only called by the loader when the new column is not yet available.
+    let query = supabase
       .from("channels")
-      .select("slug,updated_at")
+      .select("id,slug")
       .eq("status", "approved")
-      .order("updated_at", { ascending: false })
       .order("id", { ascending: true })
-      .range(from, from + BLOCK - 1);
-    if (error) throw error;
-    all.push(...(data ?? []));
-    if (!data || data.length < BLOCK) return all;
-  }
+      .limit(limit);
+    if (cursor !== null) query = query.gt("id", cursor);
+    const { data, error } = await query;
+    return {
+      data: data?.map((row) => ({ ...row, content_updated_at: null })) ?? null,
+      error,
+    };
+  });
 }
 
 export const Route = createFileRoute("/sitemap.xml")({
