@@ -29,6 +29,13 @@
       "when": 1797798106612,
       "tag": "0003_approved_directory_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797800848510,
+      "tag": "0004_channel_content_lastmod",
+      "breakpoints": true
     }
   ]
 }

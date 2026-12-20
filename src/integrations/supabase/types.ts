@@ -236,6 +236,7 @@ export type Database = {
         Row: {
           category_id: string
           clicks: number
+          content_updated_at: string | null
           created_at: string
           description: string
           featured_until: string | null
@@ -262,6 +263,7 @@ export type Database = {
         Insert: {
           category_id: string
           clicks?: number
+          content_updated_at?: string | null
           created_at?: string
           description: string
           featured_until?: string | null
@@ -287,6 +289,7 @@ export type Database = {
         Update: {
           category_id?: string
           clicks?: number
+          content_updated_at?: string | null
           created_at?: string
           description?: string
           featured_until?: string | null

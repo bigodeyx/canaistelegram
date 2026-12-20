@@ -34,9 +34,9 @@ test("Índice paginado só aceita a forma canônica de páginas a partir da 2", 
 const input = {
   base: "https://telegruposbrasil.com",
   channels: [
-    { slug: "a", updated_at: "2026-01-01T00:00:00Z" },
-    { slug: "b", updated_at: null },
-    { slug: "a", updated_at: "2026-01-02T00:00:00Z" },
+    { slug: "a", content_updated_at: "2026-01-01T00:00:00Z" },
+    { slug: "b", content_updated_at: null },
+    { slug: "a", content_updated_at: "2026-01-02T00:00:00Z" },
   ],
   categorySlugs: ["noticias"],
   landingSlugs: ["telegram-18"],
@@ -64,4 +64,18 @@ test("Sitemap só contém grupos recebidos como aprovados e páginas do índice 
 test("Sitemap sem data de alteração omite lastmod em vez de inventar uma", () => {
   const b = buildSitemapEntries(input).find((e) => e.loc.endsWith("/canal/b"));
   assert.equal(b && "lastmod" in b, false);
+});
+
+test("Sitemap uses the significant-content date, never an activity timestamp", () => {
+  const entries = buildSitemapEntries({
+    ...input,
+    channels: [{ slug: "stable", content_updated_at: "2026-01-01T00:00:00Z", updated_at: "2026-12-20T00:00:00Z" } as typeof input.channels[number]],
+  });
+  assert.equal(entries.find(e => e.loc.endsWith("/canal/stable"))?.lastmod, "2026-01-01T00:00:00.000Z");
+});
+test("Invalid historical content dates are omitted without dropping the URL", () => {
+  const e = buildSitemapEntries({ ...input, channels: [{ slug: "unknown", content_updated_at: "invalid" }] })
+    .find(e => e.loc.endsWith("/canal/unknown"));
+  assert.ok(e);
+  assert.equal("lastmod" in e, false);
 });

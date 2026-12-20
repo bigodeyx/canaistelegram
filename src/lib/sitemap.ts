@@ -1,6 +1,6 @@
 // Pure sitemap builder: only public, canonical, existing pages, each listed once.
 
-export type SitemapChannel = { slug: string; updated_at: string | null };
+export type SitemapChannel = { slug: string; content_updated_at: string | null };
 export type SitemapInput = {
   base: string;
   channels: SitemapChannel[]; // approved only
@@ -48,7 +48,7 @@ export function buildSitemapEntries(input: SitemapInput): SitemapEntry[] {
   }
   for (const a of input.articles) add(`/blog/${a.slug}`, "monthly", "0.7", new Date(a.updatedAt).toISOString());
   for (const ch of input.channels) {
-    add(`/canal/${ch.slug}`, "weekly", "0.6", ch.updated_at ? new Date(ch.updated_at).toISOString() : null);
+    add(`/canal/${ch.slug}`, "weekly", "0.6", validLastmod(ch.content_updated_at));
   }
   return entries;
 }
@@ -59,4 +59,11 @@ export function buildSitemapXml(input: SitemapInput): string {
       `<url><loc>${e.loc}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}<changefreq>${e.changefreq}</changefreq><priority>${e.priority}</priority></url>`,
   );
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
+}
+
+// Unknown or invalid dates are omitted instead of inventing a last modification.
+function validLastmod(value: string | null): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toISOString() : null;
 }
