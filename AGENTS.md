@@ -7,7 +7,8 @@
 - Keep canonical URLs on leaf routes using the user-requested public origin; page titles belong in the route's meta array. Canonicals, Open Graph URLs, structured data and sitemap/robots URLs must agree with that primary domain to avoid redirecting canonical targets.
 - Keep the blog listing in its index leaf route, not an article parent, so article heads do not inherit a second canonical URL or the listing page content.
 - Keep admin channel editing in its dedicated dialog, updating only editable content through the authenticated client and existing RLS; preserve slugs, ownership, moderation status and paid promotion fields to avoid changing unrelated state.
-- Derive homepage directory counters through the pure directory-stats module; distinguish measured approved-row counts from explicitly labeled member and access estimates so estimates are not presented as measurements.- Keep the agent (MCP) server in src/lib/mcp with OAuth-verified, caller-scoped database access; never use admin keys there so existing RLS stays the authority.
+- Derive homepage directory counters through the pure directory-stats module; distinguish measured approved-row counts from explicitly labeled member and access estimates so estimates are not presented as measurements.
+- Keep the agent (MCP) server in src/lib/mcp with OAuth-verified, caller-scoped database access; never use admin keys there so existing RLS stays the authority.
 
 - Public listing routes prefetch their queries in the route loader (queryOptions + prefetchQuery) with the router SSR-query integration, so pages render complete and do not shift layout.
 - Public data routes throw notFound() for a missing record and rethrow query errors, and take their fallback head from src/lib/page-indexing, so a missing page answers 404 without indexing and a temporary failure answers 5xx without looking missing.
