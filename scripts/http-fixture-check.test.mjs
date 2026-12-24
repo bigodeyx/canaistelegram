@@ -118,3 +118,38 @@ test("Public SSR keeps the menu trigger and navigation without eagerly requestin
     assert.ok(!initialResources.some(tag => /(?:src|href)="[^"]*SideMenuPanel[^"]*"/i.test(tag)), page);
   }
 });
+
+
+test("Public SSR uses self-hosted WOFF2 fonts and keeps Google Ads", async () => {
+  for (const page of ["/", "/categoria/noticias", path(1)]) {
+    const { response, html } = await get(page);
+    assert.equal(response.status, 200);
+    assert.doesNotMatch(html, /fonts\.(?:googleapis|gstatic)\.com/);
+    assert.match(html, /googletagmanager\.com\/gtag\/js\?id=AW-/);
+  }
+  const fonts = [
+  {
+    "filename": "inter-latin-2bab1bb73c66.woff2",
+    "bytes": 32712
+  },
+  {
+    "filename": "inter-extended-df1198fb5332.woff2",
+    "bytes": 141376
+  },
+  {
+    "filename": "jakarta-latin-783802d69fb5.woff2",
+    "bytes": 17964
+  },
+  {
+    "filename": "jakarta-extended-1268ff5c35c0.woff2",
+    "bytes": 22964
+  }
+];
+  for (const font of fonts) {
+    const res = await fetch(BASE + "/fonts/" + font.filename, { signal: AbortSignal.timeout(30000) });
+    assert.equal(res.status, 200, font.filename);
+    const body = Buffer.from(await res.arrayBuffer());
+    assert.equal(body.subarray(0, 4).toString("ascii"), "wOF2", font.filename);
+    assert.equal(body.length, font.bytes, font.filename);
+  }
+});
