@@ -464,6 +464,10 @@ export type Database = {
           views: number
         }[]
       }
+      get_public_homepage_snapshot: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_public_directory_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
