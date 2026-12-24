@@ -12,7 +12,14 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { directoryStats } from "@/lib/directory-stats";
 import { loadDirectoryCounts, sumDirectoryViews } from "@/lib/directory-counts";
-import { loadHomepageSnapshot } from "@/lib/homepage-snapshot";
+import { loadHomepageSnapshot, type HomepageSnapshot } from "@/lib/homepage-snapshot";
+
+// PostgREST infers the joined category as non-null from its foreign key, but
+// RLS may hide a joined row; preserve the actual nullable response contract.
+type HomeCard = Omit<HomepageSnapshot["featured"][number], "status" | "is_adult"> & {
+  status: string;
+  is_adult: boolean;
+};
 
 const catsQuery = () => queryOptions({
     queryKey: ["categories"],
@@ -28,7 +35,7 @@ const featuredQuery = () => queryOptions({
     queryKey: ["featured"],
     retry: 1,
     staleTime: 5 * 60_000,
-    queryFn: async () => {
+    queryFn: async (): Promise<HomeCard[]> => {
       const { data, error } = await supabase
         .from("channels")
         .select(PUBLIC_CHANNEL_CARD_SELECT)
@@ -46,7 +53,7 @@ const popularQuery = () => queryOptions({
     queryKey: ["popular"],
     retry: 1,
     staleTime: 5 * 60_000,
-    queryFn: async () => {
+    queryFn: async (): Promise<HomeCard[]> => {
       const { data, error } = await supabase
         .from("channels")
         .select(PUBLIC_CHANNEL_CARD_SELECT)
@@ -64,7 +71,7 @@ const recentQuery = () => queryOptions({
     queryKey: ["recent"],
     retry: 1,
     staleTime: 5 * 60_000,
-    queryFn: async () => {
+    queryFn: async (): Promise<HomeCard[]> => {
       const { data, error } = await supabase
         .from("channels")
         .select(PUBLIC_CHANNEL_CARD_SELECT)
