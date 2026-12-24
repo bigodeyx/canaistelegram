@@ -1,0 +1,101 @@
+name: Isolated performance browser checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/perf-browser-validation.yml'
+      - 'scripts/perf-browser-validation.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: Browser - ${{ matrix.variant }}
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: baseline
+            ref: 71cf6639ee3d24d28307635ea40799f545d51763
+          - variant: menu
+            ref: a069d96084329d8858347c63c0a3e0fbf7e19614
+          - variant: fonts
+            ref: 5bd29252da7f67264bb7c57d3987cc21738ac86f
+    env:
+      CI: "true"
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-test-only
+      SUPABASE_URL: http://127.0.0.1:54321
+      SUPABASE_PUBLISHABLE_KEY: ci-test-only
+      PERF_VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: harness
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+          path: subject
+      - name: Remove local environment files
+        working-directory: subject
+        run: rm -f -- .env .env.* .dev.vars
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.0"
+      - name: Install project dependencies and build (no deploy)
+        working-directory: subject
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+      - name: Install pinned browser test harness outside project
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund --ignore-scripts playwright@1.60.0
+          node "$RUNNER_TEMP/pw/node_modules/playwright/cli.js" install --only-shell chromium
+      - name: Browser checks on built app and read-only synthetic API
+        working-directory: subject
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PW_DIR="$RUNNER_TEMP/pw"
+          export SUBJECT_DIR="$PWD"
+          export PERF_OUTPUT="$RUNNER_TEMP/perf-$PERF_VARIANT"
+          printf 'SUPABASE_URL=http://127.0.0.1:54321\nSUPABASE_PUBLISHABLE_KEY=ci-test-only\n' > .dev.vars
+          node scripts/http-fixture-server.mjs > "$RUNNER_TEMP/fixture.log" 2>&1 &
+          fixture=$!
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 8080 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &
+          app=$!
+          trap 'kill "$fixture" "$app" 2>/dev/null || true; tail -n 80 "$RUNNER_TEMP/fixture.log"; tail -n 100 "$RUNNER_TEMP/preview.log"' EXIT
+          ready=0
+          for attempt in $(seq 1 90); do
+            if curl --max-time 3 -fsS http://127.0.0.1:54321/health >/dev/null && curl --max-time 5 -fsS http://127.0.0.1:8080/ >/dev/null; then
+              ready=1
+              break
+            fi
+            kill -0 "$fixture" "$app"
+            sleep 2
+          done
+          test "$ready" -eq 1
+          node "$GITHUB_WORKSPACE/harness/scripts/perf-browser-validation.mjs"
+      - name: Save synthetic screenshots and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-${{ matrix.variant }}
+          path: ${{ runner.temp }}/perf-${{ matrix.variant }}/
+          if-no-files-found: ignore
+          retention-days: 7
