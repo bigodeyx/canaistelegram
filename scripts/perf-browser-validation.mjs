@@ -26,40 +26,52 @@ async function contextFor({ mobile = true, slow = false, auth = false, failPanel
     locale: "pt-BR", timezoneId: "America/Sao_Paulo", serviceWorkers: "block",
   });
   let panelAttempts = 0;
+  let closing = false;
   const forbidden = [], externalFonts = [], errors = [], panelRequests = [];
   const cors = { "access-control-allow-origin": origin, "access-control-allow-methods": "GET,HEAD,POST,OPTIONS", "access-control-allow-headers": "*", "access-control-expose-headers": "content-range" };
   await context.route("**/*", async route => {
+    try {
     const req = route.request(), url = new URL(req.url());
     if (url.origin === origin) {
+      if (url.pathname === "/og-default.png") return await route.fulfill({ status: 200, contentType: "image/png", body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ZkAAAAASUVORK5CYII=", "base64") });
       if (panelPath.test(url.pathname)) {
         panelAttempts++;
         panelRequests.push(url.pathname);
-        if (failPanel && panelAttempts === 1) return route.abort("failed");
+        if (failPanel && panelAttempts === 1) return await route.abort("failed");
         if (delayPanel && panelAttempts === 1) await sleep(900);
       }
-      return route.continue();
+      return await route.continue();
     }
     if (url.origin === api) {
-      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
-      if (url.pathname === "/rest/v1/user_roles" && req.method() === "GET") return route.fulfill({ status: 200, headers: cors, json: null });
-      if (url.pathname === "/auth/v1/user" && req.method() === "GET" && auth) return route.fulfill({ status: 200, headers: cors, json: fakeUser });
-      if (url.pathname === "/rest/v1/rpc/increment_channel_views" && req.method() === "POST") return route.fulfill({ status: 200, headers: cors, json: null });
+      if (req.method() === "OPTIONS") return await route.fulfill({ status: 204, headers: { ...cors, "access-control-allow-headers": req.headers()["access-control-request-headers"] || "*" } });
+      if (url.pathname === "/rest/v1/user_roles" && req.method() === "GET") return await route.fulfill({ status: 200, headers: cors, json: null });
+      if (url.pathname === "/auth/v1/user" && req.method() === "GET" && auth) return await route.fulfill({ status: 200, headers: cors, json: fakeUser });
+      if (url.pathname === "/rest/v1/rpc/increment_channel_views" && req.method() === "POST") return await route.fulfill({ status: 200, headers: cors, json: null });
       if (req.method() === "GET" || req.method() === "HEAD" || (req.method() === "POST" && ["/rest/v1/rpc/get_public_homepage_snapshot", "/rest/v1/rpc/get_approved_directory_stats"].includes(url.pathname))) {
-        const response = await route.fetch({ maxRedirects: 0 });
-        return route.fulfill({ response, headers: { ...response.headers(), ...cors } });
+        // Read fixture bytes using Node fetch so closing a browser context cannot dispose an APIResponse.
+        const headers = Object.fromEntries(Object.entries(req.headers()).filter(([key]) => ["accept", "content-type", "prefer", "range", "range-unit", "apikey", "authorization"].includes(key)));
+        const response = await fetch(url, { method: req.method(), headers, body: req.method() === "POST" ? req.postData() : undefined, redirect: "manual" });
+        const body = Buffer.from(await response.arrayBuffer());
+        if (closing) return;
+        return await route.fulfill({ status: response.status, body, headers: { ...Object.fromEntries(response.headers), ...cors } });
       }
       forbidden.push(req.method() + " " + url.pathname);
-      return route.abort("blockedbyclient");
+      return await route.abort("blockedbyclient");
     }
     if (url.protocol === "https:" && fontHosts.has(url.hostname) && ["stylesheet", "font"].includes(req.resourceType())) {
       externalFonts.push(url.hostname);
       // Baseline/menu may load only the public Google Fonts assets, never user data or tracking.
       return variant === "fonts" ? route.abort("blockedbyclient") : route.continue();
     }
-    if (url.hostname === "www.googletagmanager.com" && req.resourceType() === "script") return route.fulfill({ status: 200, contentType: "application/javascript", body: "/* tracking blocked in synthetic test */" });
+    if (url.hostname === "www.googletagmanager.com" && req.resourceType() === "script") return await route.fulfill({ status: 200, contentType: "application/javascript", body: "/* tracking blocked in synthetic test */" });
     // Do not send any requests to production, Telegram, payment APIs or analytics.
     forbidden.push(url.origin);
-    return route.abort("blockedbyclient");
+    return await route.abort("blockedbyclient");
+    } catch (error) {
+      if (closing) return;
+      errors.push("route handler: " + String(error));
+      await route.abort("failed").catch(() => {});
+    }
   });
   await context.addInitScript(({ auth, fakeUser }) => {
     window.__perf = { shifts: [], lcp: 0 };
@@ -85,7 +97,7 @@ async function contextFor({ mobile = true, slow = false, auth = false, failPanel
     await cdp.send("Network.enable");
     await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 100000, connectionType: "cellular4g" });
   }
-  return { page, context, errors, externalFonts, forbidden, panelRequests };
+  return { page, context, errors, externalFonts, forbidden, panelRequests, close: async () => { closing = true; await context.close(); } };
 }
 
 async function loadPage(page, path = "/") {
@@ -149,8 +161,8 @@ for (const [label, mobile, slow] of [["mobile", true, false], ["desktop", false,
           assert.ok(data.cls <= 0.1, "CLS exceeded good threshold");
         }
         if (variant === "menu") assert.deepEqual(t.panelRequests, [], "menu downloaded before interaction");
-        return { ...data, blockedOrigins: [...new Set(t.forbidden)] };
-      } finally { await t.context.close(); }
+        return { ...data, externalFonts: [...new Set(t.externalFonts)], blockedOrigins: [...new Set(t.forbidden)] };
+      } finally { await t.close(); }
     });
   }
 }
@@ -169,7 +181,7 @@ if (variant === "fonts") {
       assert.ok(f.files.some(x => /inter-extended-/.test(x)) && f.files.some(x => /jakarta-extended-/.test(x)));
       assertNoHydration(t.errors);
       return f;
-    } finally { await t.context.close(); }
+    } finally { await t.close(); }
   });
 }
 
@@ -201,7 +213,7 @@ if (variant === "menu" || variant === "baseline") {
         await dialog.waitFor({ state: "hidden" });
         assertNoHydration(t.errors);
         return { initialJs: before.jsDecoded, afterOpenJs: after.jsDecoded, panelRequests: t.panelRequests };
-      } finally { await t.context.close(); }
+      } finally { await t.close(); }
     });
   }
 }
@@ -217,7 +229,7 @@ if (variant === "menu") {
       await retry.click();
       await t.page.getByRole("dialog").waitFor({ state: "visible", timeout: 12000 });
       return { panelRequests: t.panelRequests };
-    } finally { await t.context.close(); }
+    } finally { await t.close(); }
   });
   await scenario("menu-authenticated-fixture", async () => {
     const t = await contextFor({ auth: true, mobile: false });
@@ -231,7 +243,7 @@ if (variant === "menu") {
       assert.equal(await dialog.getByRole("link", { name: "Admin", exact: true }).count(), 0);
       assertNoHydration(t.errors);
       return { profile: true, logout: true };
-    } finally { await t.context.close(); }
+    } finally { await t.close(); }
   });
   await scenario("image-encoder-real-browser-no-upload", async () => {
     const t = await contextFor();
@@ -270,7 +282,7 @@ if (variant === "menu") {
       assert.equal(result.alpha, 0);
       assert.ok(result.output < result.input && result.input <= 2*1024*1024);
       return result;
-    } finally { await t.context.close(); }
+    } finally { await t.close(); }
   });
 }
 await browser.close();
