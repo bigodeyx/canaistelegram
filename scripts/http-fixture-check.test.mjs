@@ -95,3 +95,14 @@ test("Additive migrations can lag the code without breaking home or sitemap", as
     assert.ok(listings.every((e) => !e.includes("<lastmod>")));
   } finally { await changeMode("normal"); }
 });
+
+test("Cold homepage SSR uses exactly one snapshot RPC and no individual catalog reads", async () => {
+  await changeMode("normal");
+  const home = await get("/");
+  assert.equal(home.response.status, 200);
+  assert.ok(home.html.includes('href="' + path(2) + '"'));
+  assert.ok(home.html.includes("Notícias de teste"));
+  noPrivate(home.html);
+  const reads = await (await fetch(API + "/fixture-reads")).json();
+  assert.deepEqual(reads, {snapshot: 1, categories: 0, channels: 0, counts: 0});
+});
