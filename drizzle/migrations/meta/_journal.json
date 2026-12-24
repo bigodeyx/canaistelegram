@@ -36,6 +36,13 @@
       "when": 1797800848510,
       "tag": "0004_channel_content_lastmod",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798131300000,
+      "tag": "0005_homepage_snapshot",
+      "breakpoints": true
     }
   ]
 }
