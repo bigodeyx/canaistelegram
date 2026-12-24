@@ -327,6 +327,32 @@ check("agregado preserva contadores para dono e administrador",
       and as_admin("select * from public.get_approved_directory_stats()") == [expected])
 check("agregado respeita RLS e não é SECURITY DEFINER",
       one("select not prosecdef from pg_proc where oid='public.get_approved_directory_stats()'::regprocedure"))
+# ---------------------------------------------------------------- homepage snapshot
+home = sql("select public.get_public_homepage_snapshot()", role="anon")[0][0]
+check("homepage mantém contadores e limites públicos", home["counts"] == dict(zip(("channels","groups","views"),expected))
+      and len(home["featured"]) <= 6 and len(home["popular"]) == 8 and len(home["recent"]) == 8)
+card_keys = {"id","slug","title","description","type","status","votes_up","views","is_adult",
+             "is_featured","is_editorial","featured_until","image_url","category"}
+all_cards = home["featured"] + home["popular"] + home["recent"]
+check("snapshot exclui grupos privados, adultos e não aprovados e campos privados",
+      all(set(c) == card_keys and c["status"] == "approved" and not c["is_adult"] for c in all_cards))
+for section, ordering, where, limit in [
+    ("featured", "featured_until desc nulls last,votes_up desc,id", "and (is_editorial or featured_until>now())", 6),
+    ("popular", "votes_up desc,views desc,title,id", "", 8),
+    ("recent", "created_at desc,votes_up desc,id", "", 8),
+]:
+    expected_ids = [r[0] for r in sql(
+        f"select id::text from channels where status='approved' and not is_adult {where} order by {ordering} limit {limit}", role="anon")]
+    check(f"snapshot preserva seleção e ordem {section}", [c["id"] for c in home[section]] == expected_ids)
+check("snapshot usa RLS como invocador",
+      one("select not prosecdef from pg_proc where oid='public.get_public_homepage_snapshot()'::regprocedure"))
+check("snapshot de admin e proprietário não inclui registros privados",
+      as_owner("select public.get_public_homepage_snapshot()")[0][0]["counts"] == home["counts"]
+      and as_admin("select public.get_public_homepage_snapshot()")[0][0]["counts"] == home["counts"]
+      and all(c["status"] == "approved" and not c["is_adult"]
+        for role_home in [as_owner("select public.get_public_homepage_snapshot()")[0][0],
+                          as_admin("select public.get_public_homepage_snapshot()")[0][0]]
+        for key in ("featured","popular","recent") for c in role_home[key]))
 # ---------------------------------------------------------------- content-specific sitemap timestamps
 lastmod_id = new_channel("lastmod-" + uuid.uuid4().hex[:6], status="approved")
 lastmod_slug = ch(lastmod_id, "slug")
