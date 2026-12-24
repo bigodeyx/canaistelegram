@@ -25,3 +25,5 @@
 - Keep the ranking list complete in HTML (up to PUBLIC_RANKING_LIMIT); do not virtualize or hide SEO links. Keep card image space reserved; only the first non-adult category card opts into eager/high-priority loading, all other cards remain lazy.
 
 - Use channels.content_updated_at exclusively for channel sitemap lastmod; do not backfill unknown historical dates from updated_at. Engagement counters and highlight changes must not update it. Keep sitemap pagination on immutable IDs and fail on database errors.
+
+- The homepage snapshot RPC is read-only and SECURITY INVOKER with explicit public fields; seed the existing query keys from the snapshot and fall back only when the additive RPC is absent. Do not cache HTML or shared channel data without explicit approval. Benchmark uncached requests before and after migration.
