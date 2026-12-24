@@ -74,14 +74,17 @@ jobs:
           export PW_DIR="$RUNNER_TEMP/pw"
           export SUBJECT_DIR="$PWD"
           export PERF_OUTPUT="$RUNNER_TEMP/perf-$PERF_VARIANT"
-          printf 'SUPABASE_URL=http://127.0.0.1:54321\nSUPABASE_PUBLISHABLE_KEY=ci-test-only\n' > .dev.vars
           node scripts/http-fixture-server.mjs > "$RUNNER_TEMP/fixture.log" 2>&1 &
           fixture=$!
-          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 8080 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &
+          # Nitro's cloudflare-module build emits this Worker, not dist/server/server.js.
+          test -f .output/server/wrangler.json
+          node --input-type=module -e 'import fs from "node:fs"; const p = ".output/server/wrangler.json"; const c = JSON.parse(fs.readFileSync(p, "utf8")); c.name = "tgb-perf-fixture"; c.vars = { SUPABASE_URL: process.env.SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY }; delete c.routes; delete c.route; delete c.account_id; fs.writeFileSync(p, JSON.stringify(c));'
+          test -x ./node_modules/.bin/wrangler
+          WRANGLER_SEND_METRICS=false ./node_modules/.bin/wrangler dev --config .output/server/wrangler.json --local --no-bundle --ip 127.0.0.1 --port 8080 > "$RUNNER_TEMP/preview.log" 2>&1 &
           app=$!
           trap 'kill "$fixture" "$app" 2>/dev/null || true; tail -n 80 "$RUNNER_TEMP/fixture.log"; tail -n 100 "$RUNNER_TEMP/preview.log"' EXIT
           ready=0
-          for attempt in $(seq 1 90); do
+          for attempt in $(seq 1 30); do
             if curl --max-time 3 -fsS http://127.0.0.1:54321/health >/dev/null && curl --max-time 5 -fsS http://127.0.0.1:8080/ >/dev/null; then
               ready=1
               break
