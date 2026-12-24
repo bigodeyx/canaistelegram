@@ -8,6 +8,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Send, CheckCircle2, AlertTriangle, LogIn, Upload, X, Zap, Clock, Copy, Loader2 } from "lucide-react";
 import { createBoostCheckout, checkBoostStatus } from "@/lib/boost.functions";
+import { optimizeChannelUpload } from "@/lib/optimize-channel-upload";
 
 export const Route = createFileRoute("/enviar")({
   head: () => ({
@@ -103,11 +104,12 @@ function EnviarPage() {
 
     let imageUrl: string | null = null;
     if (imageFile) {
-      const ext = imageFile.name.split(".").pop()?.toLowerCase() || "jpg";
+      const uploadFile = await optimizeChannelUpload(imageFile);
+      const ext = uploadFile.name.split(".").pop()?.toLowerCase() || "jpg";
       const path = `${user.id}/${slug}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from("channel-images")
-        .upload(path, imageFile, { upsert: true, contentType: imageFile.type });
+        .upload(path, uploadFile, { upsert: true, contentType: uploadFile.type });
       if (upErr) {
         setSubmitting(false);
         toast.error("Erro ao enviar imagem. Tente novamente.");

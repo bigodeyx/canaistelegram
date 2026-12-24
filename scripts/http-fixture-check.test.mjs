@@ -107,6 +107,18 @@ test("Cold homepage SSR uses exactly one snapshot RPC and no individual catalog 
   assert.deepEqual(reads, {snapshot: 1, categories: 0, channels: 0, counts: 0});
 });
 
+test("Public SSR keeps the menu trigger and navigation without eagerly requesting its panel", async () => {
+  for (const page of ["/", "/categoria/noticias", "/grupos"]) {
+    const { response, html } = await get(page);
+    assert.equal(response.status, 200, page);
+    assert.match(html, /<button\b[^>]*aria-label="Abrir menu"[^>]*>/, page);
+    assert.ok(html.includes('href="/categorias"'), page);
+    assert.ok(html.includes('href="/grupos"'), page);
+    const initialResources = [...html.matchAll(/<(?:link|script)\b[^>]*>/g)].map(m => m[0]);
+    assert.ok(!initialResources.some(tag => /(?:src|href)="[^"]*SideMenuPanel[^"]*"/i.test(tag)), page);
+  }
+});
+
 
 test("Public SSR uses self-hosted WOFF2 fonts and keeps Google Ads", async () => {
   for (const page of ["/", "/categoria/noticias", path(1)]) {

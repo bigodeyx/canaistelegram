@@ -54,9 +54,16 @@ test("unknown and missing category icons safely fall back to Hash", () => {
 });
 
 test("all category displays use the shared explicit resolver", () => {
-  for (const component of ["CategoryCard", "SideMenu", "RelatedLinksHub"]) {
+  for (const component of ["CategoryCard", "SideMenuPanel", "RelatedLinksHub"]) {
     const source = readFileSync(new URL(`../components/${component}.tsx`, import.meta.url), "utf8");
     assert.ok(source.includes("getCategoryIcon(c.icon)"), component);
     assert.doesNotMatch(source, /import\s+\*\s+as\s+\w+\s+from\s+["']lucide-react["']/);
   }
+});
+
+test("menu trigger keeps panel behind a dynamic import and uses explicit icons", () => {
+  const source = readFileSync(new URL("../components/SideMenu.tsx", import.meta.url), "utf8");
+  assert.match(source, /await import\("\.\/SideMenuPanel"\)/);
+  assert.doesNotMatch(source, /from\s+["']\.\/SideMenuPanel["']/);
+  assert.doesNotMatch(source, /import\s+\*\s+as\s+\w+\s+from\s+["']lucide-react["']/);
 });
