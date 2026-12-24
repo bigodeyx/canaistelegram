@@ -13,6 +13,8 @@ export function SideMenu() {
 
   const { data: cats } = useQuery({
     queryKey: ["categories"],
+    enabled: open,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("categories").select("*").order("sort_order");
       if (error) throw error;
