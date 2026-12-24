@@ -209,6 +209,7 @@ if (variant === "menu" || variant === "baseline") {
         await trigger.click();
         await dialog.getByRole("link", { name: "Notícias de teste" }).click();
         await t.page.waitForURL("**/categoria/noticias");
+        await t.page.getByRole("heading", { level: 1, name: "Notícias de teste", exact: true }).waitFor({ state: "visible", timeout: 15000 });
         assert.equal(await t.page.locator("h1").innerText(), "Notícias de teste");
         await dialog.waitFor({ state: "hidden" });
         assertNoHydration(t.errors);
@@ -227,8 +228,19 @@ if (variant === "menu") {
       const retry = t.page.getByRole("button", { name: /Não foi possível abrir o menu/ });
       await retry.waitFor({ state: "visible" });
       await retry.click();
-      await t.page.getByRole("dialog").waitFor({ state: "visible", timeout: 12000 });
-      return { panelRequests: t.panelRequests };
+      const dialog = t.page.getByRole("dialog", { name: "Menu" });
+      await dialog.waitFor({ state: "visible", timeout: 12000 });
+      await dialog.getByRole("link", { name: "Notícias de teste" }).waitFor({ state: "visible" });
+      assert.ok(await dialog.getByRole("link", { name: "Enviar grupo" }).isVisible());
+      assert.ok(await dialog.getByRole("link", { name: "Entrar / Cadastrar" }).isVisible());
+      assert.equal(t.page.url(), origin + "/", "fallback must not reload/navigate");
+      await t.page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      await t.page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Abrir menu");
+      await t.page.getByRole("button", { name: "Abrir menu", exact: true }).click();
+      await dialog.waitFor({ state: "visible" });
+      assertNoHydration(t.errors);
+      return { panelRequests: t.panelRequests, fallback: true };
     } finally { await t.close(); }
   });
   await scenario("menu-authenticated-fixture", async () => {

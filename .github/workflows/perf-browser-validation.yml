@@ -28,7 +28,7 @@ jobs:
           - variant: baseline
             ref: 71cf6639ee3d24d28307635ea40799f545d51763
           - variant: menu
-            ref: a069d96084329d8858347c63c0a3e0fbf7e19614
+            ref: 990525c95479fc8b666e9d66ba85494f66bb9335
           - variant: fonts
             ref: 5bd29252da7f67264bb7c57d3987cc21738ac86f
     env:
