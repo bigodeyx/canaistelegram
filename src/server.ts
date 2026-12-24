@@ -66,12 +66,41 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   return brandedErrorResponse();
 }
 
+// Measure only successful public HTML navigations. These durations contain no
+// identifiers, query values or database data; they describe the worker's time
+// to return a response, not the full streamed body or the visitor's network.
+function withPublicServerTiming(request: Request, response: Response, start: number, entryReady: number): Response {
+  const pathname = new URL(request.url).pathname;
+  if (request.method !== "GET" || response.status !== 200 ||
+      !(pathname === "/" || pathname === "/grupos" || pathname === "/canais" ||
+        /^\/(categoria|canal)\/[^/]+\/?$/.test(pathname)) ||
+      !(response.headers.get("content-type") ?? "").includes("text/html")) {
+    return response;
+  }
+  const end = performance.now();
+  const duration = (value: number) => Math.max(0, value).toFixed(1);
+  const headers = new Headers(response.headers);
+  headers.append("Server-Timing", [
+    `tg_entry;dur=${duration(entryReady - start)}`,
+    `tg_ssr;dur=${duration(end - entryReady)}`,
+    `tg_total;dur=${duration(end - start)}`,
+  ].join(", "));
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const start = performance.now();
       const handler = await getServerEntry();
+      const entryReady = performance.now();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      return withPublicServerTiming(request, normalized, start, entryReady);
     } catch (error) {
       console.error(error);
       return brandedErrorResponse();

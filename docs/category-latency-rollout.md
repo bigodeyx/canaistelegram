@@ -1,0 +1,9 @@
+# Category latency and public server timing
+
+The December 24 final mobile PageSpeed lab report showed 100 performance, 1.1 s LCP, and a document latency opportunity of 1,340 ms; field TTFB is 1.8 s from the rolling 28-day distribution. These different measurements do not identify database latency by themselves.
+
+The public homepage already uses one snapshot RPC. Category SSR used two parallel category queries followed by a separate channel query. This change embeds the existing approved-card projection in its category lookup (left relationship), with the other-category links still fetched in parallel. Two requests replace three; the second network-dependent stage is removed. The original card ordering, private-field exclusions, empty category semantics, 404 and error handling are maintained. No migrations or shared cache. A new query key prevents reuse of the older category-only payload during navigation.
+
+The response adds only worker timing durations (entry, SSR handler through response availability, total) for successful public HTML GET requests on home, category, detail, groups and channels. It does not measure proxy queueing, client network, or complete streamed-body transfer. No request data, URLs, private identifiers or user-specific data are emitted. Existing headers, content and body stream are preserved.
+
+Validate isolated unit/build/SSR checks, including exact fixture read counts, approved-card ordering and missing/empty/error categories. The fixture is a synthetic PostgREST double: before release, confirm the embedded query contract against the actual deployed API via the approved preview, compare category content and metadata with production, and sample at least 20 cold document requests before/after under like conditions. Do not use production secrets in CI. No merge or publication until approved. No claim of millisecond savings without a comparable measured benchmark.
