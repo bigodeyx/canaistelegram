@@ -12,6 +12,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { directoryStats } from "@/lib/directory-stats";
 import { loadDirectoryCounts, sumDirectoryViews } from "@/lib/directory-counts";
+import { loadHomepageSnapshot } from "@/lib/homepage-snapshot";
 
 const catsQuery = () => queryOptions({
     queryKey: ["categories"],
@@ -108,6 +109,21 @@ const countsQuery = () => queryOptions({
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
     const qc = context.queryClient;
+    const queries = [catsQuery(), featuredQuery(), popularQuery(), recentQuery(), countsQuery()] as const;
+    if (queries.every((q) => {
+      const state = qc.getQueryState(q.queryKey);
+      return state?.status === "success" && !state.isInvalidated && Date.now() - state.dataUpdatedAt < 5 * 60_000;
+    })) return;
+    const snapshot = await loadHomepageSnapshot(() => supabase.rpc("get_public_homepage_snapshot"));
+    if (snapshot) {
+      qc.setQueryData(catsQuery().queryKey, snapshot.categories);
+      qc.setQueryData(featuredQuery().queryKey, snapshot.featured);
+      qc.setQueryData(popularQuery().queryKey, snapshot.popular);
+      qc.setQueryData(recentQuery().queryKey, snapshot.recent);
+      qc.setQueryData(countsQuery().queryKey, snapshot.counts);
+      return;
+    }
+    // Rollout compatibility until the additive migration is installed.
     await Promise.all([
       qc.prefetchQuery(catsQuery()),
       qc.prefetchQuery(featuredQuery()),
