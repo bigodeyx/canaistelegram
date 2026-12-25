@@ -246,7 +246,7 @@ function CanalPage() {
               trackTelegramJoinConversion({
                 slug,
                 type: c.type,
-                category: c.category?.name ?? null,
+                category: c.category?.name,
               })
             }
             className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-hero px-6 py-4 text-base font-semibold text-primary-foreground shadow-glow transition hover:opacity-95 sm:w-auto"
