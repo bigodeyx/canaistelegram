@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cardImageAttributes } from "./card-image-policy";
+import { cardImageAttributes, categoryPriorityImageIndex } from "./card-image-policy";
 
 test("ordinary card images retain lazy loading and decode asynchronously", () => {
   assert.deepEqual(cardImageAttributes(false), { loading: "lazy", decoding: "async" });
@@ -18,10 +18,11 @@ test("card layout keeps the cover's original aspect ratio, image links and CTA",
   assert.ok(source.includes("cardImageAttributes(priorityImage)"));
   assert.ok(source.includes("isHighlighted(c)"));
 });
-test("category opts in for only its first card and ranking keeps all 200", () => {
+test("category uses the bounded image policy and ranking keeps all 200", () => {
   const category = readFileSync(new URL("../routes/categoria.$slug.tsx", import.meta.url), "utf8");
   const groups = readFileSync(new URL("../routes/grupos.tsx", import.meta.url), "utf8");
-  assert.ok(category.includes("priorityImage={index === 0 && !cat.is_adult}"));
+  assert.ok(category.includes("categoryPriorityImageIndex(channels, cat.is_adult)"));
+  assert.ok(category.includes("priorityImage={index === priorityImageIndex}"));
   assert.ok(groups.includes('filtered.map((c) => <ChannelCard'));
   assert.ok(groups.includes("query.limit(PUBLIC_RANKING_LIMIT)"));
   assert.doesNotMatch(groups, /priorityImage=/);
@@ -91,4 +92,22 @@ test("compact card classes retain every original utility", () => {
     assert.ok(source.includes(`className="${markupClass}"`), markupClass);
     assert.ok(css.includes(`.${cssClass} { @apply ${utilities}; }`), cssClass);
   }
+});
+
+test("first two cards have a single priority candidate, without changing their order", () => {
+  const image = { image_url: "/cover.webp", is_adult: false };
+  const placeholder = { image_url: null, is_adult: false };
+  assert.equal(categoryPriorityImageIndex([image, image, image], false), 0);
+  assert.equal(categoryPriorityImageIndex([placeholder, image, image], false), 1);
+  assert.equal(categoryPriorityImageIndex([placeholder, placeholder, image], false), -1);
+  assert.equal(categoryPriorityImageIndex([placeholder], false), -1);
+  assert.equal(categoryPriorityImageIndex([], false), -1);
+  assert.equal(categoryPriorityImageIndex([{ image_url: " " }, image], false), 1);
+});
+test("adult categories and adult card images never receive high priority", () => {
+  const image = { image_url: "/cover.webp", is_adult: false };
+  const adult = { image_url: "/adult.webp", is_adult: true };
+  assert.equal(categoryPriorityImageIndex([image, image], true), -1);
+  assert.equal(categoryPriorityImageIndex([adult, image], false), 1);
+  assert.equal(categoryPriorityImageIndex([adult, adult], false), -1);
 });

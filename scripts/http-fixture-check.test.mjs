@@ -192,3 +192,30 @@ test("Server-Timing exposes durations only on successful public documents", asyn
     assert.doesNotMatch(response.headers.get("server-timing") ?? "", /tg_total/);
   }
 });
+
+test("Category SSR prioritizes its second card image only when the first is a placeholder", async () => {
+  await changeMode("category-image-gap");
+  try {
+    const { response, html } = await get("/categoria/noticias");
+    assert.equal(response.status, 200);
+    const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+    assert.ok(!imgs.some(i => i.includes('alt="Comunidade de teste 0001"')));
+    assert.ok(imgs.some(i => i.includes('alt="Comunidade de teste 0002"') && i.includes('loading="eager"') && /fetchpriority="high"/i.test(i)));
+    assert.ok(imgs.some(i => i.includes('alt="Comunidade de teste 0003"') && i.includes('loading="lazy"')));
+    assert.equal(imgs.filter(i => /fetchpriority="high"/i.test(i)).length, 1);
+    for (let n = 1; n <= 12; n++) assert.ok(html.includes('href="' + path(n) + '"'));
+    noPrivate(html);
+  } finally { await changeMode("normal"); }
+});
+test("Adult category HTML retains lazy images and the 18+ label", async () => {
+  await changeMode("category-image-adult");
+  try {
+    const { response, html } = await get("/categoria/noticias");
+    assert.equal(response.status, 200);
+    const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter(i => i.includes('alt="Comunidade de teste'));
+    assert.equal(imgs.length, 2);
+    assert.ok(imgs.every(i => i.includes('loading="lazy"') && !/fetchpriority="high"/i.test(i)));
+    assert.match(html, /\+18/);
+    noPrivate(html);
+  } finally { await changeMode("normal"); }
+});

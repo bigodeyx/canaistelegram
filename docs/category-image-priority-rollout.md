@@ -1,0 +1,6 @@
+# Category LCP image priority
+The final Dec 24 PageSpeed test on /categoria/noticias had mobile performance 93, LCP 3.0 s, CLS 0. The trace identified the IPTV card image as LCP, with 480 ms resource load delay. In the live catalogue, the first card is a placeholder; the second has the LCP image and was lazy-loaded. Prior code assigned priority to the placeholder index.
+
+This change selects at most one eligible image within the first two cards, falling back from the first to the second only as necessary. No adult category or adult card gets high priority. No image URLs, layout, link order, storage, metadata, tracking, database, shared cache or hosting changes. All other images remain lazy. This intentionally refines the original first-card policy. Tests cover an empty list, placeholders, later images, adult content, and exact SSR attributes and links with the synthetic fixture.
+
+Before publishing: compare the real category preview to production, check image loading/fetchpriority and metadata, reviewed SEO links and no hydration errors. After publication, repeat mobile PageSpeed; do not infer gains or approval of field CWV from one lab run. Separate image compression and cache changes require independent rollout.
