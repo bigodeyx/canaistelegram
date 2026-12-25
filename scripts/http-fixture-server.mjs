@@ -62,7 +62,7 @@ const server = http.createServer((req, res) => {
     if (url.pathname === "/health") return send(res, 200, { ready: true });
     if (url.pathname === "/fixture-mode" && req.method === "POST") {
       const next = p.get("mode");
-      if (!["normal", "sitemap-fail", "legacy"].includes(next)) throw new Error("Unknown mode");
+      if (!["normal", "sitemap-fail", "legacy", "category-image-gap", "category-image-adult"].includes(next)) throw new Error("Unknown mode");
       mode = next; reads = { snapshot: 0, categories: 0, channels: 0, counts: 0 }; return send(res, 200, { mode });
     }
     if (url.pathname === "/rest/v1/rpc/get_public_homepage_snapshot" && req.method === "POST") {
@@ -139,10 +139,16 @@ const server = http.createServer((req, res) => {
       const parentFields = split(select).filter((field) => field !== embedded).join(",");
       const channelFields = embedded.slice("channels(".length, -1);
       return {
-        ...project(row, parentFields),
+        ...project(mode === "category-image-adult" && row.slug === "noticias" ? { ...row, is_adult: true } : row, parentFields),
         channels: channels.filter((channel) => channel.category_id === row.id && channel.status === "approved")
           .sort((a,b) => b.votes_up-a.votes_up || b.views-a.views || a.title.localeCompare(b.title))
-          .slice(0, 1000).map((channel) => project(channel, channelFields)),
+          .slice(0, 1000).map((channel, index) => {
+            if (mode === "category-image-gap" && row.slug === "noticias") {
+              if (index === 0) return project({ ...channel, image_url: null }, channelFields);
+              if (index === 2) return project({ ...channel, image_url: "/og-default.png" }, channelFields);
+            }
+            return project(channel, channelFields);
+          }),
       };
     });
     if (req.headers.accept === "application/vnd.pgrst.object+json") {

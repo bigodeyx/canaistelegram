@@ -5,6 +5,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PUBLIC_CATEGORY_WITH_CHANNELS_SELECT } from "@/lib/public-channel-fields";
 import { ChannelCard } from "@/components/ChannelCard";
+import { categoryPriorityImageIndex } from "@/lib/card-image-policy";
 import { AgeGate } from "@/components/AgeGate";
 import { RouteLoadError } from "@/components/RouteLoadError";
 import { ArrowLeft } from "lucide-react";
@@ -167,6 +168,7 @@ function CategoriaPage() {
   const { data: otherCategories } = useSuspenseQuery(otherCategoriesQuery(slug));
 
   if (!cat) return null;
+  const priorityImageIndex = categoryPriorityImageIndex(channels, cat.is_adult);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
@@ -189,7 +191,7 @@ function CategoriaPage() {
       ) : null}
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {channels.map((c, index) => <ChannelCard key={c.id} c={c as never} priorityImage={index === 0 && !cat.is_adult} />)}
+        {channels.map((c, index) => <ChannelCard key={c.id} c={c as never} priorityImage={index === priorityImageIndex} />)}
       </div>
       {channels.length === 0 && (
         <div className="mt-12 rounded-2xl border border-border bg-secondary/30 p-10 text-center">
