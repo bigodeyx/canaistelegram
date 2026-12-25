@@ -11,3 +11,8 @@ export const PUBLIC_CHANNEL_CARD_WITH_SORT_SELECT =
 
 export const PUBLIC_CATEGORY_WITH_CHANNELS_SELECT =
   `id,name,slug,description,is_adult,channels(${PUBLIC_CHANNEL_CARD_COLUMNS})` as const;
+
+// The invitation belongs only to the approved detail row, never related cards.
+export const PUBLIC_CHANNEL_RELATED_COLUMNS = "slug,title,image_url,is_adult,type,votes_up,views" as const;
+export const PUBLIC_CHANNEL_DETAIL_SELECT =
+  `slug,title,description,image_url,type,is_adult,telegram_url,votes_up,votes_down,views,created_at,category_id,category:categories(name,slug,is_adult,related:channels(${PUBLIC_CHANNEL_RELATED_COLUMNS}))` as const;

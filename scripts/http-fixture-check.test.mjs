@@ -219,3 +219,28 @@ test("Adult category HTML retains lazy images and the 18+ label", async () => {
     noPrivate(html);
   } finally { await changeMode("normal"); }
 });
+
+test("Cold detail SSR uses one database read with six approved related cards and no related invitation URLs", async () => {
+  await changeMode("normal");
+  const { response, html } = await get(path(1));
+  assert.equal(response.status, 200);
+  const reads = await (await fetch(API + "/fixture-reads")).json();
+  assert.deepEqual(reads, { snapshot: 0, categories: 0, channels: 1, counts: 0 });
+  const links = [...new Set([...html.matchAll(/href="(\/canal\/fixture-grupo-\d+)"/g)].map(m => m[1]))];
+  assert.deepEqual(links, [2, 3, 4, 5, 6, 7].map(path));
+  for (let n = 2; n <= 7; n++) assert.ok(!html.includes("https://t.me/" + slug(n)));
+  assert.ok(html.includes("https://telegram.dog/" + slug(1)));
+  noPrivate(html);
+});
+
+test("An approved detail with no related cards remains indexable", async () => {
+  await changeMode("detail-no-related");
+  try {
+    const { response, html } = await get(path(1));
+    assert.equal(response.status, 200);
+    assert.match(html, /<h1\b[^>]*>[\s\S]*?Comunidade de teste 0001[\s\S]*?<\/h1>/);
+    assert.doesNotMatch(html, /name="robots" content="[^"]*noindex/);
+    assert.ok(html.includes(SITE + path(1)));
+    assert.ok(!html.includes('href="' + path(2) + '"'));
+  } finally { await changeMode("normal"); }
+});
