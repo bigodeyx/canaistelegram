@@ -27,3 +27,5 @@
 - Use channels.content_updated_at exclusively for channel sitemap lastmod; do not backfill unknown historical dates from updated_at. Engagement counters and highlight changes must not update it. Keep sitemap pagination on immutable IDs and fail on database errors.
 
 - The homepage snapshot RPC is read-only and SECURITY INVOKER with explicit public fields; seed the existing query keys from the snapshot and fall back only when the additive RPC is absent. Do not cache HTML or shared channel data without explicit approval. Benchmark uncached requests before and after migration.
+
+- Channel detail uses one nested public read; only the approved detail row includes its invitation URL. Embed up to six approved related cards from the same category, excluding the current slug. Preserve the existing channel query key and engagement mutations. Do not turn a missing or empty related list into a 404.

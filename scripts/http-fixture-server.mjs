@@ -31,7 +31,19 @@ const send = (res, status, body) => {
   res.writeHead(status, { "Content-Type": "application/json" });
   res.end(JSON.stringify(body));
 };
-const split = (s) => s.match(/[^,()]+(?:\([^()]*\))?/g) ?? [];
+// Split only at top-level commas so nested PostgREST relationships remain intact.
+const split = (s) => {
+  const fields = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "(") depth++;
+    else if (s[i] === ")") depth--;
+    else if (s[i] === "," && depth === 0) { fields.push(s.slice(start, i)); start = i + 1; }
+  }
+  if (depth !== 0) throw new Error("Unbalanced select");
+  fields.push(s.slice(start));
+  return fields;
+};
 function project(row, select) {
   if (select === "*") return { ...row };
   return Object.fromEntries(split(select).map((field) => {
@@ -62,7 +74,7 @@ const server = http.createServer((req, res) => {
     if (url.pathname === "/health") return send(res, 200, { ready: true });
     if (url.pathname === "/fixture-mode" && req.method === "POST") {
       const next = p.get("mode");
-      if (!["normal", "sitemap-fail", "legacy", "category-image-gap", "category-image-adult"].includes(next)) throw new Error("Unknown mode");
+      if (!["normal", "sitemap-fail", "legacy", "category-image-gap", "category-image-adult", "detail-no-related"].includes(next)) throw new Error("Unknown mode");
       mode = next; reads = { snapshot: 0, categories: 0, channels: 0, counts: 0 }; return send(res, 200, { mode });
     }
     if (url.pathname === "/rest/v1/rpc/get_public_homepage_snapshot" && req.method === "POST") {
@@ -99,6 +111,17 @@ const server = http.createServer((req, res) => {
       if (mode === "legacy") return send(res, 400, { code: "42703", message: "content_updated_at does not exist" });
       if (mode === "sitemap-fail" && p.has("id")) return send(res, 503, { code: "XX000", message: "Synthetic second-page outage" });
     }
+    const detailRelation = source === channels ? split(select).find(field => /^category:categories\(.+,related:channels\(.+\)\)$/.test(field)) : undefined;
+    const detailSlug = p.get("slug")?.slice(3);
+    const detailKeys = ["category.related.status", "category.related.slug", "category.related.order", "category.related.limit"];
+    if (detailRelation && (p.get("slug") !== "eq." + detailSlug ||
+        p.get("status") !== "eq.approved" ||
+        p.get("category.related.status") !== "eq.approved" ||
+        p.get("category.related.slug") !== "neq." + detailSlug ||
+        p.get("category.related.order") !== "votes_up.desc" ||
+        p.get("category.related.limit") !== "6")) {
+      throw new Error("Detail relation must filter approved siblings, exclude itself, order and cap at six");
+    }
     const embedded = source === categories ? split(select).find((field) => /^channels\(.+\)$/.test(field)) : undefined;
     if (embedded && (p.get("channels.status") !== "eq.approved" ||
         p.get("channels.order") !== "votes_up.desc,views.desc,title.asc")) {
@@ -108,6 +131,7 @@ const server = http.createServer((req, res) => {
     for (const [key, query] of p) {
       if (["select", "order", "limit", "offset"].includes(key)) continue;
       if (embedded && ["channels.status", "channels.order"].includes(key)) continue;
+      if (detailRelation && detailKeys.includes(key)) continue;
       if (key === "or") {
         const options = query.slice(1, -1).split(",");
         rows = rows.filter((row) => options.some((condition) => {
@@ -135,6 +159,21 @@ const server = http.createServer((req, res) => {
     res.setHeader("Content-Range", rows.length ? offset + "-" + (offset + rows.length - 1) + "/" + count : "*/" + count);
     if (req.method === "HEAD") { res.writeHead(200); return res.end(); }
     const projected = rows.map((row) => {
+      if (detailRelation) {
+        const baseFields = split(select).filter(field => field !== detailRelation).join(",");
+        const categoryFields = split(detailRelation.slice("category:categories(".length, -1));
+        const relatedRelation = categoryFields.find(field => field.startsWith("related:channels("));
+        const relatedFields = relatedRelation.slice("related:channels(".length, -1);
+        const cat = categories.find(c => c.id === row.category_id);
+        const related = mode === "detail-no-related" ? [] : channels
+          .filter(c => c.category_id === row.category_id && c.status === "approved" && c.slug !== row.slug)
+          .sort((a,b) => b.votes_up - a.votes_up).slice(0,6)
+          .map(c => project(c, relatedFields));
+        return {
+          ...project(row, baseFields),
+          category: cat ? { ...project(cat, categoryFields.filter(field => field !== relatedRelation).join(",")), related } : null,
+        };
+      }
       if (!embedded) return project(row, select);
       const parentFields = split(select).filter((field) => field !== embedded).join(",");
       const channelFields = embedded.slice("channels(".length, -1);

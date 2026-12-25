@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PUBLIC_CHANNEL_CARD_SELECT, PUBLIC_CHANNEL_CARD_WITH_SORT_SELECT, PUBLIC_CATEGORY_WITH_CHANNELS_SELECT } from "./public-channel-fields";
+import { PUBLIC_CHANNEL_CARD_SELECT, PUBLIC_CHANNEL_CARD_WITH_SORT_SELECT, PUBLIC_CATEGORY_WITH_CHANNELS_SELECT, PUBLIC_CHANNEL_DETAIL_SELECT, PUBLIC_CHANNEL_RELATED_COLUMNS } from "./public-channel-fields";
 
 test("Public cards fetch only the approved catalog field allowlist", () => {
   const fields =
@@ -50,3 +50,15 @@ for (const route of routes) {
     }
   });
 }
+
+test("Detail projection exposes only its own invitation, never related invitations or private fields", () => {
+  assert.equal(PUBLIC_CHANNEL_RELATED_COLUMNS, "slug,title,image_url,is_adult,type,votes_up,views");
+  assert.equal(PUBLIC_CHANNEL_DETAIL_SELECT, "slug,title,description,image_url,type,is_adult,telegram_url,votes_up,votes_down,views,created_at,category_id,category:categories(name,slug,is_adult,related:channels(" + PUBLIC_CHANNEL_RELATED_COLUMNS + "))");
+  assert.equal(PUBLIC_CHANNEL_DETAIL_SELECT.split("telegram_url").length, 2);
+  assert.doesNotMatch(PUBLIC_CHANNEL_DETAIL_SELECT, /\*|submitter_email|user_id|rejection_reason|payment_reference|refund_reason|clicks/);
+  const route = readFileSync(new URL("../routes/canal.$slug.tsx", import.meta.url), "utf8");
+  assert.ok(route.includes(".select(PUBLIC_CHANNEL_DETAIL_SELECT)"));
+  assert.ok(route.includes('.eq("category.related.status", "approved")'));
+  assert.ok(route.includes('.neq("category.related.slug", slug)'));
+  assert.ok(route.includes('.limit(6, { referencedTable: "category.related" })'));
+});
