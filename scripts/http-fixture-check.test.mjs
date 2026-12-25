@@ -153,3 +153,42 @@ test("Public SSR uses self-hosted WOFF2 fonts and keeps Google Ads", async () =>
     assert.equal(body.length, font.bytes, font.filename);
   }
 });
+
+test("Cold category SSR uses two reads with embedded approved cards, not a serial third read", async () => {
+  await changeMode("normal");
+  const { response, html } = await get("/categoria/noticias");
+  assert.equal(response.status, 200);
+  const reads = await (await fetch(API + "/fixture-reads")).json();
+  assert.deepEqual(reads, { snapshot: 0, categories: 2, channels: 0, counts: 0 });
+  const links = [...html.matchAll(/href="(\/canal\/fixture-grupo-\d+)"/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(links)], Array.from({ length: 12 }, (_, i) => path(i + 1)));
+  noPrivate(html);
+  assert.doesNotMatch(html, /https:\/\/t\.me\/fixture-grupo-/);
+});
+
+test("An existing empty category stays 200; missing category stays 404", async () => {
+  const empty = await get("/categoria/vazia");
+  assert.equal(empty.response.status, 200);
+  assert.match(empty.html, /Categoria vazia/);
+  assert.match(empty.html, /Nenhum canal cadastrado nesta categoria ainda/);
+  const missing = await get("/categoria/fixture-missing");
+  assert.equal(missing.response.status, 404);
+  assert.match(missing.html, /name="robots" content="[^"]*noindex/);
+  assert.doesNotMatch(missing.html, /rel="canonical"/);
+});
+
+test("Server-Timing exposes durations only on successful public documents", async () => {
+  for (const page of ["/", "/categoria/noticias", path(1), "/grupos"]) {
+    const { response } = await get(page);
+    assert.equal(response.status, 200);
+    const timing = response.headers.get("server-timing") ?? "";
+    for (const name of ["tg_entry", "tg_ssr", "tg_total"]) {
+      const match = timing.match(new RegExp(name + ";dur=(\\d+(?:\\.\\d+)?)"));
+      assert.ok(match && Number.isFinite(Number(match[1])), page + ": " + name);
+    }
+  }
+  for (const page of ["/categoria/fixture-missing", "/categoria/fixture-db-error", "/sitemap.xml", "/fonts/inter-latin-2bab1bb73c66.woff2"]) {
+    const { response } = await get(page);
+    assert.doesNotMatch(response.headers.get("server-timing") ?? "", /tg_total/);
+  }
+});

@@ -5,6 +5,7 @@ const id = (n) => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
 const categories = [
   { created_at: "2025-01-01T00:00:00.000Z", id: id(1), slug: "noticias", name: "Notícias de teste", description: "Categoria de teste", is_adult: false, sort_order: 1, icon: "Newspaper" },
   { created_at: "2025-01-01T00:00:00.000Z", id: id(2), slug: "tecnologia", name: "Tecnologia de teste", description: "Categoria fictícia", is_adult: false, sort_order: 2, icon: "Cpu" },
+  { created_at: "2025-01-01T00:00:00.000Z", id: id(3), slug: "vazia", name: "Categoria vazia", description: "Categoria sem comunidades", is_adult: false, sort_order: 3, icon: "Newspaper" },
 ];
 const channels = Array.from({ length: 1052 }, (_, i) => {
   const n = i + 1;
@@ -98,9 +99,15 @@ const server = http.createServer((req, res) => {
       if (mode === "legacy") return send(res, 400, { code: "42703", message: "content_updated_at does not exist" });
       if (mode === "sitemap-fail" && p.has("id")) return send(res, 503, { code: "XX000", message: "Synthetic second-page outage" });
     }
+    const embedded = source === categories ? split(select).find((field) => /^channels\(.+\)$/.test(field)) : undefined;
+    if (embedded && (p.get("channels.status") !== "eq.approved" ||
+        p.get("channels.order") !== "votes_up.desc,views.desc,title.asc")) {
+      throw new Error("Embedded channel query must preserve approved filter and ranking");
+    }
     let rows = source.slice();
     for (const [key, query] of p) {
       if (["select", "order", "limit", "offset"].includes(key)) continue;
+      if (embedded && ["channels.status", "channels.order"].includes(key)) continue;
       if (key === "or") {
         const options = query.slice(1, -1).split(",");
         rows = rows.filter((row) => options.some((condition) => {
@@ -127,7 +134,17 @@ const server = http.createServer((req, res) => {
     rows = rows.slice(offset, offset + limit);
     res.setHeader("Content-Range", rows.length ? offset + "-" + (offset + rows.length - 1) + "/" + count : "*/" + count);
     if (req.method === "HEAD") { res.writeHead(200); return res.end(); }
-    const projected = rows.map((row) => project(row, select));
+    const projected = rows.map((row) => {
+      if (!embedded) return project(row, select);
+      const parentFields = split(select).filter((field) => field !== embedded).join(",");
+      const channelFields = embedded.slice("channels(".length, -1);
+      return {
+        ...project(row, parentFields),
+        channels: channels.filter((channel) => channel.category_id === row.id && channel.status === "approved")
+          .sort((a,b) => b.votes_up-a.votes_up || b.views-a.views || a.title.localeCompare(b.title))
+          .slice(0, 1000).map((channel) => project(channel, channelFields)),
+      };
+    });
     if (req.headers.accept === "application/vnd.pgrst.object+json") {
       if (projected.length !== 1) return send(res, 406, { code: "PGRST116", message: "Expected one row" });
       return send(res, 200, projected[0]);

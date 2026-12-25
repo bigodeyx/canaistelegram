@@ -3,42 +3,38 @@ import { fallbackHead } from "@/lib/page-indexing";
 import { RouteNotFound } from "@/components/RouteNotFound";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { PUBLIC_CHANNEL_CARD_SELECT } from "@/lib/public-channel-fields";
+import { PUBLIC_CATEGORY_WITH_CHANNELS_SELECT } from "@/lib/public-channel-fields";
 import { ChannelCard } from "@/components/ChannelCard";
 import { AgeGate } from "@/components/AgeGate";
 import { RouteLoadError } from "@/components/RouteLoadError";
 import { ArrowLeft } from "lucide-react";
 
-// Only public columns: these results are serialized into the page HTML.
+// Fetch the category and its approved cards in one PostgREST request. The
+// embedded relationship is a LEFT join: an existing empty category stays valid.
+// Keep the explicit public projection and existing ranking order.
 const categoryQuery = (slug: string) => queryOptions({
-  queryKey: ["category", slug],
+  queryKey: ["category-with-channels", slug],
   staleTime: 60_000,
   queryFn: async () => {
     const { data, error } = await supabase
       .from("categories")
-      .select("id,name,slug,description,is_adult")
+      .select(PUBLIC_CATEGORY_WITH_CHANNELS_SELECT)
       .eq("slug", slug)
+      .eq("channels.status", "approved")
+      .order("votes_up", { referencedTable: "channels", ascending: false })
+      .order("views", { referencedTable: "channels", ascending: false })
+      .order("title", { referencedTable: "channels", ascending: true })
       .maybeSingle();
     if (error) throw error;
-    return data;
-  },
-});
-
-const categoryChannelsQuery = (slug: string, categoryId: string | null) => queryOptions({
-  queryKey: ["channels-by-category", slug, categoryId],
-  staleTime: 60_000,
-  queryFn: async () => {
-    if (!categoryId) return [];
-    const { data, error } = await supabase
-      .from("channels")
-      .select(PUBLIC_CHANNEL_CARD_SELECT)
-      .eq("status", "approved")
-      .eq("category_id", categoryId)
-      .order("votes_up", { ascending: false })
-      .order("views", { ascending: false })
-      .order("title", { ascending: true });
-    if (error) throw error;
-    return data ?? [];
+    if (!data) return null;
+    const { channels, ...category } = data;
+    return {
+      ...category,
+      channels: channels.map((channel) => ({
+        ...channel,
+        category: { name: category.name, slug: category.slug },
+      })),
+    };
   },
 });
 
@@ -66,7 +62,6 @@ export const Route = createFileRoute("/categoria/$slug")({
     ]);
     // A category with no groups yet is still a valid page; only a missing one is 404.
     if (!cat) throw notFound();
-    await qc.ensureQueryData(categoryChannelsQuery(params.slug, cat.id));
     return { found: true };
   },
   head: ({ params, loaderData, match }) => {
@@ -168,7 +163,7 @@ function CategoriaPage() {
   const { slug } = Route.useParams();
 
   const { data: cat } = useSuspenseQuery(categoryQuery(slug));
-  const { data: channels } = useSuspenseQuery(categoryChannelsQuery(slug, cat?.id ?? null));
+  const channels = cat?.channels ?? [];
   const { data: otherCategories } = useSuspenseQuery(otherCategoriesQuery(slug));
 
   if (!cat) return null;
