@@ -8,3 +8,6 @@ export const PUBLIC_CHANNEL_CARD_COLUMNS =
 export const PUBLIC_CHANNEL_CARD_SELECT = `${PUBLIC_CHANNEL_CARD_COLUMNS},category:categories(name,slug)` as const;
 export const PUBLIC_CHANNEL_CARD_WITH_SORT_SELECT =
   `${PUBLIC_CHANNEL_CARD_COLUMNS},category:categories(name,slug,sort_order)` as const;
+
+export const PUBLIC_CATEGORY_WITH_CHANNELS_SELECT =
+  `id,name,slug,description,is_adult,channels(${PUBLIC_CHANNEL_CARD_COLUMNS})` as const;
