@@ -18,7 +18,10 @@ export type ChannelCardData = {
   category?: { name: string; slug: string } | null;
 };
 
-export function ChannelCard({ c, priorityImage = false }: { c: ChannelCardData; priorityImage?: boolean }) {
+type DisplayCardData = Omit<ChannelCardData, "description" | "type"> &
+  Partial<Pick<ChannelCardData, "description" | "type">>;
+
+export function ChannelCard({ c, priorityImage = false }: { c: DisplayCardData; priorityImage?: boolean }) {
   return (
     <div className="group channel-card hover:-translate-y-0.5 hover:shadow-elevated">
       {/* Featured ribbon */}

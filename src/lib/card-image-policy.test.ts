@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cardImageAttributes, categoryPriorityImageIndex } from "./card-image-policy";
+import { cardImageAttributes, categoryPriorityImageIndex, categoryPriorityImageOrigin } from "./card-image-policy";
 
 test("ordinary card images retain lazy loading and decode asynchronously", () => {
   assert.deepEqual(cardImageAttributes(false), { loading: "lazy", decoding: "async" });
@@ -110,4 +110,26 @@ test("adult categories and adult card images never receive high priority", () =>
   assert.equal(categoryPriorityImageIndex([image, image], true), -1);
   assert.equal(categoryPriorityImageIndex([adult, image], false), 1);
   assert.equal(categoryPriorityImageIndex([adult, adult], false), -1);
+});
+
+test("category preconnect is limited to the priority image in managed public storage", () => {
+  const managed = { image_url: "https://iuetzlamtavermiutwhs.supabase.co/storage/v1/object/public/channel-images/image.webp" };
+  const external = { image_url: "https://example.com/image.webp" };
+  const origin = "https://iuetzlamtavermiutwhs.supabase.co";
+  assert.equal(categoryPriorityImageOrigin([managed], false), origin);
+  assert.equal(categoryPriorityImageOrigin([{}, managed], false), origin);
+  assert.equal(categoryPriorityImageOrigin([managed], true), undefined);
+  assert.equal(categoryPriorityImageOrigin([{ ...managed, is_adult: true }], false), undefined);
+  assert.equal(categoryPriorityImageOrigin([external, managed], false), undefined);
+  assert.equal(categoryPriorityImageOrigin([{}, {}, managed], false), undefined);
+  for (const image_url of ["/cover.webp", "not a url", "http://iuetzlamtavermiutwhs.supabase.co/storage/v1/object/public/channel-images/image.webp", origin + "/storage/v1/object/sign/secret", "https://iuetzlamtavermiutwhs.supabase.co.example.com/storage/v1/object/public/cover.webp"]) {
+    assert.equal(categoryPriorityImageOrigin([{ image_url }], false), undefined);
+  }
+});
+
+test("category head uses a single optional managed-origin hint without changing canonical", () => {
+  const category = readFileSync(new URL("../routes/categoria.$slug.tsx", import.meta.url), "utf8");
+  assert.ok(category.includes("categoryPriorityImageOrigin(cat.channels, cat.is_adult)"));
+  assert.ok(category.includes('{ rel: "canonical", href: url }'));
+  assert.ok(category.includes('{ rel: "preconnect", href: loaderData.priorityImageOrigin }'));
 });

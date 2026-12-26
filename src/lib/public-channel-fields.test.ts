@@ -6,7 +6,7 @@ import { PUBLIC_CHANNEL_CARD_SELECT, PUBLIC_CHANNEL_CARD_WITH_SORT_SELECT, PUBLI
 test("Public cards fetch only the approved catalog field allowlist", () => {
   const fields =
     "id,slug,title,description,type,status,votes_up,views,is_adult,is_featured,is_editorial,featured_until,image_url";
-  assert.equal(PUBLIC_CATEGORY_WITH_CHANNELS_SELECT, "id,name,slug,description,is_adult,channels(" + fields + ")");
+  assert.equal(PUBLIC_CATEGORY_WITH_CHANNELS_SELECT, "id,name,slug,description,is_adult,channels(id,slug,title,status,votes_up,views,is_adult,is_featured,is_editorial,featured_until,image_url)");
   assert.equal(PUBLIC_CHANNEL_CARD_SELECT, fields + ",category:categories(name,slug)");
   assert.equal(
     PUBLIC_CHANNEL_CARD_WITH_SORT_SELECT,

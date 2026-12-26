@@ -9,8 +9,12 @@ export const PUBLIC_CHANNEL_CARD_SELECT = `${PUBLIC_CHANNEL_CARD_COLUMNS},catego
 export const PUBLIC_CHANNEL_CARD_WITH_SORT_SELECT =
   `${PUBLIC_CHANNEL_CARD_COLUMNS},category:categories(name,slug,sort_order)` as const;
 
+// Category cards do not display each channel's description or type. Keep the
+// category's own description and the fields used for card display/ranking.
+export const PUBLIC_CATEGORY_CARD_COLUMNS =
+  "id,slug,title,status,votes_up,views,is_adult,is_featured,is_editorial,featured_until,image_url" as const;
 export const PUBLIC_CATEGORY_WITH_CHANNELS_SELECT =
-  `id,name,slug,description,is_adult,channels(${PUBLIC_CHANNEL_CARD_COLUMNS})` as const;
+  `id,name,slug,description,is_adult,channels(${PUBLIC_CATEGORY_CARD_COLUMNS})` as const;
 
 // The invitation belongs only to the approved detail row, never related cards.
 export const PUBLIC_CHANNEL_RELATED_COLUMNS = "slug,title,image_url,is_adult,type,votes_up,views" as const;

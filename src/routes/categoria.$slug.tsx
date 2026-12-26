@@ -5,7 +5,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PUBLIC_CATEGORY_WITH_CHANNELS_SELECT } from "@/lib/public-channel-fields";
 import { ChannelCard } from "@/components/ChannelCard";
-import { categoryPriorityImageIndex } from "@/lib/card-image-policy";
+import { categoryPriorityImageIndex, categoryPriorityImageOrigin } from "@/lib/card-image-policy";
 import { AgeGate } from "@/components/AgeGate";
 import { RouteLoadError } from "@/components/RouteLoadError";
 import { ArrowLeft } from "lucide-react";
@@ -28,14 +28,7 @@ const categoryQuery = (slug: string) => queryOptions({
       .maybeSingle();
     if (error) throw error;
     if (!data) return null;
-    const { channels, ...category } = data;
-    return {
-      ...category,
-      channels: channels.map((channel) => ({
-        ...channel,
-        category: { name: category.name, slug: category.slug },
-      })),
-    };
+    return data;
   },
 });
 
@@ -63,7 +56,7 @@ export const Route = createFileRoute("/categoria/$slug")({
     ]);
     // A category with no groups yet is still a valid page; only a missing one is 404.
     if (!cat) throw notFound();
-    return { found: true };
+    return { found: true, priorityImageOrigin: categoryPriorityImageOrigin(cat.channels, cat.is_adult) };
   },
   head: ({ params, loaderData, match }) => {
     const fallback = fallbackHead(match.status, !!loaderData, "Categoria não encontrada | GruposTelegram");
@@ -88,7 +81,12 @@ export const Route = createFileRoute("/categoria/$slug")({
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
       ],
-      links: [{ rel: "canonical", href: url }],
+      links: [
+        { rel: "canonical", href: url },
+        ...(loaderData?.priorityImageOrigin
+          ? [{ rel: "preconnect", href: loaderData.priorityImageOrigin }]
+          : []),
+      ],
       scripts: [
         {
           type: "application/ld+json",
@@ -191,7 +189,7 @@ function CategoriaPage() {
       ) : null}
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {channels.map((c, index) => <ChannelCard key={c.id} c={c as never} priorityImage={index === priorityImageIndex} />)}
+        {channels.map((c, index) => <ChannelCard key={c.id} c={{ ...c, category: { name: cat.name, slug: cat.slug } }} priorityImage={index === priorityImageIndex} />)}
       </div>
       {channels.length === 0 && (
         <div className="mt-12 rounded-2xl border border-border bg-secondary/30 p-10 text-center">
