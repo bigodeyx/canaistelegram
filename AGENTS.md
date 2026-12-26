@@ -31,3 +31,5 @@
 - Channel detail uses one nested public read; only the approved detail row includes its invitation URL. Embed up to six approved related cards from the same category, excluding the current slug. Preserve the existing channel query key and engagement mutations. Do not turn a missing or empty related list into a 404.
 
 - Generic thematic landings with no normalized terms request only the first 60 approved audience/type-filtered cards and exact total. Specific topics scan the full filtered catalogue in pages up to 1000 with exact count on the first read and actual-row offsets; preserve JS relevance, ranking, limits and failure behavior. Never substitute generic entries for empty topics.
+
+- Category query hydration stores only card fields actually used there; attach the shared category label when rendering rather than repeating it per serialized channel. Preconnect only to managed public cover storage when the existing non-adult priority-image policy selects it; never speculatively connect to arbitrary external image hosts.
