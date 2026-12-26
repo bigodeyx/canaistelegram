@@ -12,8 +12,12 @@ export function normalizeLandingText(text: string) {
   return text.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+export function normalizedLandingTerms(landing: Landing) {
+  return landingTerms(landing).map(normalizeLandingText).filter(Boolean);
+}
+
 export function selectLandingEntries<T extends Entry>(entries: T[], landing: Landing) {
-  const terms = landingTerms(landing).map(normalizeLandingText).filter(Boolean);
+  const terms = normalizedLandingTerms(landing);
   return entries
     .filter((entry) =>
       (landing.filter.adult === undefined || entry.is_adult === landing.filter.adult) &&

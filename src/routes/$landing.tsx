@@ -4,7 +4,8 @@ import { PUBLIC_CHANNEL_CARD_SELECT } from "@/lib/public-channel-fields";
 import { ChannelCard } from "@/components/ChannelCard";
 import { RelatedLinksHub } from "@/components/RelatedLinksHub";
 import { LANDINGS, LANDINGS_BY_SLUG, type Landing } from "@/lib/landings";
-import { selectLandingEntries, normalizeLandingText } from "@/lib/landing-selection";
+import { normalizeLandingText } from "@/lib/landing-selection";
+import { loadLandingCatalog } from "@/lib/landing-catalog";
 import { faqJsonLd } from "@/lib/channel-seo";
 import { fallbackHead } from "@/lib/page-indexing";
 import { RouteLoadError } from "@/components/RouteLoadError";
@@ -25,26 +26,20 @@ type Chan = {
 
 async function loadLandingItems(landing: Landing) {
   const select = PUBLIC_CHANNEL_CARD_SELECT;
-  const pool: Chan[] = [];
-  // Search the approved catalogue, not only its first most-voted entries.
-  for (let from = 0; ; from += 500) {
+  return loadLandingCatalog<Chan>(landing, async (from, to, includeCount) => {
     let query = supabase
       .from("channels")
-      .select(select)
+      .select(select, includeCount ? { count: "exact" } : undefined)
       .eq("status", "approved")
       .order("votes_up", { ascending: false })
       .order("id", { ascending: true })
-      .range(from, from + 499);
+      .range(from, to);
     if (landing.filter.adult !== undefined) query = query.eq("is_adult", landing.filter.adult);
     if (landing.filter.type) query = query.eq("type", landing.filter.type);
-    const { data, error } = await query;
+    const { data, count, error } = await query;
     if (error) throw error;
-    const rows = (data ?? []) as unknown as Chan[];
-    pool.push(...rows);
-    if (rows.length < 500) break;
-  }
-  const matched = selectLandingEntries(pool, landing);
-  return { items: matched.slice(0, 60), matchedCount: matched.length };
+    return { rows: (data ?? []) as unknown as Chan[], count };
+  });
 }
 
 export const Route = createFileRoute("/$landing")({

@@ -44,7 +44,7 @@ for (const route of routes) {
     assert.doesNotMatch(source, /\.select\(\s*["']\*,\s*category:/);
     if (route === "$landing.tsx") {
       assert.ok(source.includes(`const select = ${symbol}`));
-      assert.ok(source.includes(".select(select)"));
+      assert.ok(source.includes('.select(select, includeCount ? { count: "exact" } : undefined)'));
     } else {
       assert.ok(source.includes(`.select(${symbol})`));
     }
