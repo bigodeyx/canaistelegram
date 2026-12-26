@@ -74,7 +74,7 @@ const server = http.createServer((req, res) => {
     if (url.pathname === "/health") return send(res, 200, { ready: true });
     if (url.pathname === "/fixture-mode" && req.method === "POST") {
       const next = p.get("mode");
-      if (!["normal", "sitemap-fail", "legacy", "category-image-gap", "category-image-adult", "detail-no-related"].includes(next)) throw new Error("Unknown mode");
+      if (!["normal", "sitemap-fail", "legacy", "category-image-gap", "category-image-adult", "detail-no-related", "landing-late-match", "landing-fail"].includes(next)) throw new Error("Unknown mode");
       mode = next; reads = { snapshot: 0, categories: 0, channels: 0, counts: 0 }; return send(res, 200, { mode });
     }
     if (url.pathname === "/rest/v1/rpc/get_public_homepage_snapshot" && req.method === "POST") {
@@ -155,6 +155,13 @@ const server = http.createServer((req, res) => {
     const count = rows.length;
     const offset = Number(p.get("offset") ?? 0);
     const limit = Math.min(Number(p.get("limit") ?? 1000), 1000);
+    const landingQuery = source === channels && order === "votes_up.desc,id.asc" &&
+      select.includes("category:categories(name,slug)") && p.get("status") === "eq.approved";
+    if (landingQuery && ["landing-late-match", "landing-fail"].includes(mode)) {
+      const preferCount = String(req.headers.prefer ?? "").includes("count=exact");
+      if (preferCount !== (offset === 0)) throw new Error("Landing must request exact count only on first page");
+      if (mode === "landing-fail" && offset >= 1000) return send(res, 503, { code: "XX000", message: "Synthetic landing second-page outage" });
+    }
     rows = rows.slice(offset, offset + limit);
     res.setHeader("Content-Range", rows.length ? offset + "-" + (offset + rows.length - 1) + "/" + count : "*/" + count);
     if (req.method === "HEAD") { res.writeHead(200); return res.end(); }
@@ -174,7 +181,13 @@ const server = http.createServer((req, res) => {
           category: cat ? { ...project(cat, categoryFields.filter(field => field !== relatedRelation).join(",")), related } : null,
         };
       }
-      if (!embedded) return project(row, select);
+      if (!embedded) {
+        if (landingQuery && mode === "landing-late-match") {
+          if (row.slug === "fixture-grupo-0001") return project({ ...row, title: "Vagas" }, select);
+          if (row.slug === "fixture-grupo-1050") return project({ ...row, title: "Vagas emprego trabalho" }, select);
+        }
+        return project(row, select);
+      }
       const parentFields = split(select).filter((field) => field !== embedded).join(",");
       const channelFields = embedded.slice("channels(".length, -1);
       return {

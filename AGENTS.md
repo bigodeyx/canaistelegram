@@ -29,3 +29,5 @@
 - The homepage snapshot RPC is read-only and SECURITY INVOKER with explicit public fields; seed the existing query keys from the snapshot and fall back only when the additive RPC is absent. Do not cache HTML or shared channel data without explicit approval. Benchmark uncached requests before and after migration.
 
 - Channel detail uses one nested public read; only the approved detail row includes its invitation URL. Embed up to six approved related cards from the same category, excluding the current slug. Preserve the existing channel query key and engagement mutations. Do not turn a missing or empty related list into a 404.
+
+- Generic thematic landings with no normalized terms request only the first 60 approved audience/type-filtered cards and exact total. Specific topics scan the full filtered catalogue in pages up to 1000 with exact count on the first read and actual-row offsets; preserve JS relevance, ranking, limits and failure behavior. Never substitute generic entries for empty topics.

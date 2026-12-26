@@ -244,3 +244,41 @@ test("An approved detail with no related cards remains indexable", async () => {
     assert.ok(!html.includes('href="' + path(2) + '"'));
   } finally { await changeMode("normal"); }
 });
+
+test("Generic landing uses one read, keeps exact count and the same first 60 approved links", async () => {
+  await changeMode("normal");
+  const { response, html } = await get("/links-de-grupos-do-telegram");
+  assert.equal(response.status, 200);
+  assert.match(html, /525 cadastro\(s\)/);
+  assert.match(html, /exibindo 60/);
+  const links = [...new Set([...html.matchAll(/href="(\/canal\/fixture-grupo-\d+)"/g)].map(m => m[1]))];
+  assert.deepEqual(links, Array.from({ length: 60 }, (_, i) => path(2 * i + 1)));
+  const reads = await (await fetch(API + "/fixture-reads")).json();
+  assert.deepEqual(reads, { snapshot: 0, categories: 0, channels: 1, counts: 0 });
+  noPrivate(html);
+  assert.doesNotMatch(html, /https:\/\/t\.me\/fixture-grupo-/);
+});
+
+test("Specific landing uses two reads across the 1000-row cap and retains the highest relevance match", async () => {
+  await changeMode("landing-late-match");
+  try {
+    const { response, html } = await get("/grupos-de-empregos-telegram");
+    assert.equal(response.status, 200);
+    assert.match(html, /2 cadastro\(s\)/);
+    const links = [...new Set([...html.matchAll(/href="(\/canal\/fixture-grupo-\d+)"/g)].map(m => m[1]))];
+    assert.deepEqual(links, [path(1050), path(1)]);
+    const reads = await (await fetch(API + "/fixture-reads")).json();
+    assert.deepEqual(reads, { snapshot: 0, categories: 0, channels: 2, counts: 0 });
+    noPrivate(html);
+    assert.doesNotMatch(html, /https:\/\/t\.me\/fixture-grupo-/);
+  } finally { await changeMode("normal"); }
+});
+
+test("Specific landing failure on a later read returns an error instead of partial indexable content", async () => {
+  await changeMode("landing-fail");
+  try {
+    const { response, html } = await get("/grupos-de-empregos-telegram");
+    assert.equal(response.status, 500);
+    assert.doesNotMatch(html, /name="robots" content="[^"]*noindex/);
+  } finally { await changeMode("normal"); }
+});
